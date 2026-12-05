@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Prof.&nbsp;Peter Kille">
+<meta name="dcterms.date" content="2026-12-05">
+
+<title>Finding, pulling and converting containers</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-07583968deaa63a73bf322f9c4acb1a2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: white;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: white;
+background: darkred;
+      }
+</style>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body style="background-color:gray99;" class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">Docker hub and galaxy singularity depot</a></li><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">Finding, pulling and converting containers</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">Docker hub and galaxy singularity depot</a></li><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">Finding, pulling and converting containers</a></li></ol></nav>
+      <h1 class="title">Finding, pulling and converting containers</h1>
+            <p class="subtitle lead">Docker Hub, BioContainers and the Galaxy depot: getting RNA-seq tools onto the HPC</p>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Prof.&nbsp;Peter Kille </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 5, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Introdcution to Containers</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.0_What_are_containers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What are containers?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.1_Using_containers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Using a container: FastQC</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.2_RStudio_container.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">RStudio in a container</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Docker hub and galaxy singularity depot</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./2.0_docker_hub.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Finding, pulling and converting containers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./2.2_galaxy_singularity_depot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trimming and mapping with containers</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Nextflow and nf-core</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./3.1_nextflow_nf_core.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Nextflow and nf-core: running nf-core/rnaseq</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./3.2_extension_nextflow_developer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Extension: becoming a Nextflow developer</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#finding-pulling-and-converting-containers" id="toc-finding-pulling-and-converting-containers" class="nav-link active" data-scroll-target="#finding-pulling-and-converting-containers">Finding, pulling and converting containers</a></li>
+  <li><a href="#where-containers-come-from" id="toc-where-containers-come-from" class="nav-link" data-scroll-target="#where-containers-come-from">Where containers come from</a>
+  <ul class="collapse">
+  <li><a href="#container-registries" id="toc-container-registries" class="nav-link" data-scroll-target="#container-registries">Container registries</a></li>
+  <li><a href="#judging-whether-an-image-is-safe-to-use" id="toc-judging-whether-an-image-is-safe-to-use" class="nav-link" data-scroll-target="#judging-whether-an-image-is-safe-to-use">Judging whether an image is safe to use</a>
+  <ul class="collapse">
+  <li><a href="#reading-a-biocontainers-tag" id="toc-reading-a-biocontainers-tag" class="nav-link" data-scroll-target="#reading-a-biocontainers-tag">Reading a BioContainers tag</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#pulling-and-converting-a-container-on-the-hpc" id="toc-pulling-and-converting-a-container-on-the-hpc" class="nav-link" data-scroll-target="#pulling-and-converting-a-container-on-the-hpc">Pulling and converting a container on the HPC</a>
+  <ul class="collapse">
+  <li><a href="#start-an-interactive-job-and-set-up-apptainer" id="toc-start-an-interactive-job-and-set-up-apptainer" class="nav-link" data-scroll-target="#start-an-interactive-job-and-set-up-apptainer">1. Start an interactive job and set up Apptainer</a></li>
+  <li><a href="#pull-a-docker-image-and-convert-it" id="toc-pull-a-docker-image-and-convert-it" class="nav-link" data-scroll-target="#pull-a-docker-image-and-convert-it">2. Pull a Docker image and convert it</a></li>
+  <li><a href="#download-a-ready-made-.sif-from-the-galaxy-depot" id="toc-download-a-ready-made-.sif-from-the-galaxy-depot" class="nav-link" data-scroll-target="#download-a-ready-made-.sif-from-the-galaxy-depot">3. Download a ready made .sif from the Galaxy depot</a></li>
+  </ul></li>
+  <li><a href="#check-a-container-before-you-trust-it" id="toc-check-a-container-before-you-trust-it" class="nav-link" data-scroll-target="#check-a-container-before-you-trust-it">Check a container before you trust it</a></li>
+  <li><a href="#binding-your-data-into-a-container" id="toc-binding-your-data-into-a-container" class="nav-link" data-scroll-target="#binding-your-data-into-a-container">Binding your data into a container</a></li>
+  <li><a href="#record-what-you-used" id="toc-record-what-you-used" class="nav-link" data-scroll-target="#record-what-you-used">Record what you used</a>
+  <ul class="collapse">
+  <li><a href="#key-points" id="toc-key-points" class="nav-link" data-scroll-target="#key-points">Key points</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+
+<p><img src="Images/logo.jpg" class="img-fluid" style="width:10.0%"></p>
+<section id="finding-pulling-and-converting-containers" class="level1">
+<h1>Finding, pulling and converting containers</h1>
+<p>In <strong>1.1</strong> you ran one container, FastQC, that we chose for you. In a real RNA-seq project you have to choose the containers yourself. After quality control the next steps are <strong>trimming</strong> (removing adapters and poor quality bases) and <strong>mapping</strong> (aligning reads to a reference genome). This page shows you how to find trustworthy containers for those tools, pull them, convert them to Apptainer <code>.sif</code> files on the HPC, and check them before you use them. In <strong>2.2</strong> you will use these containers to trim and map RNA-seq reads.</p>
+<p>By the end of this page you should be able to:</p>
+<ul>
+<li>search the main container registries for a bioinformatics tool</li>
+<li>judge whether an image is trustworthy and pick a versioned tag</li>
+<li>pull a Docker image and convert it to a <code>.sif</code> file with Apptainer</li>
+<li>download a ready made <code>.sif</code> file from the Galaxy depot</li>
+<li>inspect and test a container <strong>before</strong> you trust it with your data</li>
+<li>record what you pulled so your analysis can be reproduced</li>
+</ul>
+<p>The tools we will need for the rest of the RNA-seq pathway are:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Tool</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>QC</td>
+<td>FastQC</td>
+<td>quality report for raw reads (done in 1.1)</td>
+</tr>
+<tr class="even">
+<td>Trimming</td>
+<td>fastp</td>
+<td>adapter and quality trimming, with its own QC report</td>
+</tr>
+<tr class="odd">
+<td>Mapping</td>
+<td>HISAT2</td>
+<td>splice aware alignment of RNA-seq reads to a genome</td>
+</tr>
+<tr class="even">
+<td>BAM handling</td>
+<td>samtools</td>
+<td>sort, index and summarise alignments</td>
+</tr>
+<tr class="odd">
+<td>Reporting</td>
+<td>MultiQC</td>
+<td>collects the logs of all the above into one report</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="where-containers-come-from" class="level1">
+<h1>Where containers come from</h1>
+<section id="container-registries" class="level2">
+<h2 class="anchored" data-anchor-id="container-registries">Container registries</h2>
+<p>A <strong>registry</strong> is a website that stores container images. The ones you will meet most often in bioinformatics are:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Registry</th>
+<th>Address</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Docker Hub</td>
+<td><a href="https://hub.docker.com/" class="uri">https://hub.docker.com/</a></td>
+<td>The largest general registry. Anyone can upload, so quality varies.</td>
+</tr>
+<tr class="even">
+<td>Quay.io / BioContainers</td>
+<td><a href="https://quay.io/organization/biocontainers" class="uri">https://quay.io/organization/biocontainers</a></td>
+<td>One image for every Bioconda package, built automatically. The default source for nf-core pipelines.</td>
+</tr>
+<tr class="odd">
+<td>Galaxy depot</td>
+<td><a href="https://depot.galaxyproject.org/singularity/" class="uri">https://depot.galaxyproject.org/singularity/</a></td>
+<td>The BioContainers images already converted to Singularity/Apptainer <code>.sif</code> files.</td>
+</tr>
+<tr class="even">
+<td>Seqera containers</td>
+<td><a href="https://seqera.io/containers/" class="uri">https://seqera.io/containers/</a></td>
+<td>Builds an image on request from any set of Conda packages, including several tools in one image.</td>
+</tr>
+<tr class="odd">
+<td>GitHub Container Registry</td>
+<td><code>ghcr.io</code></td>
+<td>Used by many software projects to publish their own images.</td>
+</tr>
+</tbody>
+</table>
+<p>Other runtimes have their own ways of searching (for example <code>podman search &lt;term&gt;</code>), but they all draw on these registries.</p>
+</section>
+<section id="judging-whether-an-image-is-safe-to-use" class="level2">
+<h2 class="anchored" data-anchor-id="judging-whether-an-image-is-safe-to-use">Judging whether an image is safe to use</h2>
+<p>Anyone can upload to Docker Hub. Treat an image the same way you would treat software downloaded from any website. Before you pull an image, ask:</p>
+<ul>
+<li><strong>Who made it?</strong> Prefer images from the tool’s own developers, from BioContainers, or from well known groups such as StaPH-B. An image from an unknown personal account needs a good reason.</li>
+<li><strong>Is it versioned?</strong> Use a tag that names the tool version, such as <code>fastp:1.4.0--h43da1c4_0</code>. Avoid <code>latest</code>: it changes without warning.</li>
+<li><strong>Is it maintained?</strong> Look at when it was last updated and how many times it has been pulled.</li>
+<li><strong>Can you see how it was built?</strong> BioContainers images are built from a public Bioconda recipe. Docker Hub images often link to a Dockerfile on GitHub. An image with no visible recipe is a black box.</li>
+<li><strong>Is it the right size?</strong> A single tool image of a few hundred MB is normal. Several GB for a small tool suggests it contains much more than you need.</li>
+</ul>
+<section id="reading-a-biocontainers-tag" class="level3">
+<h3 class="anchored" data-anchor-id="reading-a-biocontainers-tag">Reading a BioContainers tag</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quay.io/biocontainers/fastp:1.4.0--h43da1c4_0</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">#  |         |          |     |       |</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">#  registry  owner      tool  version build of that version</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The build part (<code>h43da1c4_0</code>) changes when the package is rebuilt, for example against newer libraries, even if the tool version stays the same. Recording the full tag, build included, tells someone else exactly which image you used.</p>
+<div class="greeting message" style="color: red;">
+<p>Search for containers for <strong>fastp</strong>, <strong>HISAT2</strong>, <strong>samtools</strong> and <strong>MultiQC</strong>:</p>
+<ul>
+<li>on Docker Hub (<a href="https://hub.docker.com/" class="uri">https://hub.docker.com/</a>)</li>
+<li>on quay.io (for example <a href="https://quay.io/repository/biocontainers/fastp?tab=tags" class="uri">https://quay.io/repository/biocontainers/fastp?tab=tags</a>)</li>
+<li>in the Galaxy depot, using <code>search_singularity.sh</code> (below) or your browser</li>
+</ul>
+<p>For each tool, record the newest version and the full tag. Which source would you choose, and why?</p>
+<ul>
+<li>How would you judge whether a container is valid and safe to use?</li>
+<li>Can you find a single image that contains <strong>both</strong> HISAT2 and samtools? (Hint: search the Galaxy depot or quay.io for <code>mulled-v2</code>, or try Seqera containers.) What are the advantages and disadvantages of one image per tool compared with one image for several tools?</li>
+</ul>
+</div>
+<p>These tags were the newest on quay.io on 5 December 2026, and are the ones used in this course:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tool</th>
+<th>BioContainers image</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>fastp</td>
+<td><code>quay.io/biocontainers/fastp:1.4.0--h43da1c4_0</code></td>
+</tr>
+<tr class="even">
+<td>HISAT2</td>
+<td><code>quay.io/biocontainers/hisat2:2.2.3--h8471819_1</code></td>
+</tr>
+<tr class="odd">
+<td>samtools</td>
+<td><code>quay.io/biocontainers/samtools:1.25--h9dcdb79_0</code></td>
+</tr>
+<tr class="even">
+<td>MultiQC</td>
+<td><code>quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2</code></td>
+</tr>
+<tr class="odd">
+<td>FastQC (from 1.1)</td>
+<td><code>quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</section>
+<section id="pulling-and-converting-a-container-on-the-hpc" class="level1">
+<h1>Pulling and converting a container on the HPC</h1>
+<p>Docker needs administrator rights, so it is not available on the HPC. Apptainer can pull the same Docker images and convert them into a single read only <code>.sif</code> file. These steps follow the Biosciences HPC Apptainer guide: <a href="https://hpc.bios.cf.ac.uk/docs/hpc-container-runtimes/apptainer/" class="uri">https://hpc.bios.cf.ac.uk/docs/hpc-container-runtimes/apptainer/</a>.</p>
+<section id="start-an-interactive-job-and-set-up-apptainer" class="level2">
+<h2 class="anchored" data-anchor-id="start-an-interactive-job-and-set-up-apptainer">1. Start an interactive job and set up Apptainer</h2>
+<p>Students use the <strong>gomphus</strong> cluster (<code>gomphus-login.bios.cf.ac.uk</code>). Jobs run on the <code>epyc</code> partition, and you should always work in your own folder on scratch, <code>/mnt/scratch/${USER}</code>. Do not pull or run containers on the login node.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># log in first, from your own computer: ssh &lt;username&gt;@gomphus-login.bios.cf.ac.uk</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># always work in your own folder on scratch</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="va">PARTITION</span><span class="op">=</span>epyc</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="va">SCRATCH</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># interactive session: 4 cores, 8 GB memory</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-c</span> 4 <span class="at">--mem</span><span class="op">=</span>8G <span class="at">-p</span> <span class="va">$PARTITION</span> <span class="at">--pty</span> bash</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># load Apptainer (use module avail Apptainer to see versions)</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> <span class="at">--version</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Some images are larger than your home folder quota, and pulling to a network folder is slow and can fail. The HPC team advise pulling on the compute node’s local <code>/tmp</code>, then copying the finished <code>.sif</code> somewhere permanent.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># keep Apptainer's cache and temporary files out of $HOME</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> /tmp/<span class="va">$USER</span>/apptainer/cache /tmp/<span class="va">$USER</span>/apptainer/working</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">APPTAINER_CACHEDIR</span><span class="op">=</span>/tmp/<span class="va">$USER</span>/apptainer/cache</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">APPTAINER_TMPDIR</span><span class="op">=</span>/tmp/<span class="va">$USER</span>/apptainer/cache</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /tmp/<span class="va">$USER</span>/apptainer/working</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># a permanent home for your containers</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$SCRATCH</span>/containers</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="pull-a-docker-image-and-convert-it" class="level2">
+<h2 class="anchored" data-anchor-id="pull-a-docker-image-and-convert-it">2. Pull a Docker image and convert it</h2>
+<p>The <code>docker://</code> prefix tells Apptainer to fetch a Docker image (from Docker Hub by default, or from any registry you name) and convert it to <code>.sif</code>. Put the version in the file name.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> pull fastp_1.4.0.sif docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Apptainer downloads each image layer, then joins them into one file:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">INFO:</span>    Converting OCI blobs to SIF format</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">INFO:</span>    Starting build...</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">Getting</span> image source signatures</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ex">Copying</span> blob ...</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="ex">...</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="ex">INFO:</span>    Creating SIF file...</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># copy it somewhere permanent, because /tmp is wiped when the job ends</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> fastp_1.4.0.sif <span class="va">$SCRATCH</span>/containers/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Not every Docker image works under Apptainer. Docker runs containers as root and lets them write anywhere inside the image. Apptainer runs them as <strong>you</strong>, and the <code>.sif</code> is read only. Images that expect to write into their own folders, or to run as root, can fail. BioContainers images are built to work with both.</p>
+</section>
+<section id="download-a-ready-made-.sif-from-the-galaxy-depot" class="level2">
+<h2 class="anchored" data-anchor-id="download-a-ready-made-.sif-from-the-galaxy-depot">3. Download a ready made .sif from the Galaxy depot</h2>
+<p>The Galaxy project already converts every BioContainers image to a <code>.sif</code> file, so you can skip the conversion and simply download it. The depot names files <code>tool:version--build</code>, the same as the quay.io tag.</p>
+<p>You can download a file directly:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/containers</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># [Peter: confirm this tag is in the depot; it should mirror the quay.io tag]</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-L</span> <span class="at">-o</span> hisat2_2.2.3--h8471819_1.sif <span class="dt">\</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  https://depot.galaxyproject.org/singularity/hisat2:2.2.3--h8471819_1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The depot list holds well over 100,000 files, which is hard to browse. The <code>search_singularity.sh</code> script in <a href="https://github.com/Peter-Kille/galaxy_singularity_depot" class="uri">https://github.com/Peter-Kille/galaxy_singularity_depot</a> searches it for you, lists the versions of a tool newest first, downloads your choice, and checks the download.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/Peter-Kille/galaxy_singularity_depot.git</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> galaxy_singularity_depot</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x search_singularity.sh</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./search_singularity.sh</span> <span class="at">-h</span>                            <span class="co"># help</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="ex">./search_singularity.sh</span> samtools                      <span class="co"># search, then pick a version</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="ex">./search_singularity.sh</span> <span class="at">-o</span> <span class="va">$SCRATCH</span>/containers samtools 1.25   <span class="co"># save straight to your containers folder</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="ex">./search_singularity.sh</span> <span class="at">-o</span> <span class="va">$SCRATCH</span>/containers multiqc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Because Windows does not allow <code>:</code> in file names, the script saves <code>samtools:1.25--h9dcdb79_0</code> as <code>samtools_1.25--h9dcdb79_0.sif</code>. It also saves a SHA-256 checksum next to each image, which you can check again later, for example after copying the file to another computer:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./search_singularity.sh</span> <span class="at">-c</span> <span class="va">$SCRATCH</span>/containers/samtools_1.25--h9dcdb79_0.sif</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>For this course, prebuilt copies of some containers (for example <code>fastqc_0.13.0.sif</code>) are already in the class folder <code>/mnt/clusters/hawker/data/classdata/BIT163</code>. Pulling or downloading your own copy is still the skill to learn, because you will not have a class folder in your own research.</p>
+<p>Downloading needs only <code>curl</code> or <code>wget</code>, so the script also runs on your own computer (Linux, macOS, WSL or Git Bash). You only need Apptainer to <strong>run</strong> the image.</p>
+<div class="greeting message" style="color: red;">
+<ul>
+<li>Pull the fastp image with <code>apptainer pull</code>, and download the HISAT2, samtools and MultiQC images from the Galaxy depot with <code>search_singularity.sh</code>. Store all four in <code>$SCRATCH/containers</code>.</li>
+<li>Time the two approaches (put <code>time</code> in front of each command). Which is faster, and why?</li>
+<li>Compare the size of <code>fastp_1.4.0.sif</code> you converted yourself with the depot copy of the same tag (<code>ls -lh</code>). Are they identical? Why might they differ?</li>
+</ul>
+</div>
+</section>
+</section>
+<section id="check-a-container-before-you-trust-it" class="level1">
+<h1>Check a container before you trust it</h1>
+<p><strong>Do not <code>run</code> an image you have just downloaded.</strong> <code>apptainer run</code> starts the image’s built in default command (its <em>runscript</em>), and you cannot see what that is until you look. Inspect it first:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/containers</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> inspect <span class="at">-r</span> fastp_1.4.0.sif</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>For a Docker image the runscript shows the image’s Docker command. You will see something like this:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/sh</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="va">OCI_ENTRYPOINT</span><span class="op">=</span><span class="st">''</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="va">OCI_CMD</span><span class="op">=</span><span class="st">'"/bin/sh"'</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="ex">...</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Here the default command just opens a shell, which is harmless. <code>apptainer inspect</code> without <code>-r</code> shows the image’s labels, which often record who built it and from which recipe.</p>
+<p>Now open a shell inside the container and check that it is what it claims to be. Use <code>--contain</code> so that your home folder is <strong>not</strong> mounted into the container: a faulty or malicious image then cannot change or delete your files. The Biosciences HPC team treat <code>--contain</code> as essential.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> shell <span class="at">--contain</span> fastp_1.4.0.sif</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="ex">Apptainer</span><span class="op">&gt;</span> cat /etc/os-release      <span class="co"># which operating system is the image built on?</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="ex">Apptainer</span><span class="op">&gt;</span> fastp <span class="at">--version</span>          <span class="co"># does the version match the tag?</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="ex">Apptainer</span><span class="op">&gt;</span> which fastp              <span class="co"># where is the program installed?</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="ex">Apptainer</span><span class="op">&gt;</span> exit</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>You can run single checks without opening a shell, using <code>exec</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> hisat2_2.2.3--h8471819_1.sif hisat2 <span class="at">--version</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> samtools_1.25--h9dcdb79_0.sif samtools <span class="at">--version</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> multiqc_1.35--pyhdfd78af_2.sif multiqc <span class="at">--version</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>To remind yourself of the three ways to start a container:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>apptainer exec image.sif &lt;command&gt;</code></td>
+<td>runs one command inside the container, then stops</td>
+</tr>
+<tr class="even">
+<td><code>apptainer shell image.sif</code></td>
+<td>opens an interactive shell inside the container</td>
+</tr>
+<tr class="odd">
+<td><code>apptainer run image.sif</code></td>
+<td>runs the image’s runscript (check it first with <code>inspect -r</code>)</td>
+</tr>
+</tbody>
+</table>
+<div class="greeting message" style="color: red;">
+<ul>
+<li>Inspect all four images with <code>apptainer inspect -r</code> and <code>apptainer inspect</code>. Which have a runscript that does something other than open a shell? What do the labels tell you?</li>
+<li>Check that the tool version inside each container matches its tag.</li>
+<li>Are all four images built on the same operating system? Does it matter?</li>
+</ul>
+</div>
+</section>
+<section id="binding-your-data-into-a-container" class="level1">
+<h1>Binding your data into a container</h1>
+<p>With <code>--contain</code> the container sees almost nothing of the HPC’s file system. To work on data you <strong>bind</strong> a folder into it with <code>-B</code> (or <code>--bind</code>). <code>-B $PWD</code> binds the current folder to the same path inside the container, and <code>--pwd $PWD</code> starts the command there.</p>
+<p>We will use the course dataset: paired end RNA-seq reads from <em>C. elegans</em> L3 larvae exposed to cadmium, which you will trim and map in 2.2. Copy one sample into a test folder:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="va">READS</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="va">FASTP</span><span class="op">=</span><span class="va">$SCRATCH</span>/containers/fastp_1.4.0.sif</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$SCRATCH</span>/bind_test <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> <span class="va">$SCRATCH</span>/bind_test</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="va">$READS</span>/SRR12478185_1.fastq.gz <span class="va">$READS</span>/SRR12478185_2.fastq.gz .</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="co"># without a bind the container cannot see the files</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="va">$FASTP</span> ls <span class="va">$PWD</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="co"># with a bind it can</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$PWD</span> <span class="at">--pwd</span> <span class="va">$PWD</span> <span class="va">$FASTP</span> ls <span class="at">-lh</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="co"># so fastp inside the container can read them</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="co"># (here just the first 10,000 read pairs, as a quick test)</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$PWD</span> <span class="at">--pwd</span> <span class="va">$PWD</span> <span class="va">$FASTP</span> <span class="dt">\</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>  fastp <span class="at">-i</span> SRR12478185_1.fastq.gz <span class="at">-I</span> SRR12478185_2.fastq.gz <span class="dt">\</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">--reads_to_process</span> 10000 <span class="at">-j</span> test.fastp.json <span class="at">-h</span> test.fastp.html</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>You can also bind to a different path inside the container, and add <code>:ro</code> to make a bind <strong>read only</strong>. This lets a container read the shared class folder directly, with no risk of changing it:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$READS</span>:/reads:ro <span class="va">$FASTP</span> ls /reads</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Several folders can be bound at once, separated by commas: <code>-B /path/one,/path/two:/two</code>. Anything a container writes <strong>outside</strong> a bound folder is lost when it stops, and it cannot write into the image itself, because the <code>.sif</code> is read only.</p>
+</section>
+<section id="record-what-you-used" class="level1">
+<h1>Record what you used</h1>
+<p>A container freezes a tool at one moment. That is what makes it reproducible, but it also means any bugs or security problems are frozen in with it. Keep a record of every image you use, so you or someone else can get exactly the same image again, or update it deliberately.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/containers</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f <span class="kw">in</span> <span class="pp">*</span>.sif<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"</span><span class="va">$f</span><span class="st">  </span><span class="va">$(</span><span class="fu">sha256sum</span> <span class="va">$f</span> <span class="kw">|</span> <span class="fu">cut</span> <span class="at">-d</span><span class="st">' '</span> <span class="at">-f1</span><span class="va">)</span><span class="st">"</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span> <span class="op">&gt;</span> containers_used.txt</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> containers_used.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Add the full source tag of each image (for example <code>docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0</code>) to your lab notebook, and put it in the methods section of your thesis or paper. In section 3 you will see that nf-core pipelines do this for you, by writing every container and tool version into their output.</p>
+<section id="key-points" class="level2">
+<h2 class="anchored" data-anchor-id="key-points">Key points</h2>
+<ul>
+<li>BioContainers on quay.io and the Galaxy depot provide versioned containers for almost every bioinformatics tool. Prefer them to unknown Docker Hub images.</li>
+<li>Always use a version tag, never <code>latest</code>, and record the full tag.</li>
+<li><code>apptainer pull name.sif docker://...</code> converts a Docker image to a <code>.sif</code>. Do it on a compute node, with the cache in <code>/tmp</code>, then copy the <code>.sif</code> somewhere permanent.</li>
+<li>The Galaxy depot already has <code>.sif</code> files. <code>search_singularity.sh</code> finds, downloads and checks them.</li>
+<li>Inspect and test an image before you trust it with data. Always use <code>--contain</code>, and bind only the folders you need.</li>
+</ul>
+<!-- DRAFT: hidden from the rendered page until Peter adds his material. Remove the content-hidden div (this line, the ::: line below, and the closing ::: at the end of the file) to publish it. -->
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

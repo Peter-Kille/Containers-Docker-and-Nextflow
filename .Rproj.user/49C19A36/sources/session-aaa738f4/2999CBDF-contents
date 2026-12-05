@@ -1,0 +1,31 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  sidebar:
+    style: "docked"
+    search: true
+    contents:
+      - section: "Introdcution to Containers"
+        contents:
+          - 1.0_What_are_containers.qmd
+          - 1.1_Using_containers.qmd
+          - 1.2_RStudio_container.qmd
+      - section: "Docker hub and galaxy singularity depot"
+        contents:
+          - 2.0_docker_hub.qmd
+          - 2.2_galaxy_singularity_depot.qmd
+      - section: "Nextflow and nf-core"
+        contents:
+          - 3.1_nextflow_nf_core.qmd
+          - 3.2_extension_nextflow_developer.qmd
+     
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+
+editor: visual
+

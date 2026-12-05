@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Prof.&nbsp;Peter Kille">
+<meta name="dcterms.date" content="2026-12-05">
+
+<title>Nextflow and nf-core: running nf-core/rnaseq</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-07583968deaa63a73bf322f9c4acb1a2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: white;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: white;
+background: darkred;
+      }
+</style>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body style="background-color:gray99;" class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./3.1_nextflow_nf_core.html">Nextflow and nf-core</a></li><li class="breadcrumb-item"><a href="./3.1_nextflow_nf_core.html">Nextflow and nf-core: running nf-core/rnaseq</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./3.1_nextflow_nf_core.html">Nextflow and nf-core</a></li><li class="breadcrumb-item"><a href="./3.1_nextflow_nf_core.html">Nextflow and nf-core: running nf-core/rnaseq</a></li></ol></nav>
+      <h1 class="title">Nextflow and nf-core: running nf-core/rnaseq</h1>
+            <p class="subtitle lead">From single containers to a complete, reproducible bulk RNA-seq pipeline</p>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Prof.&nbsp;Peter Kille </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 5, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Introdcution to Containers</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.0_What_are_containers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What are containers?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.1_Using_containers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Using a container: FastQC</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./1.2_RStudio_container.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">RStudio in a container</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Docker hub and galaxy singularity depot</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./2.0_docker_hub.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Finding, pulling and converting containers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./2.2_galaxy_singularity_depot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Trimming and mapping with containers</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Nextflow and nf-core</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./3.1_nextflow_nf_core.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Nextflow and nf-core: running nf-core/rnaseq</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./3.2_extension_nextflow_developer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Extension: becoming a Nextflow developer</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#from-single-tools-to-a-pipeline" id="toc-from-single-tools-to-a-pipeline" class="nav-link active" data-scroll-target="#from-single-tools-to-a-pipeline">From single tools to a pipeline</a></li>
+  <li><a href="#what-is-nextflow" id="toc-what-is-nextflow" class="nav-link" data-scroll-target="#what-is-nextflow">What is Nextflow?</a></li>
+  <li><a href="#what-is-nf-core" id="toc-what-is-nf-core" class="nav-link" data-scroll-target="#what-is-nf-core">What is nf-core?</a></li>
+  <li><a href="#what-does-nf-corernaseq-do" id="toc-what-does-nf-corernaseq-do" class="nav-link" data-scroll-target="#what-does-nf-corernaseq-do">What does nf-core/rnaseq do?</a></li>
+  <li><a href="#setting-up-on-the-hpc" id="toc-setting-up-on-the-hpc" class="nav-link" data-scroll-target="#setting-up-on-the-hpc">Setting up on the HPC</a>
+  <ul class="collapse">
+  <li><a href="#log-in-and-start-an-interactive-session" id="toc-log-in-and-start-an-interactive-session" class="nav-link" data-scroll-target="#log-in-and-start-an-interactive-session">1. Log in and start an interactive session</a></li>
+  <li><a href="#load-apptainer-and-nextflow" id="toc-load-apptainer-and-nextflow" class="nav-link" data-scroll-target="#load-apptainer-and-nextflow">2. Load Apptainer and Nextflow</a></li>
+  <li><a href="#set-up-working-folders-and-caches" id="toc-set-up-working-folders-and-caches" class="nav-link" data-scroll-target="#set-up-working-folders-and-caches">3. Set up working folders and caches</a></li>
+  <li><a href="#tell-nextflow-how-to-use-slurm-on-gomphus" id="toc-tell-nextflow-how-to-use-slurm-on-gomphus" class="nav-link" data-scroll-target="#tell-nextflow-how-to-use-slurm-on-gomphus">4. Tell Nextflow how to use Slurm on gomphus</a></li>
+  </ul></li>
+  <li><a href="#run-the-test-profile-first" id="toc-run-the-test-profile-first" class="nav-link" data-scroll-target="#run-the-test-profile-first">Run the test profile first</a></li>
+  <li><a href="#optional-install-nf-core-tools-and-download-the-pipeline" id="toc-optional-install-nf-core-tools-and-download-the-pipeline" class="nav-link" data-scroll-target="#optional-install-nf-core-tools-and-download-the-pipeline">Optional: install nf-core tools and download the pipeline</a>
+  <ul class="collapse">
+  <li><a href="#install-nf-core-tools-once-in-a-python-virtual-environment" id="toc-install-nf-core-tools-once-in-a-python-virtual-environment" class="nav-link" data-scroll-target="#install-nf-core-tools-once-in-a-python-virtual-environment">Install nf-core tools once, in a Python virtual environment</a></li>
+  <li><a href="#download-nf-corernaseq-3.28.0-with-its-containers" id="toc-download-nf-corernaseq-3.28.0-with-its-containers" class="nav-link" data-scroll-target="#download-nf-corernaseq-3.28.0-with-its-containers">Download nf-core/rnaseq 3.28.0 with its containers</a></li>
+  </ul></li>
+  <li><a href="#running-on-the-course-data" id="toc-running-on-the-course-data" class="nav-link" data-scroll-target="#running-on-the-course-data">Running on the course data</a>
+  <ul class="collapse">
+  <li><a href="#the-samplesheet" id="toc-the-samplesheet" class="nav-link" data-scroll-target="#the-samplesheet">1. The samplesheet</a>
+  <ul class="collapse">
+  <li><a href="#the-course-data-cadmium-exposure-in-c.-elegans" id="toc-the-course-data-cadmium-exposure-in-c.-elegans" class="nav-link" data-scroll-target="#the-course-data-cadmium-exposure-in-c.-elegans">The course data: cadmium exposure in <em>C. elegans</em></a></li>
+  </ul></li>
+  <li><a href="#the-reference-genome" id="toc-the-reference-genome" class="nav-link" data-scroll-target="#the-reference-genome">2. The reference genome</a></li>
+  <li><a href="#a-parameters-file" id="toc-a-parameters-file" class="nav-link" data-scroll-target="#a-parameters-file">3. A parameters file</a></li>
+  <li><a href="#submit-the-pipeline-as-a-slurm-job" id="toc-submit-the-pipeline-as-a-slurm-job" class="nav-link" data-scroll-target="#submit-the-pipeline-as-a-slurm-job">4. Submit the pipeline as a Slurm job</a></li>
+  <li><a href="#when-something-goes-wrong--resume" id="toc-when-something-goes-wrong--resume" class="nav-link" data-scroll-target="#when-something-goes-wrong--resume">5. When something goes wrong: <code>-resume</code></a></li>
+  </ul></li>
+  <li><a href="#reading-the-results" id="toc-reading-the-results" class="nav-link" data-scroll-target="#reading-the-results">Reading the results</a>
+  <ul class="collapse">
+  <li><a href="#the-multiqc-report" id="toc-the-multiqc-report" class="nav-link" data-scroll-target="#the-multiqc-report">The MultiQC report</a></li>
+  </ul></li>
+  <li><a href="#tidying-up" id="toc-tidying-up" class="nav-link" data-scroll-target="#tidying-up">Tidying up</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+
+<p><img src="Images/logo.jpg" class="img-fluid" style="width:10.0%"></p>
+<section id="from-single-tools-to-a-pipeline" class="level1">
+<h1>From single tools to a pipeline</h1>
+<p>So far you have run each step of a bulk RNA-seq analysis by hand, one container at a time:</p>
+<ol type="1">
+<li><strong>Quality control</strong> with FastQC (session 1.1)</li>
+<li><strong>Trimming</strong> adapters and low quality bases, then <strong>mapping</strong> reads to a reference genome (section 2)</li>
+</ol>
+<p>That works for two samples. It does not work well for forty samples, or when you need to rerun everything six months later with exactly the same software. You would have to keep track of which container ran which step, on which files, with which options, and restart by hand whenever a job failed.</p>
+<p>A <strong>workflow manager</strong> does that bookkeeping for you. In this session you will use <strong>Nextflow</strong>, and a community pipeline written in Nextflow, <strong>nf-core/rnaseq</strong>, to run QC, trimming, mapping and quantification in one go, with every step in its own container.</p>
+<p>By the end of this session you should be able to:</p>
+<ul>
+<li>explain what Nextflow and nf-core are, and how they use containers</li>
+<li>connect each manual step you have done to the step that replaces it in nf-core/rnaseq</li>
+<li>run nf-core/rnaseq <strong>3.28.0</strong> on the Biosciences HPC with Apptainer, first on nf-core’s test data and then on the course’s <em>C. elegans</em> cadmium RNA-seq data</li>
+<li>write a samplesheet, submit the pipeline through Slurm, and restart it with <code>-resume</code></li>
+<li>find the key results and read the MultiQC report</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Which HPC?</strong> In this course you use the Biosciences teaching cluster <strong>gomphus</strong> (<code>gomphus-login.bios.cf.ac.uk</code>). Its main Slurm partition is <code>epyc</code>. Always work on scratch, in a folder named after your username: <code>/mnt/scratch/${USER}</code>. The shell variable <code>${USER}</code> holds your username, so you can copy the commands on this page as they are.</p>
+</div>
+</div>
+</section>
+<section id="what-is-nextflow" class="level1">
+<h1>What is Nextflow?</h1>
+<p><a href="https://www.nextflow.io/">Nextflow</a> is a workflow language and engine designed for scientific pipelines. A Nextflow pipeline is built from a few ideas:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Idea</th>
+<th>What it means</th>
+<th>RNA-seq example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Process</strong></td>
+<td>One step: a script plus its inputs, outputs and the container it runs in</td>
+<td>“run FastQC on one sample”</td>
+</tr>
+<tr class="even">
+<td><strong>Channel</strong></td>
+<td>A queue of data flowing between processes</td>
+<td>the list of FASTQ pairs, then the list of trimmed FASTQ pairs</td>
+</tr>
+<tr class="odd">
+<td><strong>Workflow</strong></td>
+<td>How processes are connected by channels</td>
+<td>FastQC → trimming → STAR → Salmon → MultiQC</td>
+</tr>
+<tr class="even">
+<td><strong>Executor</strong></td>
+<td>Where each task runs</td>
+<td>your laptop, or Slurm jobs on the HPC</td>
+</tr>
+<tr class="odd">
+<td><strong>Profile</strong></td>
+<td>A named bundle of settings chosen at run time</td>
+<td><code>apptainer</code>, <code>test</code></td>
+</tr>
+</tbody>
+</table>
+<p>When you run a pipeline, Nextflow:</p>
+<ul>
+<li>works out which tasks can run, and runs independent tasks <strong>in parallel</strong> (every sample’s FastQC at once, for example)</li>
+<li>runs each task in its <strong>own folder</strong> inside a <code>work/</code> directory, so tasks never overwrite each other</li>
+<li>starts each task inside the <strong>container</strong> named for that process, using Docker, Apptainer or another runtime</li>
+<li>submits each task as its <strong>own Slurm job</strong> if you tell it to use the Slurm executor</li>
+<li>remembers every task it has finished, so a failed or interrupted run can be restarted with <strong><code>-resume</code></strong> without repeating completed work</li>
+</ul>
+<p>The key point for this course: you no longer pull and run containers yourself. Each process in the pipeline names an exact container image, and Nextflow pulls it and runs the task inside it. This is the same idea you used by hand in 1.1, repeated automatically for every step and every sample.</p>
+</section>
+<section id="what-is-nf-core" class="level1">
+<h1>What is nf-core?</h1>
+<p><a href="https://nf-co.re/">nf-core</a> is a community of bioinformaticians who build and maintain high quality Nextflow pipelines to a shared standard. Every nf-core pipeline:</p>
+<ul>
+<li>has <strong>versioned releases</strong> (we use <strong>3.28.0</strong>), so you can cite and rerun exactly the same pipeline</li>
+<li>provides a container for <strong>every</strong> tool, so it runs the same on a laptop, on our HPC or in the cloud</li>
+<li>includes a small <strong><code>test</code> profile</strong> that runs a tiny dataset, so you can check your setup before using real data</li>
+<li>validates its inputs, records every software version, and produces a <strong>MultiQC</strong> report</li>
+<li>is documented on its own website, with usage, parameter and output pages</li>
+</ul>
+<p>nf-core/rnaseq is one of the most widely used. Its documentation for the version we use is at <a href="https://nf-co.re/rnaseq/3.28.0/" class="uri">https://nf-co.re/rnaseq/3.28.0/</a>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Where do nf-core containers come from?</strong> In 2.2 you met the Galaxy depot, which provides BioContainers as ready made Singularity/Apptainer images. nf-core/rnaseq 3.28.0 uses <strong>Seqera Containers</strong> instead. For example, its FastQC step uses <code>community.wave.seqera.io/library/fastqc:0.13.0--b342db7b694c9af4</code>, and when you run with the <code>apptainer</code> profile Nextflow downloads a ready made <code>.sif</code> of the same image. The idea is identical: a prebuilt, versioned image for each tool.</p>
+</div>
+</div>
+</section>
+<section id="what-does-nf-corernaseq-do" class="level1">
+<h1>What does nf-core/rnaseq do?</h1>
+<p>The pipeline takes raw FASTQ files, a reference genome (FASTA) and a gene annotation (GTF), and produces QC reports, aligned reads and gene level count tables ready for differential expression analysis (for example with DESeq2).</p>
+<p>Here is how the steps you ran by hand map onto the pipeline (defaults for 3.28.0, checked against the <a href="https://nf-co.re/rnaseq/3.28.0/docs/usage/">usage documentation</a> on 5 December 2026):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>You did by hand</th>
+<th>In nf-core/rnaseq</th>
+<th>Default tool</th>
+<th>Option to change it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FastQC on raw reads (1.1)</td>
+<td>Raw read QC</td>
+<td>FastQC</td>
+<td><code>--skip_fastqc</code></td>
+</tr>
+<tr class="even">
+<td>Trimming (section 2)</td>
+<td>Adapter and quality trimming</td>
+<td>Trim Galore!</td>
+<td><code>--trimmer fastp</code></td>
+</tr>
+<tr class="odd">
+<td>FastQC on trimmed reads</td>
+<td>QC after trimming</td>
+<td>FastQC (run by Trim Galore!)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Mapping (section 2)</td>
+<td>Alignment to the genome</td>
+<td>STAR</td>
+<td><code>--aligner hisat2</code> (no quantification)</td>
+</tr>
+<tr class="odd">
+<td>(not done by hand)</td>
+<td>Strandedness check</td>
+<td>Salmon on a subsample</td>
+<td>set <code>strandedness</code> to <code>auto</code> in the samplesheet</td>
+</tr>
+<tr class="even">
+<td>(not done by hand)</td>
+<td>rRNA and contaminant removal</td>
+<td>SortMeRNA, BBSplit</td>
+<td><code>--remove_ribo_rna</code></td>
+</tr>
+<tr class="odd">
+<td>(not done by hand)</td>
+<td>Gene and transcript quantification</td>
+<td>Salmon (using STAR alignments)</td>
+<td><code>--aligner star_rsem</code></td>
+</tr>
+<tr class="even">
+<td>(not done by hand)</td>
+<td>Alignment QC</td>
+<td>RSeQC, Qualimap, dupRadar, Preseq, Picard</td>
+<td><code>--skip_qc</code></td>
+</tr>
+<tr class="odd">
+<td>Looking at each report</td>
+<td>One combined report</td>
+<td>MultiQC</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>The default route is called <strong><code>star_salmon</code></strong>: STAR aligns reads to the genome, then Salmon quantifies them against the transcriptome.</p>
+<div class="greeting message" style="color: red;">
+<p>Open <a href="https://nf-co.re/rnaseq/3.28.0/" class="uri">https://nf-co.re/rnaseq/3.28.0/</a> and look at the “metro map” diagram of the pipeline.</p>
+<ul>
+<li>Find the steps you have already run by hand. Which tools did you use, and which tools does the pipeline use for the same job?</li>
+<li>Section 2 offered more than one trimmer. Which nf-core/rnaseq option would make the pipeline use fastp instead of Trim Galore!?</li>
+<li>What three choices of aligner and quantifier does the pipeline offer? Why might you choose HISAT2 even though it produces no gene counts?</li>
+</ul>
+</div>
+</section>
+<section id="setting-up-on-the-hpc" class="level1">
+<h1>Setting up on the HPC</h1>
+<section id="log-in-and-start-an-interactive-session" class="level2">
+<h2 class="anchored" data-anchor-id="log-in-and-start-an-interactive-session">1. Log in and start an interactive session</h2>
+<p>Connect to the University VPN, then log in. Do not run Nextflow on the login node.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="op">&lt;</span>username<span class="op">&gt;</span>@gomphus-login.bios.cf.ac.uk</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># short interactive session for setting up and testing</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-p</span> epyc <span class="at">-c</span> 2 <span class="at">--mem</span><span class="op">=</span>8G <span class="at">--time</span><span class="op">=</span>04:00:00 <span class="at">--pty</span> bash</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="load-apptainer-and-nextflow" class="level2">
+<h2 class="anchored" data-anchor-id="load-apptainer-and-nextflow">2. Load Apptainer and Nextflow</h2>
+<p>Both are provided as modules on gomphus:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Nextflow/26.10.7</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> <span class="at">--version</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> <span class="at">-version</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Module names are case sensitive. nf-core/rnaseq 3.28.0 needs <strong>Nextflow 25.10.4 or newer</strong>, so 26.10.7 is fine. If newer versions appear later, <code>module spider Nextflow</code> and <code>module spider Apptainer</code> list them.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>You do <strong>not</strong> need nf-core tools (next step) to run a pipeline: Nextflow alone downloads and runs nf-core/rnaseq. nf-core tools is a helper for listing pipelines, downloading them for offline use, building parameter files and developing pipelines.</p>
+</div>
+</div>
+</section>
+<section id="set-up-working-folders-and-caches" class="level2">
+<h2 class="anchored" data-anchor-id="set-up-working-folders-and-caches">3. Set up working folders and caches</h2>
+<p>Nextflow writes a lot of intermediate files. Keep them on <strong>scratch</strong>, not in your home folder or group storage.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">RNASEQ</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/rnaseq_nf</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$RNASEQ</span> <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> <span class="va">$RNASEQ</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Where Nextflow keeps the downloaded container images (.sif files).</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># This must be on shared storage, because the tasks run on different compute nodes.</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_APPTAINER_CACHEDIR</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/apptainer_cache</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$NXF_APPTAINER_CACHEDIR</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Apptainer's own temporary files: local disk on the node is fastest (HPC advice)</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">APPTAINER_TMPDIR</span><span class="op">=</span>/tmp/<span class="va">${USER}</span>/apptainer_tmp</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$APPTAINER_TMPDIR</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Stop the Nextflow Java process from claiming too much memory (nf-core advice)</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_OPTS</span><span class="op">=</span><span class="st">'-Xms1g -Xmx4g'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>To avoid typing these every time, add the <code>export</code> lines to your <code>~/.bashrc</code>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In 1.1 we followed the HPC advice to keep Apptainer’s cache in the compute node’s <code>/tmp</code>. That works when you pull an image and use it on the same node. With Nextflow, tasks run as separate Slurm jobs on <strong>different</strong> nodes, so the image cache has to be on storage every node can see. Here Nextflow is only downloading finished <code>.sif</code> files, not converting Docker images, so scratch is fine.</p>
+</div>
+</div>
+</section>
+<section id="tell-nextflow-how-to-use-slurm-on-gomphus" class="level2">
+<h2 class="anchored" data-anchor-id="tell-nextflow-how-to-use-slurm-on-gomphus">4. Tell Nextflow how to use Slurm on gomphus</h2>
+<p>nf-core provides ready made configuration files for many institutions (<a href="https://github.com/nf-core/configs">nf-core/configs</a>). There is not one for the Biosciences HPC, so we write a short one. Save this as <code>$RNASEQ/gomphus.config</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">//</span> gomphus.config: run each pipeline task as a Slurm job on gomphus</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">process</span> {</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="ex">executor</span> = <span class="st">'slurm'</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="ex">queue</span>    = <span class="st">'epyc'</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> the largest job any single task may request</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="ex">resourceLimits</span> = [</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        <span class="ex">cpus:</span>   16,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        <span class="ex">memory:</span> 128.GB,</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        <span class="ex">time:</span>   24.h</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="ex">]</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="ex">executor</span> {</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="ex">queueSize</span>       = 10          // no more than 10 of your jobs queued at once</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="ex">submitRateLimit</span> = <span class="st">'10/1min'</span>   // be kind to the scheduler</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The container cache location comes from the <code>NXF_APPTAINER_CACHEDIR</code> variable you set above, so it does not need to be in this file.</p>
+<p>Each step of nf-core/rnaseq already asks for sensible CPUs, memory and time. Its biggest steps, such as STAR, ask for 12 CPUs and 72 GB. If a task fails because it ran out of memory or time, the pipeline retries it once with double the resources.</p>
+<p><code>resourceLimits</code> caps every request. The epyc partition has 6 nodes, each with 256 CPUs and 1 TB of memory. One student’s pipeline could easily fit on a node, but the whole class shares those 6 nodes. The limits above (16 CPUs, 128 GB, 24 hours per task, and at most 10 jobs queued at once) leave room for everyone. Please do not raise them for coursework.</p>
+</section>
+</section>
+<section id="run-the-test-profile-first" class="level1">
+<h1>Run the test profile first</h1>
+<p>Always check your setup with the built-in test data before using real data. The test profile uses a tiny yeast dataset and finishes in a few minutes once the containers are downloaded.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$RNASEQ</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run nf-core/rnaseq <span class="dt">\</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">-r</span> 3.28.0 <span class="dt">\</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">-profile</span> test,apptainer <span class="dt">\</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">-c</span> gomphus.config <span class="dt">\</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">--outdir</span> results_test</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>What each part means:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>nf-core/rnaseq</code></td>
+<td>Nextflow fetches the pipeline from GitHub the first time you run it</td>
+</tr>
+<tr class="even">
+<td><code>-r 3.28.0</code></td>
+<td>use exactly release 3.28.0, not whatever is newest</td>
+</tr>
+<tr class="odd">
+<td><code>-profile test,apptainer</code></td>
+<td>use the test data <strong>and</strong> run every step in Apptainer containers</td>
+</tr>
+<tr class="even">
+<td><code>-c gomphus.config</code></td>
+<td>our Slurm settings</td>
+</tr>
+<tr class="odd">
+<td><code>--outdir results_test</code></td>
+<td>where final results are copied</td>
+</tr>
+</tbody>
+</table>
+<p>Options with <strong>one dash</strong> (<code>-r</code>, <code>-profile</code>, <code>-c</code>, <code>-resume</code>) are for Nextflow itself. Options with <strong>two dashes</strong> (<code>--outdir</code>, <code>--input</code>) are parameters of the pipeline.</p>
+<p>The first run is slow because Nextflow downloads one container image per tool into <code>$NXF_APPTAINER_CACHEDIR</code>. Later runs reuse them.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The test profile downloads data from GitHub, and Nextflow downloads containers from the internet. This needs network access from the node where Nextflow runs. [Peter: check that gomphus compute nodes can reach the internet.] If they cannot, download the pipeline and its containers in advance with nf-core tools (see <strong>Optional: install nf-core tools and download the pipeline</strong> below).</p>
+</div>
+</div>
+<p>While it runs, Nextflow prints a live table of processes. In a second terminal on the login node you can watch the Slurm jobs it submits:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">$USER</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="greeting message" style="color: red;">
+<p>Run the test profile.</p>
+<ul>
+<li>How many different processes ran? How many Slurm jobs did Nextflow submit in total?</li>
+<li>Look in <code>$NXF_APPTAINER_CACHEDIR</code>. How many <code>.sif</code> images were downloaded? Find the one for FastQC. Is it the same FastQC version you used in 1.1?</li>
+<li>Open <code>results_test/pipeline_info/</code> and find the file listing software versions. Why is this file important when you write the methods section of a thesis or paper?</li>
+</ul>
+</div>
+</section>
+<section id="optional-install-nf-core-tools-and-download-the-pipeline" class="level1">
+<h1>Optional: install nf-core tools and download the pipeline</h1>
+<p><a href="https://nf-co.re/docs/nf-core-tools">nf-core tools</a> is a Python package. The latest release when this page was written was <strong>4.2.2</strong> (November 2026). You need it if you want to:</p>
+<ul>
+<li>list the available pipelines and their releases</li>
+<li><strong>download</strong> a pipeline together with all its container images, so it can run without internet access, or so a whole class can share one copy</li>
+<li>build a parameters file interactively, or develop pipelines (see 3.2)</li>
+</ul>
+<p>Since version 3 the user commands are grouped under <code>nf-core pipelines</code>. Older guides use <code>nf-core list</code> and <code>nf-core download</code>, which no longer work.</p>
+<section id="install-nf-core-tools-once-in-a-python-virtual-environment" class="level2">
+<h2 class="anchored" data-anchor-id="install-nf-core-tools-once-in-a-python-virtual-environment">Install nf-core tools once, in a Python virtual environment</h2>
+<p>Install it in your own scratch folder. Do this on a compute node, not the login node.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-p</span> epyc <span class="at">-c</span> 4 <span class="at">--mem</span><span class="op">=</span>8G <span class="at">--time</span><span class="op">=</span>02:00:00 <span class="at">--pty</span> bash</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> /mnt/scratch/<span class="va">${USER}</span>/nf-core</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/nf-core</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co"># nf-core tools needs Python 3.10 or newer</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Python/3.14.2-GCCcore-15.2.0</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">--version</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co"># create and activate a virtual environment called nf-core_env</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv nf-core_env</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> nf-core_env/bin/activate</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">--upgrade</span> pip</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">--no-cache-dir</span> nf-core</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> <span class="at">--version</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="ex">deactivate</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Each time you want to use it:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> /mnt/scratch/<span class="va">${USER}</span>/nf-core/nf-core_env/bin/activate</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines list                <span class="co"># all nf-core pipelines and their latest release</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">deactivate</span>                            <span class="co"># when finished</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>To upgrade later, activate the environment and run <code>pip install --no-cache-dir --upgrade nf-core</code>.</p>
+<p>If you prefer conda, the nf-core documentation gives <code>conda create --name nf-core python=3.12 nf-core nextflow</code>.</p>
+</section>
+<section id="download-nf-corernaseq-3.28.0-with-its-containers" class="level2">
+<h2 class="anchored" data-anchor-id="download-nf-corernaseq-3.28.0-with-its-containers">Download nf-core/rnaseq 3.28.0 with its containers</h2>
+<p><code>nf-core pipelines download</code> fetches the pipeline code <strong>and</strong> every container image it needs as Apptainer <code>.sif</code> files. Run it on a compute node with Apptainer loaded:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-p</span> epyc <span class="at">-c</span> 4 <span class="at">--mem</span><span class="op">=</span>8G <span class="at">--time</span><span class="op">=</span>04:00:00 <span class="at">--pty</span> bash</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> /mnt/scratch/<span class="va">${USER}</span>/nf-core/nf-core_env/bin/activate</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_APPTAINER_CACHEDIR</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/apptainer_cache</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">APPTAINER_TMPDIR</span><span class="op">=</span>/tmp/<span class="va">${USER}</span>/apptainer_tmp</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$NXF_APPTAINER_CACHEDIR</span> <span class="va">$APPTAINER_TMPDIR</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines download nf-core/rnaseq <span class="dt">\</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">--revision</span> 3.28.0 <span class="dt">\</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">--outdir</span> nf-core-rnaseq_3.28.0 <span class="dt">\</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">--container-system</span> apptainer <span class="dt">\</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">--container-cache-utilisation</span> copy <span class="dt">\</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">--download-configuration</span> no <span class="dt">\</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">--compress</span> none <span class="dt">\</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">--parallel-downloads</span> 4</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="ex">deactivate</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>--revision 3.28.0</code></td>
+<td>the release to download</td>
+</tr>
+<tr class="even">
+<td><code>--container-system apptainer</code></td>
+<td>download every container image as an Apptainer <code>.sif</code></td>
+</tr>
+<tr class="odd">
+<td><code>--container-cache-utilisation copy</code></td>
+<td>fill your cache, then copy the images next to the pipeline, so the download is self contained</td>
+</tr>
+<tr class="even">
+<td><code>--download-configuration no</code></td>
+<td>skip nf-core institutional configs: we use our own <code>gomphus.config</code></td>
+</tr>
+<tr class="odd">
+<td><code>--compress none</code></td>
+<td>leave the download as a folder (compressing large images is slow)</td>
+</tr>
+</tbody>
+</table>
+<p>If you leave any option out, the command asks you interactively. The result looks like this:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core-rnaseq_3.28.0/</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> 3_28_0/             <span class="co"># the pipeline code for release 3.28.0</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">└──</span> apptainer-images/   <span class="co"># one .sif file per tool</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The download also adds a line to the pipeline’s <code>nextflow.config</code> telling Nextflow to look for images in <code>apptainer-images/</code>. To run the downloaded copy, give <code>nextflow run</code> the folder instead of <code>nf-core/rnaseq</code>, and leave out <code>-r</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_OFFLINE</span><span class="op">=</span>true               <span class="co"># optional: stop Nextflow trying to reach the internet</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run /mnt/scratch/<span class="va">${USER}</span>/nf-core-rnaseq_3.28.0/3_28_0/ <span class="dt">\</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">-profile</span> apptainer <span class="dt">\</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">-c</span> gomphus.config <span class="dt">\</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">-params-file</span> params.yaml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The test profile still needs to fetch its small test dataset from GitHub, so it is not fully offline.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>For instructors:</strong> download the pipeline once into the class data area, for example <code>/mnt/clusters/hawker/data/classdata/BIT163/nf-core-rnaseq_3.28.0</code>, and have students run it from there. Every student then uses identical containers, nobody waits for downloads during the session, and it works even if the compute nodes cannot reach the internet.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="running-on-the-course-data" class="level1">
+<h1>Running on the course data</h1>
+<section id="the-samplesheet" class="level2">
+<h2 class="anchored" data-anchor-id="the-samplesheet">1. The samplesheet</h2>
+<p>nf-core/rnaseq reads its input from a comma separated <strong>samplesheet</strong> with these columns:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sample</code></td>
+<td>sample name. Rows with the same name are merged (for example one sample sequenced on two lanes)</td>
+</tr>
+<tr class="even">
+<td><code>fastq_1</code></td>
+<td>full path to the read 1 FASTQ file (<code>.fastq.gz</code> or <code>.fq.gz</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>fastq_2</code></td>
+<td>full path to the read 2 file, or empty for single-end data</td>
+</tr>
+<tr class="even">
+<td><code>strandedness</code></td>
+<td><code>auto</code>, <code>forward</code>, <code>reverse</code> or <code>unstranded</code></td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>auto</code> unless you know the library type. The pipeline then subsamples each sample and uses Salmon to work out the strandedness for you.</p>
+<section id="the-course-data-cadmium-exposure-in-c.-elegans" class="level3">
+<h3 class="anchored" data-anchor-id="the-course-data-cadmium-exposure-in-c.-elegans">The course data: cadmium exposure in <em>C. elegans</em></h3>
+<p>The example experiment asks how the nematode <em>Caenorhabditis elegans</em> responds to the toxic metal <strong>cadmium (Cd)</strong>. Worms at the <strong>L3 larval stage</strong> were exposed to cadmium at dose <strong>0</strong> (control) or dose <strong>20</strong>, with <strong>three biological replicates</strong> per dose. RNA was extracted from each replicate and sequenced as paired-end reads on an Illumina HiSeq 2500 (BioProject <a href="https://www.ebi.ac.uk/ena/browser/view/PRJNA658134">PRJNA658134</a>). Comparing the two doses with DESeq2 later shows which genes are switched on or off by cadmium.</p>
+<p>The experimental design is described in a metadata file next to the reads:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> C_elegansL3_Cd_metadata.txt     <span class="co"># one row per sample: Sample_ID, SRA run, Stage, Chemical, Dose, Replicate</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> Ce_rawreads                  <span class="co"># SRRxxxxxxxx_1.fastq.gz and SRRxxxxxxxx_2.fastq.gz for each sample</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Sample_ID</th>
+<th>SRA run</th>
+<th>Cd dose</th>
+<th>Replicate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>L3_Cd_0_rep1</code></td>
+<td><code>SRR12478185</code></td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><code>L3_Cd_0_rep2</code></td>
+<td><code>SRR12478186</code></td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td><code>L3_Cd_0_rep3</code></td>
+<td><code>SRR12478187</code></td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td><code>L3_Cd_20_rep1</code></td>
+<td><code>SRR12478191</code></td>
+<td>20</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td><code>L3_Cd_20_rep2</code></td>
+<td><code>SRR12478192</code></td>
+<td>20</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td><code>L3_Cd_20_rep3</code></td>
+<td><code>SRR12478193</code></td>
+<td>20</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p>We use the <code>Sample_ID</code> as the sample name, rather than the SRA run accession. The MultiQC report and the DESeq2 plots are then much easier to read, and the names match the metadata you will use for differential expression. The full samplesheet is:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sample,fastq_1,fastq_2,strandedness</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_0_rep1,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_2.fastq.gz,auto</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_0_rep2,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478186_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478186_2.fastq.gz,auto</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_0_rep3,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478187_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478187_2.fastq.gz,auto</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_20_rep1,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478191_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478191_2.fastq.gz,auto</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_20_rep2,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478192_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478192_2.fastq.gz,auto</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_20_rep3,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478193_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478193_2.fastq.gz,auto</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Save this as <code>samplesheet.csv</code> in <code>/mnt/scratch/${USER}/rnaseq_nf</code>. You can type it in an editor such as <code>nano</code>, or build it straight from the metadata file, which avoids typing mistakes:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/rnaseq_nf</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="va">RNASEQ_DATA</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="va">READS</span><span class="op">=</span><span class="va">${RNASEQ_DATA}</span>/Ce_rawreads</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"sample,fastq_1,fastq_2,strandedness"</span> <span class="op">&gt;</span> samplesheet.csv</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="co"># skip the header line, strip Windows line endings, then use column 1 (Sample_ID) and column 3 (SRA)</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span> <span class="at">-n</span> +2 <span class="va">${RNASEQ_DATA}</span>/C_elegansL3_Cd_metadata.txt <span class="kw">|</span> <span class="fu">tr</span> <span class="at">-d</span> <span class="st">'\r'</span> <span class="kw">|</span> <span class="dt">\</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="va">IFS</span><span class="op">=</span><span class="st">$'</span><span class="dt">\t</span><span class="st">'</span> <span class="bu">read</span> <span class="va">sample</span> <span class="va">files</span> <span class="va">sra</span> <span class="va">rest</span><span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">echo</span> <span class="st">"</span><span class="va">${sample}</span><span class="st">,</span><span class="va">${READS}</span><span class="st">/</span><span class="va">${sra}</span><span class="st">_1.fastq.gz,</span><span class="va">${READS}</span><span class="st">/</span><span class="va">${sra}</span><span class="st">_2.fastq.gz,auto"</span> <span class="op">&gt;&gt;</span> samplesheet.csv</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> samplesheet.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Check the result: six samples, two different files on every line.</p>
+</section>
+</section>
+<section id="the-reference-genome" class="level2">
+<h2 class="anchored" data-anchor-id="the-reference-genome">2. The reference genome</h2>
+<p>The class data area already holds the <em>C. elegans</em> reference genome (WormBase WBcel235) and its Ensembl release 112 gene annotation:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="va">REFS</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> <span class="va">${REFS}</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa   genome sequence (FASTA)</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Caenorhabditis_elegans.WBcel235.112.gtf              gene annotation (GTF)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Using the same reference as your manual mapping in section 2 means the pipeline’s results can be compared directly with your own. Give them to the pipeline with <code>--fasta</code> and <code>--gtf</code>. The pipeline builds the STAR and Salmon indexes itself. The <em>C. elegans</em> genome is small (about 100 Mb), so this takes minutes rather than hours. Add <code>--save_reference</code> and the indexes are kept in your results folder for reuse with <code>--star_index</code> and <code>--salmon_index</code> on later runs.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A STAR index must be built with a compatible version of STAR. If the <code>REFS</code> folder also contains a STAR index from another session, do not pass it to the pipeline unless you know it was built with the same STAR version that nf-core/rnaseq 3.28.0 uses. Letting the pipeline build its own index is the safe choice.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>nf-core pipelines can also fetch references with <code>--genome</code> from the AWS iGenomes collection. The nf-core/rnaseq documentation advises against this for new analyses because those annotations are out of date. Use <code>--fasta</code> and <code>--gtf</code> instead.</p>
+</div>
+</div>
+</section>
+<section id="a-parameters-file" class="level2">
+<h2 class="anchored" data-anchor-id="a-parameters-file">3. A parameters file</h2>
+<p>Instead of a long command line, put the pipeline parameters in a YAML file. This doubles as a record of exactly what you ran. Save as <code>params.yaml</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">input:</span> <span class="st">'/mnt/scratch/&lt;username&gt;/rnaseq_nf/samplesheet.csv'</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">outdir:</span> <span class="st">'/mnt/scratch/&lt;username&gt;/rnaseq_nf/results'</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">fasta:</span> <span class="st">'/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa'</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="ex">gtf:</span> <span class="st">'/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.112.gtf'</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="ex">save_reference:</span> true</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="co"># aligner: 'star_salmon'   # the default</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="co"># trimmer: 'fastp'         # uncomment to use fastp instead of Trim Galore!</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Replace <code>&lt;username&gt;</code> with your own username (run <code>echo ${USER}</code> to see it): a YAML file does not expand shell variables such as <code>${USER}</code>.</p>
+<p>The nf-core documentation warns: pass parameters with <code>-params-file</code>, never inside a <code>-c</code> config file.</p>
+</section>
+<section id="submit-the-pipeline-as-a-slurm-job" class="level2">
+<h2 class="anchored" data-anchor-id="submit-the-pipeline-as-a-slurm-job">4. Submit the pipeline as a Slurm job</h2>
+<p>A full run takes hours. Rather than keeping a terminal open, submit the Nextflow “head” process itself as a small, long running Slurm job. It does little work itself: it submits and watches all the other jobs. Save as <code>run_rnaseq.sh</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=nf-rnaseq</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --partition=epyc</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --nodes=1</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=2</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=8G</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=2-00:00:00</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=%x_%J.out</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --error=%x_%J.err</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Nextflow/26.10.7</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_APPTAINER_CACHEDIR</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/apptainer_cache</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">APPTAINER_TMPDIR</span><span class="op">=</span>/tmp/<span class="va">${USER}</span>/apptainer_tmp</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_OPTS</span><span class="op">=</span><span class="st">'-Xms1g -Xmx4g'</span></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$APPTAINER_TMPDIR</span></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/rnaseq_nf</span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run nf-core/rnaseq <span class="dt">\</span></span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">-r</span> 3.28.0 <span class="dt">\</span></span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">-profile</span> apptainer <span class="dt">\</span></span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">-c</span> gomphus.config <span class="dt">\</span></span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">-params-file</span> params.yaml <span class="dt">\</span></span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">-resume</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> run_rnaseq.sh</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">$USER</span>                       <span class="co"># the head job plus the task jobs it submits</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span> <span class="at">-f</span> nf-rnaseq_<span class="op">&lt;</span>jobid<span class="op">&gt;</span>.out         <span class="co"># follow progress</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="when-something-goes-wrong--resume" class="level2">
+<h2 class="anchored" data-anchor-id="when-something-goes-wrong--resume">5. When something goes wrong: <code>-resume</code></h2>
+<p>Jobs fail: a time limit, a typo in the samplesheet, a full disk. Fix the problem and submit the same script again. Because it includes <strong><code>-resume</code></strong>, Nextflow checks its cache and only reruns the tasks that had not finished, or whose inputs have changed. A run that failed at hour five restarts at hour five, not at zero.</p>
+<p>To find out why a task failed, read the error message Nextflow prints. It names the failed task and its work folder, for example <code>work/3f/a91b2c...</code>. That folder holds everything about the task:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> work/3f/a91b2c<span class="pp">*</span>        <span class="co"># use the path from the error message</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> .command.sh           <span class="co"># the exact command that was run inside the container</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> .command.err          <span class="co"># the tool's error output</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> .command.log          <span class="co"># the tool's normal output</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> .exitcode             <span class="co"># the exit status</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>.nextflow.log</code> in the launch folder has the full log of the most recent run.</p>
+<div class="greeting message" style="color: red;">
+<p>Create a samplesheet for the course data and launch the full pipeline with <code>run_rnaseq.sh</code>.</p>
+<ul>
+<li>While it runs, use <code>squeue</code> and the <code>.out</code> file to see which steps are running. Which steps run in parallel across samples?</li>
+<li>Cancel the head job with <code>scancel &lt;jobid&gt;</code> part way through, then submit it again. What does the Nextflow output show for the steps that had already finished? How long did the restart take to reach the same point?</li>
+<li>Deliberately break one path in your samplesheet and run again. Where does the pipeline report the problem, and how early?</li>
+</ul>
+</div>
+</section>
+</section>
+<section id="reading-the-results" class="level1">
+<h1>Reading the results</h1>
+<p>When the run finishes, your <code>results/</code> folder (with the default <code>star_salmon</code> route) contains:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Folder or file</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fastqc/</code></td>
+<td>FastQC reports on the raw reads, as you made in 1.1</td>
+</tr>
+<tr class="even">
+<td><code>trimgalore/</code></td>
+<td>trimming reports, and FastQC on the trimmed reads in <code>trimgalore/fastqc/</code></td>
+</tr>
+<tr class="odd">
+<td><code>star_salmon/&lt;SAMPLE&gt;.markdup.sorted.bam</code></td>
+<td>final aligned reads for each sample, with index (<code>.bai</code>)</td>
+</tr>
+<tr class="even">
+<td><code>star_salmon/log/</code></td>
+<td>STAR alignment logs (<code>*.Log.final.out</code>) with mapping rates</td>
+</tr>
+<tr class="odd">
+<td><code>star_salmon/salmon.merged.gene_counts.tsv</code></td>
+<td><strong>raw gene counts</strong> for all samples: the input for DESeq2 or edgeR</td>
+</tr>
+<tr class="even">
+<td><code>star_salmon/salmon.merged.gene_tpm.tsv</code></td>
+<td>gene expression in TPM, for plotting and comparing</td>
+</tr>
+<tr class="odd">
+<td><code>star_salmon/salmon.merged.gene.SummarizedExperiment.rds</code></td>
+<td>counts ready to load into R/Bioconductor</td>
+</tr>
+<tr class="even">
+<td><code>star_salmon/deseq2_qc/</code></td>
+<td>quick PCA and sample clustering plots</td>
+</tr>
+<tr class="odd">
+<td><code>multiqc/star_salmon/multiqc_report.html</code></td>
+<td><strong>the combined QC report</strong></td>
+</tr>
+<tr class="even">
+<td><code>pipeline_info/</code></td>
+<td>execution report, timeline, software versions, the validated samplesheet and parameters</td>
+</tr>
+</tbody>
+</table>
+<p>Trimmed FASTQ files are not kept by default (<code>--save_trimmed</code> keeps them), because the pipeline is designed to be rerun rather than to store every intermediate file.</p>
+<section id="the-multiqc-report" class="level2">
+<h2 class="anchored" data-anchor-id="the-multiqc-report">The MultiQC report</h2>
+<p>Copy the report to your own computer and open it in a browser:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># run on your own computer</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> <span class="st">'&lt;username&gt;@gomphus-login.bios.cf.ac.uk:/mnt/scratch/&lt;username&gt;/rnaseq_nf/results/multiqc/star_salmon/multiqc_report.html'</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>MultiQC gathers the output of every QC tool into one page with one row or line per sample, so problem samples stand out. Work through it in pipeline order:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Section</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>General statistics</strong></td>
+<td>read numbers, % duplication, % GC, % aligned. Look for samples that differ from the rest</td>
+</tr>
+<tr class="even">
+<td><strong>FastQC</strong> (raw and trimmed)</td>
+<td>per base quality and adapter content before and after trimming. Did trimming remove the adapters?</td>
+</tr>
+<tr class="odd">
+<td><strong>Trim Galore! / Cutadapt</strong></td>
+<td>how many reads and bases were trimmed or discarded</td>
+</tr>
+<tr class="even">
+<td><strong>STAR</strong></td>
+<td>% uniquely mapped reads. Values above about 70 to 80% are typical for a well annotated genome</td>
+</tr>
+<tr class="odd">
+<td><strong>Salmon</strong></td>
+<td>% of reads assigned to transcripts</td>
+</tr>
+<tr class="even">
+<td><strong>Strandedness</strong></td>
+<td>the strandedness the pipeline inferred. Does it agree with how the library was made?</td>
+</tr>
+<tr class="odd">
+<td><strong>RSeQC</strong></td>
+<td>read distribution across exons, introns and intergenic regions. Many intronic reads can mean DNA contamination or lots of unspliced pre-mRNA</td>
+</tr>
+<tr class="even">
+<td><strong>Qualimap</strong></td>
+<td>gene body coverage. A strong 3’ bias suggests degraded RNA</td>
+</tr>
+<tr class="odd">
+<td><strong>dupRadar</strong></td>
+<td>duplication against expression level. In RNA-seq some duplication of highly expressed genes is expected</td>
+</tr>
+<tr class="even">
+<td><strong>DESeq2 PCA and sample clustering</strong></td>
+<td>do replicates group together, and do the groups separate?</td>
+</tr>
+</tbody>
+</table>
+<div class="greeting message" style="color: red;">
+<p>Open the MultiQC report from your run (or from <code>results_test</code> if your full run has not finished).</p>
+<ul>
+<li>Which sample has the lowest % uniquely mapped reads in STAR? Can you find a reason in the earlier QC sections?</li>
+<li>Compare FastQC adapter content before and after trimming. Did trimming do its job?</li>
+<li>What strandedness did the pipeline infer for your libraries?</li>
+<li>In the DESeq2 PCA, do the replicates cluster together? Which principal component separates the dose 0 and dose 20 samples?</li>
+<li>Open <code>star_salmon/salmon.merged.gene_counts.tsv</code>. How many genes and samples does it contain? Why do we give DESeq2 these raw counts rather than the TPM values?</li>
+</ul>
+</div>
+</section>
+</section>
+<section id="tidying-up" class="level1">
+<h1>Tidying up</h1>
+<p>The <code>work/</code> folder can be many times larger than your results. Once you are happy with the results, and have copied what you need to keep (the count tables, MultiQC report and <code>pipeline_info/</code>) somewhere safe, clean up:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/rnaseq_nf</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> clean <span class="at">-n</span>         <span class="co"># list what would be removed (dry run)</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> clean <span class="at">-f</span>         <span class="co"># remove work files of previous runs</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>After cleaning, <code>-resume</code> can no longer reuse those tasks. Scratch is working space, not backed-up storage, so do not leave your only copy of anything there.</p>
+</section>
+<section id="summary" class="level1">
+<h1>Summary</h1>
+<ul>
+<li>A <strong>workflow manager</strong> like Nextflow chains tools together, runs tasks in parallel, sends them to Slurm, and restarts failed runs with <strong><code>-resume</code></strong>.</li>
+<li>Every step runs in its own <strong>container</strong>, so the whole analysis is reproducible: same pipeline release + same containers + same parameters = same results.</li>
+<li><strong>nf-core/rnaseq 3.28.0</strong> automates everything you did by hand (FastQC, trimming, mapping) and adds quantification, extensive QC and a MultiQC report.</li>
+<li>Always run <strong><code>-profile test</code></strong> first, pin the release with <strong><code>-r</code></strong>, and keep your <strong>samplesheet</strong> and <strong>params file</strong> as the record of your analysis.</li>
+</ul>
+<p>To see how pipelines like this are built, and to write your own, continue to the extension <strong>3.2 Becoming a Nextflow developer</strong>.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

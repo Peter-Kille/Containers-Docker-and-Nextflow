@@ -1,0 +1,23 @@
+{
+  "1.0_What_are_containers.qmd": {
+    "1.0_What_are_containers.html": "db4bc140"
+  },
+  "1.1_Using_containers.qmd": {
+    "1.1_Using_containers.html": "b6766966"
+  },
+  "1.2_RStudio_container.qmd": {
+    "1.2_RStudio_container.html": "f7931731"
+  },
+  "2.0_docker_hub.qmd": {
+    "2.0_docker_hub.html": "9a1c0f64"
+  },
+  "2.2_galaxy_singularity_depot.qmd": {
+    "2.2_galaxy_singularity_depot.html": "51fa2c71"
+  },
+  "3.1_nextflow_nf_core.qmd": {
+    "3.1_nextflow_nf_core.html": "f53d4065"
+  },
+  "3.2_extension_nextflow_developer.qmd": {
+    "3.2_extension_nextflow_developer.html": "6d9e83a2"
+  }
+}

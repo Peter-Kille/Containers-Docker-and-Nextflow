@@ -1,0 +1,590 @@
+---
+title-block-style: default
+title-block-banner: darkred
+title-block-banner-color: white
+title: "Nextflow and nf-core: running nf-core/rnaseq"
+subtitle: "From single containers to a complete, reproducible bulk RNA-seq pipeline"
+author: "Prof. Peter Kille"
+date: today
+affiliation: "Cardiff University"
+---
+
+<body style="background-color:gray99;">
+
+```{r include=FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+![](Images/logo.jpg){width="10%"}
+
+# From single tools to a pipeline
+
+So far you have run each step of a bulk RNA-seq analysis by hand, one container at a time:
+
+1. **Quality control** with FastQC (session 1.1)
+2. **Trimming** adapters and low quality bases, then **mapping** reads to a reference genome (section 2)
+
+That works for two samples. It does not work well for forty samples, or when you need to rerun everything six months later with exactly the same software. You would have to keep track of which container ran which step, on which files, with which options, and restart by hand whenever a job failed.
+
+A **workflow manager** does that bookkeeping for you. In this session you will use **Nextflow**, and a community pipeline written in Nextflow, **nf-core/rnaseq**, to run QC, trimming, mapping and quantification in one go, with every step in its own container.
+
+By the end of this session you should be able to:
+
+- explain what Nextflow and nf-core are, and how they use containers
+- connect each manual step you have done to the step that replaces it in nf-core/rnaseq
+- run nf-core/rnaseq **3.28.0** on the Biosciences HPC with Apptainer, first on nf-core's test data and then on the course's *C. elegans* cadmium RNA-seq data
+- write a samplesheet, submit the pipeline through Slurm, and restart it with `-resume`
+- find the key results and read the MultiQC report
+
+::: callout-note
+**Which HPC?** In this course you use the Biosciences teaching cluster **gomphus** (`gomphus-login.bios.cf.ac.uk`). Its main Slurm partition is `epyc`. Always work on scratch, in a folder named after your username: `/mnt/scratch/${USER}`. The shell variable `${USER}` holds your username, so you can copy the commands on this page as they are.
+:::
+
+# What is Nextflow?
+
+[Nextflow](https://www.nextflow.io/) is a workflow language and engine designed for scientific pipelines. A Nextflow pipeline is built from a few ideas:
+
+| Idea | What it means | RNA-seq example |
+|---|---|---|
+| **Process** | One step: a script plus its inputs, outputs and the container it runs in | "run FastQC on one sample" |
+| **Channel** | A queue of data flowing between processes | the list of FASTQ pairs, then the list of trimmed FASTQ pairs |
+| **Workflow** | How processes are connected by channels | FastQC → trimming → STAR → Salmon → MultiQC |
+| **Executor** | Where each task runs | your laptop, or Slurm jobs on the HPC |
+| **Profile** | A named bundle of settings chosen at run time | `apptainer`, `test` |
+
+When you run a pipeline, Nextflow:
+
+- works out which tasks can run, and runs independent tasks **in parallel** (every sample's FastQC at once, for example)
+- runs each task in its **own folder** inside a `work/` directory, so tasks never overwrite each other
+- starts each task inside the **container** named for that process, using Docker, Apptainer or another runtime
+- submits each task as its **own Slurm job** if you tell it to use the Slurm executor
+- remembers every task it has finished, so a failed or interrupted run can be restarted with **`-resume`** without repeating completed work
+
+The key point for this course: you no longer pull and run containers yourself. Each process in the pipeline names an exact container image, and Nextflow pulls it and runs the task inside it. This is the same idea you used by hand in 1.1, repeated automatically for every step and every sample.
+
+# What is nf-core?
+
+[nf-core](https://nf-co.re/) is a community of bioinformaticians who build and maintain high quality Nextflow pipelines to a shared standard. Every nf-core pipeline:
+
+- has **versioned releases** (we use **3.28.0**), so you can cite and rerun exactly the same pipeline
+- provides a container for **every** tool, so it runs the same on a laptop, on our HPC or in the cloud
+- includes a small **`test` profile** that runs a tiny dataset, so you can check your setup before using real data
+- validates its inputs, records every software version, and produces a **MultiQC** report
+- is documented on its own website, with usage, parameter and output pages
+
+nf-core/rnaseq is one of the most widely used. Its documentation for the version we use is at <https://nf-co.re/rnaseq/3.28.0/>.
+
+::: callout-tip
+**Where do nf-core containers come from?** In 2.2 you met the Galaxy depot, which provides BioContainers as ready made Singularity/Apptainer images. nf-core/rnaseq 3.28.0 uses **Seqera Containers** instead. For example, its FastQC step uses `community.wave.seqera.io/library/fastqc:0.13.0--b342db7b694c9af4`, and when you run with the `apptainer` profile Nextflow downloads a ready made `.sif` of the same image. The idea is identical: a prebuilt, versioned image for each tool.
+:::
+
+# What does nf-core/rnaseq do?
+
+The pipeline takes raw FASTQ files, a reference genome (FASTA) and a gene annotation (GTF), and produces QC reports, aligned reads and gene level count tables ready for differential expression analysis (for example with DESeq2).
+
+Here is how the steps you ran by hand map onto the pipeline (defaults for 3.28.0, checked against the [usage documentation](https://nf-co.re/rnaseq/3.28.0/docs/usage/) on 5 December 2026):
+
+| You did by hand | In nf-core/rnaseq | Default tool | Option to change it |
+|---|---|---|---|
+| FastQC on raw reads (1.1) | Raw read QC | FastQC | `--skip_fastqc` |
+| Trimming (section 2) | Adapter and quality trimming | Trim Galore! | `--trimmer fastp` |
+| FastQC on trimmed reads | QC after trimming | FastQC (run by Trim Galore!) | |
+| Mapping (section 2) | Alignment to the genome | STAR | `--aligner hisat2` (no quantification) |
+| (not done by hand) | Strandedness check | Salmon on a subsample | set `strandedness` to `auto` in the samplesheet |
+| (not done by hand) | rRNA and contaminant removal | SortMeRNA, BBSplit | `--remove_ribo_rna` |
+| (not done by hand) | Gene and transcript quantification | Salmon (using STAR alignments) | `--aligner star_rsem` |
+| (not done by hand) | Alignment QC | RSeQC, Qualimap, dupRadar, Preseq, Picard | `--skip_qc` |
+| Looking at each report | One combined report | MultiQC | |
+
+The default route is called **`star_salmon`**: STAR aligns reads to the genome, then Salmon quantifies them against the transcriptome.
+
+::: {.greeting .message style="color: red;"}
+Open <https://nf-co.re/rnaseq/3.28.0/> and look at the "metro map" diagram of the pipeline.
+
+- Find the steps you have already run by hand. Which tools did you use, and which tools does the pipeline use for the same job?
+- Section 2 offered more than one trimmer. Which nf-core/rnaseq option would make the pipeline use fastp instead of Trim Galore!?
+- What three choices of aligner and quantifier does the pipeline offer? Why might you choose HISAT2 even though it produces no gene counts?
+:::
+
+# Setting up on the HPC
+
+## 1. Log in and start an interactive session
+
+Connect to the University VPN, then log in. Do not run Nextflow on the login node.
+
+```{bash}
+ssh <username>@gomphus-login.bios.cf.ac.uk
+
+# short interactive session for setting up and testing
+srun -p epyc -c 2 --mem=8G --time=04:00:00 --pty bash
+```
+
+## 2. Load Apptainer and Nextflow
+
+Both are provided as modules on gomphus:
+
+```{bash}
+module load Apptainer/1.5.1-GCCcore-14.3.0
+module load Nextflow/26.10.7
+
+apptainer --version
+nextflow -version
+```
+
+Module names are case sensitive. nf-core/rnaseq 3.28.0 needs **Nextflow 25.10.4 or newer**, so 26.10.7 is fine. If newer versions appear later, `module spider Nextflow` and `module spider Apptainer` list them.
+
+::: callout-note
+You do **not** need nf-core tools (next step) to run a pipeline: Nextflow alone downloads and runs nf-core/rnaseq. nf-core tools is a helper for listing pipelines, downloading them for offline use, building parameter files and developing pipelines.
+:::
+
+## 3. Set up working folders and caches
+
+Nextflow writes a lot of intermediate files. Keep them on **scratch**, not in your home folder or group storage.
+
+```{bash}
+export RNASEQ=/mnt/scratch/${USER}/rnaseq_nf
+mkdir -p $RNASEQ && cd $RNASEQ
+
+# Where Nextflow keeps the downloaded container images (.sif files).
+# This must be on shared storage, because the tasks run on different compute nodes.
+export NXF_APPTAINER_CACHEDIR=/mnt/scratch/${USER}/apptainer_cache
+mkdir -p $NXF_APPTAINER_CACHEDIR
+
+# Apptainer's own temporary files: local disk on the node is fastest (HPC advice)
+export APPTAINER_TMPDIR=/tmp/${USER}/apptainer_tmp
+mkdir -p $APPTAINER_TMPDIR
+
+# Stop the Nextflow Java process from claiming too much memory (nf-core advice)
+export NXF_OPTS='-Xms1g -Xmx4g'
+```
+
+To avoid typing these every time, add the `export` lines to your `~/.bashrc`.
+
+::: callout-note
+In 1.1 we followed the HPC advice to keep Apptainer's cache in the compute node's `/tmp`. That works when you pull an image and use it on the same node. With Nextflow, tasks run as separate Slurm jobs on **different** nodes, so the image cache has to be on storage every node can see. Here Nextflow is only downloading finished `.sif` files, not converting Docker images, so scratch is fine.
+:::
+
+## 4. Tell Nextflow how to use Slurm on gomphus
+
+nf-core provides ready made configuration files for many institutions ([nf-core/configs](https://github.com/nf-core/configs)). There is not one for the Biosciences HPC, so we write a short one. Save this as `$RNASEQ/gomphus.config`:
+
+```{bash}
+// gomphus.config: run each pipeline task as a Slurm job on gomphus
+process {
+    executor = 'slurm'
+    queue    = 'epyc'
+
+    // the largest job any single task may request
+    resourceLimits = [
+        cpus:   16,
+        memory: 128.GB,
+        time:   24.h
+    ]
+}
+
+executor {
+    queueSize       = 10          // no more than 10 of your jobs queued at once
+    submitRateLimit = '10/1min'   // be kind to the scheduler
+}
+
+```
+
+The container cache location comes from the `NXF_APPTAINER_CACHEDIR` variable you set above, so it does not need to be in this file.
+
+Each step of nf-core/rnaseq already asks for sensible CPUs, memory and time. Its biggest steps, such as STAR, ask for 12 CPUs and 72 GB. If a task fails because it ran out of memory or time, the pipeline retries it once with double the resources.
+
+`resourceLimits` caps every request. The epyc partition has 6 nodes, each with 256 CPUs and 1 TB of memory. One student's pipeline could easily fit on a node, but the whole class shares those 6 nodes. The limits above (16 CPUs, 128 GB, 24 hours per task, and at most 10 jobs queued at once) leave room for everyone. Please do not raise them for coursework.
+
+# Run the test profile first
+
+Always check your setup with the built-in test data before using real data. The test profile uses a tiny yeast dataset and finishes in a few minutes once the containers are downloaded.
+
+```{bash}
+cd $RNASEQ
+
+nextflow run nf-core/rnaseq \
+    -r 3.28.0 \
+    -profile test,apptainer \
+    -c gomphus.config \
+    --outdir results_test
+```
+
+What each part means:
+
+| Part | Meaning |
+|---|---|
+| `nf-core/rnaseq` | Nextflow fetches the pipeline from GitHub the first time you run it |
+| `-r 3.28.0` | use exactly release 3.28.0, not whatever is newest |
+| `-profile test,apptainer` | use the test data **and** run every step in Apptainer containers |
+| `-c gomphus.config` | our Slurm settings |
+| `--outdir results_test` | where final results are copied |
+
+Options with **one dash** (`-r`, `-profile`, `-c`, `-resume`) are for Nextflow itself. Options with **two dashes** (`--outdir`, `--input`) are parameters of the pipeline.
+
+The first run is slow because Nextflow downloads one container image per tool into `$NXF_APPTAINER_CACHEDIR`. Later runs reuse them.
+
+::: callout-warning
+The test profile downloads data from GitHub, and Nextflow downloads containers from the internet. This needs network access from the node where Nextflow runs. [Peter: check that gomphus compute nodes can reach the internet.] If they cannot, download the pipeline and its containers in advance with nf-core tools (see **Optional: install nf-core tools and download the pipeline** below).
+:::
+
+While it runs, Nextflow prints a live table of processes. In a second terminal on the login node you can watch the Slurm jobs it submits:
+
+```{bash}
+squeue -u $USER
+```
+
+::: {.greeting .message style="color: red;"}
+Run the test profile.
+
+- How many different processes ran? How many Slurm jobs did Nextflow submit in total?
+- Look in `$NXF_APPTAINER_CACHEDIR`. How many `.sif` images were downloaded? Find the one for FastQC. Is it the same FastQC version you used in 1.1?
+- Open `results_test/pipeline_info/` and find the file listing software versions. Why is this file important when you write the methods section of a thesis or paper?
+:::
+
+# Optional: install nf-core tools and download the pipeline
+
+[nf-core tools](https://nf-co.re/docs/nf-core-tools) is a Python package. The latest release when this page was written was **4.2.2** (November 2026). You need it if you want to:
+
+- list the available pipelines and their releases
+- **download** a pipeline together with all its container images, so it can run without internet access, or so a whole class can share one copy
+- build a parameters file interactively, or develop pipelines (see 3.2)
+
+Since version 3 the user commands are grouped under `nf-core pipelines`. Older guides use `nf-core list` and `nf-core download`, which no longer work.
+
+## Install nf-core tools once, in a Python virtual environment
+
+Install it in your own scratch folder. Do this on a compute node, not the login node.
+
+```{bash}
+srun -p epyc -c 4 --mem=8G --time=02:00:00 --pty bash
+
+mkdir -p /mnt/scratch/${USER}/nf-core
+cd /mnt/scratch/${USER}/nf-core
+
+# nf-core tools needs Python 3.10 or newer
+module load Python/3.14.2-GCCcore-15.2.0
+python3 --version
+
+# create and activate a virtual environment called nf-core_env
+python3 -m venv nf-core_env
+source nf-core_env/bin/activate
+
+pip install --upgrade pip
+pip install --no-cache-dir nf-core
+
+nf-core --version
+deactivate
+```
+
+Each time you want to use it:
+
+```{bash}
+source /mnt/scratch/${USER}/nf-core/nf-core_env/bin/activate
+nf-core pipelines list                # all nf-core pipelines and their latest release
+deactivate                            # when finished
+```
+
+To upgrade later, activate the environment and run `pip install --no-cache-dir --upgrade nf-core`.
+
+If you prefer conda, the nf-core documentation gives `conda create --name nf-core python=3.12 nf-core nextflow`.
+
+## Download nf-core/rnaseq 3.28.0 with its containers
+
+`nf-core pipelines download` fetches the pipeline code **and** every container image it needs as Apptainer `.sif` files. Run it on a compute node with Apptainer loaded:
+
+```{bash}
+srun -p epyc -c 4 --mem=8G --time=04:00:00 --pty bash
+module load Apptainer/1.5.1-GCCcore-14.3.0
+source /mnt/scratch/${USER}/nf-core/nf-core_env/bin/activate
+
+export NXF_APPTAINER_CACHEDIR=/mnt/scratch/${USER}/apptainer_cache
+export APPTAINER_TMPDIR=/tmp/${USER}/apptainer_tmp
+mkdir -p $NXF_APPTAINER_CACHEDIR $APPTAINER_TMPDIR
+
+cd /mnt/scratch/${USER}
+nf-core pipelines download nf-core/rnaseq \
+    --revision 3.28.0 \
+    --outdir nf-core-rnaseq_3.28.0 \
+    --container-system apptainer \
+    --container-cache-utilisation copy \
+    --download-configuration no \
+    --compress none \
+    --parallel-downloads 4
+
+deactivate
+```
+
+| Option | Meaning |
+|---|---|
+| `--revision 3.28.0` | the release to download |
+| `--container-system apptainer` | download every container image as an Apptainer `.sif` |
+| `--container-cache-utilisation copy` | fill your cache, then copy the images next to the pipeline, so the download is self contained |
+| `--download-configuration no` | skip nf-core institutional configs: we use our own `gomphus.config` |
+| `--compress none` | leave the download as a folder (compressing large images is slow) |
+
+If you leave any option out, the command asks you interactively. The result looks like this:
+
+```{bash}
+nf-core-rnaseq_3.28.0/
+├── 3_28_0/             # the pipeline code for release 3.28.0
+└── apptainer-images/   # one .sif file per tool
+```
+
+The download also adds a line to the pipeline's `nextflow.config` telling Nextflow to look for images in `apptainer-images/`. To run the downloaded copy, give `nextflow run` the folder instead of `nf-core/rnaseq`, and leave out `-r`:
+
+```{bash}
+export NXF_OFFLINE=true               # optional: stop Nextflow trying to reach the internet
+
+nextflow run /mnt/scratch/${USER}/nf-core-rnaseq_3.28.0/3_28_0/ \
+    -profile apptainer \
+    -c gomphus.config \
+    -params-file params.yaml
+```
+
+The test profile still needs to fetch its small test dataset from GitHub, so it is not fully offline.
+
+::: callout-tip
+**For instructors:** download the pipeline once into the class data area, for example `/mnt/clusters/hawker/data/classdata/BIT163/nf-core-rnaseq_3.28.0`, and have students run it from there. Every student then uses identical containers, nobody waits for downloads during the session, and it works even if the compute nodes cannot reach the internet.
+:::
+
+# Running on the course data
+
+## 1. The samplesheet
+
+nf-core/rnaseq reads its input from a comma separated **samplesheet** with these columns:
+
+| Column | Content |
+|---|---|
+| `sample` | sample name. Rows with the same name are merged (for example one sample sequenced on two lanes) |
+| `fastq_1` | full path to the read 1 FASTQ file (`.fastq.gz` or `.fq.gz`) |
+| `fastq_2` | full path to the read 2 file, or empty for single-end data |
+| `strandedness` | `auto`, `forward`, `reverse` or `unstranded` |
+
+Use `auto` unless you know the library type. The pipeline then subsamples each sample and uses Salmon to work out the strandedness for you.
+
+### The course data: cadmium exposure in *C. elegans*
+
+The example experiment asks how the nematode *Caenorhabditis elegans* responds to the toxic metal **cadmium (Cd)**. Worms at the **L3 larval stage** were exposed to cadmium at dose **0** (control) or dose **20**, with **three biological replicates** per dose. RNA was extracted from each replicate and sequenced as paired-end reads on an Illumina HiSeq 2500 (BioProject [PRJNA658134](https://www.ebi.ac.uk/ena/browser/view/PRJNA658134)). Comparing the two doses with DESeq2 later shows which genes are switched on or off by cadmium.
+
+The experimental design is described in a metadata file next to the reads:
+
+```{bash}
+cd /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing
+cat C_elegansL3_Cd_metadata.txt     # one row per sample: Sample_ID, SRA run, Stage, Chemical, Dose, Replicate
+ls -lh Ce_rawreads                  # SRRxxxxxxxx_1.fastq.gz and SRRxxxxxxxx_2.fastq.gz for each sample
+```
+
+| Sample_ID | SRA run | Cd dose | Replicate |
+|---|---|---|---|
+| `L3_Cd_0_rep1` | `SRR12478185` | 0 | 1 |
+| `L3_Cd_0_rep2` | `SRR12478186` | 0 | 2 |
+| `L3_Cd_0_rep3` | `SRR12478187` | 0 | 3 |
+| `L3_Cd_20_rep1` | `SRR12478191` | 20 | 1 |
+| `L3_Cd_20_rep2` | `SRR12478192` | 20 | 2 |
+| `L3_Cd_20_rep3` | `SRR12478193` | 20 | 3 |
+
+We use the `Sample_ID` as the sample name, rather than the SRA run accession. The MultiQC report and the DESeq2 plots are then much easier to read, and the names match the metadata you will use for differential expression. The full samplesheet is:
+
+```{bash}
+sample,fastq_1,fastq_2,strandedness
+L3_Cd_0_rep1,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_2.fastq.gz,auto
+L3_Cd_0_rep2,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478186_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478186_2.fastq.gz,auto
+L3_Cd_0_rep3,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478187_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478187_2.fastq.gz,auto
+L3_Cd_20_rep1,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478191_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478191_2.fastq.gz,auto
+L3_Cd_20_rep2,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478192_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478192_2.fastq.gz,auto
+L3_Cd_20_rep3,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478193_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478193_2.fastq.gz,auto
+```
+
+Save this as `samplesheet.csv` in `/mnt/scratch/${USER}/rnaseq_nf`. You can type it in an editor such as `nano`, or build it straight from the metadata file, which avoids typing mistakes:
+
+```{bash}
+cd /mnt/scratch/${USER}/rnaseq_nf
+RNASEQ_DATA=/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing
+READS=${RNASEQ_DATA}/Ce_rawreads
+
+echo "sample,fastq_1,fastq_2,strandedness" > samplesheet.csv
+# skip the header line, strip Windows line endings, then use column 1 (Sample_ID) and column 3 (SRA)
+tail -n +2 ${RNASEQ_DATA}/C_elegansL3_Cd_metadata.txt | tr -d '\r' | \
+while IFS=$'\t' read sample files sra rest; do
+    echo "${sample},${READS}/${sra}_1.fastq.gz,${READS}/${sra}_2.fastq.gz,auto" >> samplesheet.csv
+done
+cat samplesheet.csv
+```
+
+Check the result: six samples, two different files on every line.
+
+## 2. The reference genome
+
+The class data area already holds the *C. elegans* reference genome (WormBase WBcel235) and its Ensembl release 112 gene annotation:
+
+```{bash}
+REFS=/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star
+ls -lh ${REFS}
+# Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa   genome sequence (FASTA)
+# Caenorhabditis_elegans.WBcel235.112.gtf              gene annotation (GTF)
+```
+
+Using the same reference as your manual mapping in section 2 means the pipeline's results can be compared directly with your own. Give them to the pipeline with `--fasta` and `--gtf`. The pipeline builds the STAR and Salmon indexes itself. The *C. elegans* genome is small (about 100 Mb), so this takes minutes rather than hours. Add `--save_reference` and the indexes are kept in your results folder for reuse with `--star_index` and `--salmon_index` on later runs.
+
+::: callout-note
+A STAR index must be built with a compatible version of STAR. If the `REFS` folder also contains a STAR index from another session, do not pass it to the pipeline unless you know it was built with the same STAR version that nf-core/rnaseq 3.28.0 uses. Letting the pipeline build its own index is the safe choice.
+:::
+
+::: callout-note
+nf-core pipelines can also fetch references with `--genome` from the AWS iGenomes collection. The nf-core/rnaseq documentation advises against this for new analyses because those annotations are out of date. Use `--fasta` and `--gtf` instead.
+:::
+
+## 3. A parameters file
+
+Instead of a long command line, put the pipeline parameters in a YAML file. This doubles as a record of exactly what you ran. Save as `params.yaml`:
+
+```{bash}
+input: '/mnt/scratch/<username>/rnaseq_nf/samplesheet.csv'
+outdir: '/mnt/scratch/<username>/rnaseq_nf/results'
+fasta: '/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa'
+gtf: '/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.112.gtf'
+save_reference: true
+# aligner: 'star_salmon'   # the default
+# trimmer: 'fastp'         # uncomment to use fastp instead of Trim Galore!
+```
+
+Replace `<username>` with your own username (run `echo ${USER}` to see it): a YAML file does not expand shell variables such as `${USER}`.
+
+The nf-core documentation warns: pass parameters with `-params-file`, never inside a `-c` config file.
+
+## 4. Submit the pipeline as a Slurm job
+
+A full run takes hours. Rather than keeping a terminal open, submit the Nextflow "head" process itself as a small, long running Slurm job. It does little work itself: it submits and watches all the other jobs. Save as `run_rnaseq.sh`:
+
+```{bash}
+#!/bin/bash
+#SBATCH --job-name=nf-rnaseq
+#SBATCH --partition=epyc
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=8G
+#SBATCH --time=2-00:00:00
+#SBATCH --output=%x_%J.out
+#SBATCH --error=%x_%J.err
+
+module load Apptainer/1.5.1-GCCcore-14.3.0
+module load Nextflow/26.10.7
+
+export NXF_APPTAINER_CACHEDIR=/mnt/scratch/${USER}/apptainer_cache
+export APPTAINER_TMPDIR=/tmp/${USER}/apptainer_tmp
+export NXF_OPTS='-Xms1g -Xmx4g'
+mkdir -p $APPTAINER_TMPDIR
+
+cd /mnt/scratch/${USER}/rnaseq_nf
+
+nextflow run nf-core/rnaseq \
+    -r 3.28.0 \
+    -profile apptainer \
+    -c gomphus.config \
+    -params-file params.yaml \
+    -resume
+```
+
+```{bash}
+sbatch run_rnaseq.sh
+squeue -u $USER                       # the head job plus the task jobs it submits
+tail -f nf-rnaseq_<jobid>.out         # follow progress
+```
+
+## 5. When something goes wrong: `-resume`
+
+Jobs fail: a time limit, a typo in the samplesheet, a full disk. Fix the problem and submit the same script again. Because it includes **`-resume`**, Nextflow checks its cache and only reruns the tasks that had not finished, or whose inputs have changed. A run that failed at hour five restarts at hour five, not at zero.
+
+To find out why a task failed, read the error message Nextflow prints. It names the failed task and its work folder, for example `work/3f/a91b2c...`. That folder holds everything about the task:
+
+```{bash}
+cd work/3f/a91b2c*        # use the path from the error message
+cat .command.sh           # the exact command that was run inside the container
+cat .command.err          # the tool's error output
+cat .command.log          # the tool's normal output
+cat .exitcode             # the exit status
+```
+
+`.nextflow.log` in the launch folder has the full log of the most recent run.
+
+::: {.greeting .message style="color: red;"}
+Create a samplesheet for the course data and launch the full pipeline with `run_rnaseq.sh`.
+
+- While it runs, use `squeue` and the `.out` file to see which steps are running. Which steps run in parallel across samples?
+- Cancel the head job with `scancel <jobid>` part way through, then submit it again. What does the Nextflow output show for the steps that had already finished? How long did the restart take to reach the same point?
+- Deliberately break one path in your samplesheet and run again. Where does the pipeline report the problem, and how early?
+:::
+
+# Reading the results
+
+When the run finishes, your `results/` folder (with the default `star_salmon` route) contains:
+
+| Folder or file | What it holds |
+|---|---|
+| `fastqc/` | FastQC reports on the raw reads, as you made in 1.1 |
+| `trimgalore/` | trimming reports, and FastQC on the trimmed reads in `trimgalore/fastqc/` |
+| `star_salmon/<SAMPLE>.markdup.sorted.bam` | final aligned reads for each sample, with index (`.bai`) |
+| `star_salmon/log/` | STAR alignment logs (`*.Log.final.out`) with mapping rates |
+| `star_salmon/salmon.merged.gene_counts.tsv` | **raw gene counts** for all samples: the input for DESeq2 or edgeR |
+| `star_salmon/salmon.merged.gene_tpm.tsv` | gene expression in TPM, for plotting and comparing |
+| `star_salmon/salmon.merged.gene.SummarizedExperiment.rds` | counts ready to load into R/Bioconductor |
+| `star_salmon/deseq2_qc/` | quick PCA and sample clustering plots |
+| `multiqc/star_salmon/multiqc_report.html` | **the combined QC report** |
+| `pipeline_info/` | execution report, timeline, software versions, the validated samplesheet and parameters |
+
+Trimmed FASTQ files are not kept by default (`--save_trimmed` keeps them), because the pipeline is designed to be rerun rather than to store every intermediate file.
+
+## The MultiQC report
+
+Copy the report to your own computer and open it in a browser:
+
+```{bash}
+# run on your own computer
+scp '<username>@gomphus-login.bios.cf.ac.uk:/mnt/scratch/<username>/rnaseq_nf/results/multiqc/star_salmon/multiqc_report.html' .
+```
+
+MultiQC gathers the output of every QC tool into one page with one row or line per sample, so problem samples stand out. Work through it in pipeline order:
+
+| Section | What to check |
+|---|---|
+| **General statistics** | read numbers, % duplication, % GC, % aligned. Look for samples that differ from the rest |
+| **FastQC** (raw and trimmed) | per base quality and adapter content before and after trimming. Did trimming remove the adapters? |
+| **Trim Galore! / Cutadapt** | how many reads and bases were trimmed or discarded |
+| **STAR** | % uniquely mapped reads. Values above about 70 to 80% are typical for a well annotated genome |
+| **Salmon** | % of reads assigned to transcripts |
+| **Strandedness** | the strandedness the pipeline inferred. Does it agree with how the library was made? |
+| **RSeQC** | read distribution across exons, introns and intergenic regions. Many intronic reads can mean DNA contamination or lots of unspliced pre-mRNA |
+| **Qualimap** | gene body coverage. A strong 3' bias suggests degraded RNA |
+| **dupRadar** | duplication against expression level. In RNA-seq some duplication of highly expressed genes is expected |
+| **DESeq2 PCA and sample clustering** | do replicates group together, and do the groups separate? |
+
+::: {.greeting .message style="color: red;"}
+Open the MultiQC report from your run (or from `results_test` if your full run has not finished).
+
+- Which sample has the lowest % uniquely mapped reads in STAR? Can you find a reason in the earlier QC sections?
+- Compare FastQC adapter content before and after trimming. Did trimming do its job?
+- What strandedness did the pipeline infer for your libraries?
+- In the DESeq2 PCA, do the replicates cluster together? Which principal component separates the dose 0 and dose 20 samples?
+- Open `star_salmon/salmon.merged.gene_counts.tsv`. How many genes and samples does it contain? Why do we give DESeq2 these raw counts rather than the TPM values?
+:::
+
+# Tidying up
+
+The `work/` folder can be many times larger than your results. Once you are happy with the results, and have copied what you need to keep (the count tables, MultiQC report and `pipeline_info/`) somewhere safe, clean up:
+
+```{bash}
+cd /mnt/scratch/${USER}/rnaseq_nf
+nextflow clean -n         # list what would be removed (dry run)
+nextflow clean -f         # remove work files of previous runs
+```
+
+After cleaning, `-resume` can no longer reuse those tasks. Scratch is working space, not backed-up storage, so do not leave your only copy of anything there.
+
+# Summary
+
+- A **workflow manager** like Nextflow chains tools together, runs tasks in parallel, sends them to Slurm, and restarts failed runs with **`-resume`**.
+- Every step runs in its own **container**, so the whole analysis is reproducible: same pipeline release + same containers + same parameters = same results.
+- **nf-core/rnaseq 3.28.0** automates everything you did by hand (FastQC, trimming, mapping) and adds quantification, extensive QC and a MultiQC report.
+- Always run **`-profile test`** first, pin the release with **`-r`**, and keep your **samplesheet** and **params file** as the record of your analysis.
+
+To see how pipelines like this are built, and to write your own, continue to the extension **3.2 Becoming a Nextflow developer**.

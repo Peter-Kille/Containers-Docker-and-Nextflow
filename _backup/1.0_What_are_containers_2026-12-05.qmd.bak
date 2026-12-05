@@ -1,0 +1,60 @@
+---
+title-block-style: default
+title-block-banner: darkred
+title-block-banner-color: white
+title: "Continers"
+subtitle: "Reproducible Informatics -- beyond git"
+author: "Prof. Peter Kille"
+date: today
+affiliation: "Cardiff University"
+---
+
+<body style="background-color:gray99;">
+
+```{r include=FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+![](Images/logo.jpg){width="10%"}
+
+# Reproducible Informatics -- beyond git
+
+## Linux Containers - from Linux primitives to container run-time software
+
+Linux containers are a method of isolating running process from the host system. Containers will provide:
+
+- filesystem isolation
+- process isolation
+- resource limitations, and
+- network isolation (not discussed in this tutorial)
+
+We will discover exactly what these mean as we progress through the tutorial.
+
+## containers vs virtual machines
+
+Any introductory course on containers will almost always start with a comparison of containers vs. virtual machines. (I am unsure how useful this actually is to students undertaking their first course on Linux, they may well meet containers before even coming across Virtual Machines). Assuming you're aware of both, we provide a brief comparison now:
+
+In effect, virtual machines virtualise hardware, and containers will virtualise the Linux kernel. Virtual machines will run their own Linux kernel on top of virtualised hardware; containers will share the host's kernel. This means any processes in a virtual machine will often need to pass through two separate kernels to perform a given task; conversely, any interaction with hardware from processes within a container, need only deal with the single host kernel. This often means that container processes have little overhead, and processes are handled at host-native speeds. Whereas virtual machine processes have more overhead and will often suffer in performance.
+
+## Container Runtimes -- docker/singularity/podman
+
+The above tutorial built up a container using linux primitives alone. This is obviously a rather cumbersome approach to creating containers and container images. The following set of tools are some of the, perhaps, more well-known container runtime engines and container image and management software.
+
+- docker\*
+- podman\*
+- containerd
+- systemd-nspawn
+- charliecloud\*
+- singularity\*
+- apptainer\*
+
+These container runtime engines are (mostly) command-line tools that make creating, updating, packaging, distributing, and running containers significantly easier than using the Linux primitives we met earlier. This allowed them to become very popular with system administrators, and also program developers to distribute their software. These tools, at their core, do exactly what we did with the Linux primitives, but abstract many of the complexities away from managing cgroups, namespaces, and chroot, but in a more convenient way.
+
+Those container run-time engines marked with the '\*', above, are the container run-time engines that computational scientists are most likely to come across. Docker/Podman have very similar features to one another, and are best suited to personal desktops/laptops (i.e. single tenancy systems). Singularity/Charliecloud are also very similar to one another, and will often be available to researchers on multi-tenancy HPC clusters.
+
+The reason that Docker/Podman\*\* are not suitable to multi-tenancy systems is that by default containers run as the root user. If you launch a container with docker, unless you specify a specific user, you're going to run that container as the root user. And this is the same root user inside the container as the root on the host (much the same as in our Linux primitives tutorial above). In addition, when providing a non-privileged user access to the docker runtime, that user can easily get access to the host's root account with just a few Docker commands - an obvious security risk in multi-tenancy environments.
+
+\*\* Podman in fact does have some mechanism to not run as the host's root inside the container, but it's still not often found on multi-tenancy servers.
+
+Conversely, the container run-time engines of Singularity and Charliecloud are safe to run in multi-tenancy environments. These run-time engines use a more recent kernel feature of *User Namespaces*. These are like the namespaces we met in the above *chroot* tutorial, except that a "*root*" user inside the container is mapped to a non-privileged user on the host. This is all handled by the Linux kernel - so no new security boundary exists (we've already accepted the Linux kernel as safe).
+

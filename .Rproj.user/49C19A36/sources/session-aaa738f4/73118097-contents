@@ -1,0 +1,350 @@
+---
+title-block-style: default
+title-block-banner: darkred
+title-block-banner-color: white
+title: "Trimming and mapping with containers"
+subtitle: "fastp, HISAT2, samtools and MultiQC from the Galaxy depot"
+author: "Prof. Peter Kille"
+date: today
+affiliation: "Cardiff University"
+---
+
+<body style="background-color:gray99;">
+
+```{r include=FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+![](Images/logo.jpg){width="10%"}
+
+# Trimming and mapping with containers
+
+In **1.1** you checked the quality of RNA-seq reads with FastQC. In **2.0** you found, pulled and checked containers for the next steps. Now you will join them into the first part of a bulk RNA-seq analysis, running every tool from its own container:
+
+```{bash}
+raw FASTQ ──> fastp ──> trimmed FASTQ ──> HISAT2 ──> samtools ──> sorted, indexed BAM
+               │                            │           │
+               └──────── logs ──────────────┴───────────┴──> MultiQC report
+```
+
+By the end of this practical you should be able to:
+
+- trim paired end RNA-seq reads with fastp
+- build a HISAT2 index and map reads to a reference genome
+- pass data from one container to another through a pipe
+- collect the results of every step into one MultiQC report
+- run the whole thing as a Slurm batch job
+
+You will also see why this quickly becomes tedious, which is the reason for the workflow managers in section 3.
+
+## The containers
+
+You should already have these in `$SCRATCH/containers` from 2.0. If not, download them now with `search_singularity.sh` (see 2.0) or with `curl`.
+
+Prebuilt copies of some course containers are also kept in the class folder `/mnt/clusters/hawker/data/classdata/BIT163`, including FastQC and HISAT2. You can use these instead of pulling your own:
+
+```{bash}
+ls /mnt/clusters/hawker/data/classdata/BIT163/*.sif
+```
+
+The table lists the tags you would pull yourself:
+
+| Tool     | `.sif` file                      | Galaxy depot / quay.io tag   |
+|----------|----------------------------------|------------------------------|
+| fastp    | `fastp_1.4.0.sif`                | `fastp:1.4.0--h43da1c4_0`    |
+| HISAT2   | `hisat2_2.2.3--h8471819_1.sif`   | `hisat2:2.2.3--h8471819_1`   |
+| samtools | `samtools_1.25--h9dcdb79_0.sif`  | `samtools:1.25--h9dcdb79_0`  |
+| MultiQC  | `multiqc_1.35--pyhdfd78af_2.sif` | `multiqc:1.35--pyhdfd78af_2` |
+
+These were the newest tags on quay.io on 5 December 2026. If you have different versions, change the file names below.
+
+## Set up
+
+```{bash}
+# log in first, from your own computer: ssh <username>@gomphus-login.bios.cf.ac.uk
+# always work in your own folder on scratch
+PARTITION=epyc
+SCRATCH=/mnt/scratch/${USER}
+
+srun -c 4 --mem=16G -p $PARTITION --pty bash
+module load Apptainer/1.5.1-GCCcore-14.3.0
+
+# short names for the containers
+C=$SCRATCH/containers
+FASTP=$C/fastp_1.4.0.sif
+HISAT2=$C/hisat2_2.2.3--h8471819_1.sif
+# or use the prebuilt course copy instead of your own download:
+# HISAT2=/mnt/clusters/hawker/data/classdata/BIT163/hisat2_2.2.3.sif
+SAMTOOLS=$C/samtools_1.25--h9dcdb79_0.sif
+MULTIQC=$C/multiqc_1.35--pyhdfd78af_2.sif
+
+# a shortcut for "run this command in a container, with the current folder bound"
+run () { apptainer exec --contain -B $PWD --pwd $PWD "$@"; }
+```
+
+The `run` function saves typing: `run $FASTP fastp --version` is the same as `apptainer exec --contain -B $PWD --pwd $PWD $FASTP fastp --version`. It only lasts for this login session.
+
+## Example data
+
+The example data are paired end RNA-seq reads from *Caenorhabditis elegans*, mapped to the WBcel235 reference genome (Ensembl release 112). The *C. elegans* genome is only about 100 Mb, so building an index and mapping take minutes rather than hours. The reads and genome are in the shared class folders, which are read only, so you copy them into your own scratch folder and build the index there.
+
+```{bash}
+mkdir -p $SCRATCH/rnaseq_demo && cd $SCRATCH/rnaseq_demo
+mkdir -p data ref trimmed aligned qc
+
+READS=/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads
+REFS=/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star
+
+ls $READS
+cp $READS/* data/
+
+# genome sequence and gene annotation
+cp $REFS/Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa ref/genome.fa
+cp $REFS/Caenorhabditis_elegans.WBcel235.112.gtf ref/genes.gtf
+
+ls data ref
+```
+
+There are six samples (SRR12478185, SRR12478186, SRR12478187, SRR12478191, SRR12478192 and SRR12478193). Each has two files, `<sample>_1.fastq.gz` (read 1) and `<sample>_2.fastq.gz` (read 2), because the reads are paired end.
+
+The samples are *C. elegans* L3 larvae exposed to cadmium (Cd) at dose 0 (controls SRR12478185 to 87, `L3_Cd_0_rep1` to `rep3`) or dose 20 (SRR12478191 to 93, `L3_Cd_20_rep1` to `rep3`), with three replicates each. The full sample table is in `/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt`.
+
+# Step 1: Trim reads with fastp
+
+fastp removes adapter sequences and low quality bases, discards reads that become too short, and writes its own before and after QC report. It finds adapters automatically.
+
+Start with one sample:
+
+```{bash}
+cd $SCRATCH/rnaseq_demo
+S=SRR12478185   # start with the first sample
+
+run $FASTP fastp \
+  -i data/${S}_1.fastq.gz -I data/${S}_2.fastq.gz \
+  -o trimmed/${S}_1.fastq.gz -O trimmed/${S}_2.fastq.gz \
+  --detect_adapter_for_pe \
+  -w 4 \
+  -j qc/${S}.fastp.json -h qc/${S}.fastp.html
+```
+
+| Option | Meaning |
+|----|----|
+| `-i`, `-I` | input read 1 and read 2 |
+| `-o`, `-O` | trimmed output read 1 and read 2 |
+| `--detect_adapter_for_pe` | look for adapters in paired end reads by sequence as well as by read overlap |
+| `-w 4` | use 4 threads |
+| `-j`, `-h` | JSON report (read by MultiQC) and HTML report (for you) |
+
+fastp prints a summary to the screen. Copy `qc/${S}.fastp.html` to your computer (as in 1.1) and open it.
+
+Trim Galore (`quay.io/biocontainers/trim-galore`) is a widely used alternative, and is the default trimmer in nf-core/rnaseq. You can swap it in simply by using a different container.
+
+::: {.greeting .message style="color: red;"}
+- What percentage of reads passed fastp's filters? What percentage of bases were Q30 or better before and after trimming?
+- Was an adapter found? Which one?
+- Run FastQC from 1.1 on the trimmed reads. Compare the "Adapter Content" and "Per base sequence quality" modules with the report on the raw reads.
+:::
+
+# Step 2: Build a HISAT2 index
+
+Before mapping, HISAT2 needs an **index** of the reference genome: a compressed structure that lets it find where each read matches quickly. You build it once per genome and reuse it.
+
+```{bash}
+cd $SCRATCH/rnaseq_demo
+mkdir -p ref/hisat2_index
+
+run $HISAT2 hisat2-build -p 4 ref/genome.fa ref/hisat2_index/genome
+
+ls ref/hisat2_index
+# genome.1.ht2  genome.2.ht2  ...  genome.8.ht2
+```
+
+`ref/hisat2_index/genome` is the index **prefix** you give to HISAT2 in the next step. For *C. elegans* this takes a few minutes. For a whole mammalian genome it takes hours and a lot of memory, which is why groups usually build an index once and share it.
+
+# Step 3: Map reads and sort the alignments
+
+HISAT2 writes alignments in SAM format, a large text file. samtools sorts them by position and saves them as a compressed BAM file. Rather than write the SAM file to disk, we **pipe** HISAT2's output straight into samtools.
+
+The two tools are in different containers. That is not a problem: each `apptainer exec` is an ordinary command, and the pipe `|` joins them outside the containers.
+
+```{bash}
+cd $SCRATCH/rnaseq_demo
+# S is still set to the first sample from Step 1
+
+run $HISAT2 hisat2 -p 4 \
+  -x ref/hisat2_index/genome \
+  -1 trimmed/${S}_1.fastq.gz -2 trimmed/${S}_2.fastq.gz \
+  2> qc/${S}.hisat2.log \
+| run $SAMTOOLS samtools sort -@ 4 -o aligned/${S}.sorted.bam -
+
+run $SAMTOOLS samtools index aligned/${S}.sorted.bam
+```
+
+- `-x` is the index prefix, `-1` and `-2` are the trimmed reads.
+- HISAT2 writes its alignment summary to the screen's error stream, so `2> qc/${S}.hisat2.log` saves it for MultiQC.
+- The `-` at the end of `samtools sort` means "read from the pipe".
+- `samtools index` makes a `.bai` file so other tools, and genome browsers such as IGV, can jump to any region.
+
+Look at the results:
+
+```{bash}
+cat qc/${S}.hisat2.log
+run $SAMTOOLS samtools flagstat aligned/${S}.sorted.bam > qc/${S}.flagstat.txt
+cat qc/${S}.flagstat.txt
+
+# the first few alignments
+run $SAMTOOLS samtools view aligned/${S}.sorted.bam | head
+```
+
+::: {.greeting .message style="color: red;"}
+- What is the overall alignment rate? What fraction of pairs aligned concordantly exactly once?
+- Why might a read align to more than one place?
+- Find a read in the `samtools view` output whose CIGAR string (column 6) contains `N`. What does the `N` mean, and why do RNA-seq reads need a **splice aware** aligner such as HISAT2 or STAR?
+- Why is it better to pipe into `samtools sort` than to write a SAM file first? (Compare the size of a BAM file with what the SAM would be: `run $SAMTOOLS samtools view aligned/${S}.sorted.bam | wc -c`.)
+:::
+
+# Step 4: Process all samples
+
+So far we have run one sample. A loop repeats both steps for every sample in `data/`:
+
+```{bash}
+cd $SCRATCH/rnaseq_demo
+
+for R1 in data/*_1.fastq.gz; do
+  S=$(basename $R1 _1.fastq.gz)
+  echo "=== $S ==="
+
+  run $FASTP fastp \
+    -i data/${S}_1.fastq.gz -I data/${S}_2.fastq.gz \
+    -o trimmed/${S}_1.fastq.gz -O trimmed/${S}_2.fastq.gz \
+    --detect_adapter_for_pe -w 4 \
+    -j qc/${S}.fastp.json -h qc/${S}.fastp.html
+
+  run $HISAT2 hisat2 -p 4 -x ref/hisat2_index/genome \
+    -1 trimmed/${S}_1.fastq.gz -2 trimmed/${S}_2.fastq.gz \
+    2> qc/${S}.hisat2.log \
+  | run $SAMTOOLS samtools sort -@ 4 -o aligned/${S}.sorted.bam -
+
+  run $SAMTOOLS samtools index aligned/${S}.sorted.bam
+  run $SAMTOOLS samtools flagstat aligned/${S}.sorted.bam > qc/${S}.flagstat.txt
+done
+```
+
+# Step 5: One report with MultiQC
+
+MultiQC searches a folder for the logs of tools it recognises, including fastp, HISAT2, samtools and FastQC, and builds one interactive HTML report.
+
+```{bash}
+cd $SCRATCH/rnaseq_demo
+run $MULTIQC multiqc qc -o qc/multiqc
+
+ls qc/multiqc
+# multiqc_report.html  multiqc_data/
+```
+
+Copy `qc/multiqc/multiqc_report.html` to your computer and open it.
+
+::: {.greeting .message style="color: red;"}
+- Which sample has the lowest alignment rate? Is it also the one that lost most reads in trimming?
+- Add your FastQC reports from 1.1 to the `qc` folder and run MultiQC again. What changes?
+- MultiQC adds a "Software versions" section only if the tools report them. How would **you** record which container versions produced this report?
+:::
+
+# Running it as a batch job
+
+Interactive jobs are good for learning, but real data should run as a batch job. Save this as `trim_map.sh` in `$SCRATCH/rnaseq_demo`:
+
+```{bash}
+#!/bin/bash
+#SBATCH --job-name=trim_map
+#SBATCH --partition=epyc
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=16G
+#SBATCH --output=%x_%J.out
+#SBATCH --error=%x_%J.err
+
+module load Apptainer/1.5.1-GCCcore-14.3.0
+set -euo pipefail
+
+SCRATCH=/mnt/scratch/${USER}
+WORKDIR=$SCRATCH/rnaseq_demo
+C=$SCRATCH/containers
+FASTP=$C/fastp_1.4.0.sif
+HISAT2=$C/hisat2_2.2.3--h8471819_1.sif
+# or use the prebuilt course copy instead of your own download:
+# HISAT2=/mnt/clusters/hawker/data/classdata/BIT163/hisat2_2.2.3.sif
+SAMTOOLS=$C/samtools_1.25--h9dcdb79_0.sif
+MULTIQC=$C/multiqc_1.35--pyhdfd78af_2.sif
+T=$SLURM_CPUS_PER_TASK
+
+run () { apptainer exec --contain -B $WORKDIR --pwd $WORKDIR "$@"; }
+
+cd $WORKDIR
+mkdir -p trimmed aligned qc
+
+# record the job script and the containers used, for reproducibility
+cat $0
+sha256sum $FASTP $HISAT2 $SAMTOOLS $MULTIQC
+
+# build the index once
+if [ ! -f ref/hisat2_index/genome.1.ht2 ]; then
+  mkdir -p ref/hisat2_index
+  run $HISAT2 hisat2-build -p $T ref/genome.fa ref/hisat2_index/genome
+fi
+
+for R1 in data/*_1.fastq.gz; do
+  S=$(basename $R1 _1.fastq.gz)
+  echo "=== $S ==="
+
+  run $FASTP fastp \
+    -i data/${S}_1.fastq.gz -I data/${S}_2.fastq.gz \
+    -o trimmed/${S}_1.fastq.gz -O trimmed/${S}_2.fastq.gz \
+    --detect_adapter_for_pe -w $T \
+    -j qc/${S}.fastp.json -h qc/${S}.fastp.html
+
+  run $HISAT2 hisat2 -p $T -x ref/hisat2_index/genome \
+    -1 trimmed/${S}_1.fastq.gz -2 trimmed/${S}_2.fastq.gz \
+    2> qc/${S}.hisat2.log \
+  | run $SAMTOOLS samtools sort -@ $T -o aligned/${S}.sorted.bam -
+
+  run $SAMTOOLS samtools index aligned/${S}.sorted.bam
+  run $SAMTOOLS samtools flagstat aligned/${S}.sorted.bam > qc/${S}.flagstat.txt
+done
+
+run $MULTIQC multiqc qc -o qc/multiqc -f
+```
+
+`set -euo pipefail` makes the script stop at the first error, including an error in either half of a pipe, rather than carrying on with missing files.
+
+```{bash}
+sbatch trim_map.sh
+squeue -u $USER
+```
+
+::: {.greeting .message style="color: red;"}
+- Submit the batch job and check the `.out` and `.err` files when it finishes.
+- **Extension:** STAR is the other common splice aware aligner, and the default in nf-core/rnaseq. Find a STAR container, and estimate how much memory STAR would need to index the *C. elegans* genome, compared with a human genome. Try mapping SRR12478185 with STAR and compare the alignment rate with HISAT2.
+- **Extension:** salmon (`quay.io/biocontainers/salmon`) estimates gene expression directly from reads, without a full alignment. Find out how it differs from mapping with HISAT2.
+:::
+
+# What a workflow manager would do for you
+
+You have now run a small, containerised RNA-seq analysis by hand. Think about what you had to manage yourself:
+
+- downloading and keeping track of four containers and their versions
+- binding the right folders into each container
+- the order of the steps, and passing files from one step to the next
+- rerunning only the steps that failed, or that a new sample needs
+- running samples in parallel rather than one after another
+- recording versions and settings for your methods section
+
+Workflow managers such as **Nextflow** do all of this. In section 3 you will run **nf-core/rnaseq**, which performs FastQC, trimming (Trim Galore or fastp), mapping (STAR, or HISAT2), quantification (salmon), and much more, pulling each tool's container for you automatically. (nf-core/rnaseq 3.28.0 takes its containers from Seqera Containers, which are built from the same Bioconda packages as the BioContainers images you used here.)
+
+## Key points
+
+- Each step of an RNA-seq analysis can run from its own versioned container.
+- Containers can be joined with an ordinary shell pipe, because each `apptainer exec` is just a command.
+- Bind your working folder, write all output there, and use `--contain`.
+- Keep every step's log: MultiQC turns them into one report.
+- Record your containers (tag and checksum) with your results.

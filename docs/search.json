@@ -1,0 +1,662 @@
+[
+  {
+    "objectID": "3.2_extension_nextflow_developer.html#try-it-on-the-hpc",
+    "href": "3.2_extension_nextflow_developer.html#try-it-on-the-hpc",
+    "title": "Extension: becoming a Nextflow developer",
+    "section": "Try it on the HPC",
+    "text": "Try it on the HPC\n\nsrun -p epyc -c 2 --mem=8G --time=02:00:00 --pty bash\nmodule load Apptainer/1.5.1-GCCcore-14.3.0\nmodule load Nextflow/26.10.7\n\ncd /mnt/scratch/${USER}\ngit clone https://github.com/MRC-CLIMB/modules.git climb_modules\ncd climb_modules\n\nThe repository’s own tests download bacterial (Mycobacterium tuberculosis) reads. Instead, we will reuse its fastp module on our C. elegans cadmium data. This is exactly what modules are for: someone else’s process, your data. Save this as ce_fastp.nf inside climb_modules:\n\n// ce_fastp.nf: run the MRC-CLIMB fastp module on one C. elegans sample\ninclude { fastp } from './modules/fastp.nf'\n\nparams.reads      = '/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_{1,2}.fastq.gz'\nparams.output_dir = 'results_fastp'\n\nworkflow {\n    // fromFilePairs gives [ id, [read1, read2] ]; the module wants [ id, read1, read2 ]\n    reads_ch = channel.fromFilePairs(params.reads, checkIfExists: true)\n        .map { id, reads -&gt; tuple(id, reads[0], reads[1]) }\n\n    fastp(reads_ch)\n}\n\n\nnextflow run ce_fastp.nf -with-apptainer\nls results_fastp/*\n\nSRR12478185 is sample L3_Cd_0_rep1 (see the metadata table in 3.1). To trim all six samples, change the pattern to '/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*_{1,2}.fastq.gz'.\n\n\n\n\n\n\nNote\n\n\n\nThis collection was written for an older version of Nextflow. Since version 26.04, Nextflow checks scripts against a stricter version of the language (“strict syntax”) by default. Old style code, such as script variables created without def, may then stop with an error. If that happens, tell Nextflow to use the old rules for this run:\n\nNXF_SYNTAX_PARSER=v1 nextflow run ce_fastp.nf -with-apptainer\n\nnextflow lint modules/fastp.nf lists exactly what the strict syntax objects to. The line nextflow.enable.dsl = 2 is also no longer needed, because DSL2 is now the only syntax. Spotting what has changed is a useful exercise, and the current style is described in the Nextflow documentation. [Not yet tested on gomphus.]\n\n\n\nExplore MRC-CLIMB/modules.\n\nWhich container image and which version of fastp does modules/fastp.nf use? How does this compare with fastp in nf-core/rnaseq 3.28.0 (version 1.4.0)?\nfastp.nf publishes to params.output_dir, but trimgalore.nf and test-pipeline/nextflow.config use params.outputDir. What would happen if you combined these two modules in one pipeline? How would you fix it?\nWhich fastp quality options does the module hard code in its script: block? Why is hard coding options a problem for a module that other people will reuse?",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Extension: becoming a Nextflow developer"
+    ]
+  },
+  {
+    "objectID": "3.2_extension_nextflow_developer.html#nf-core-tools",
+    "href": "3.2_extension_nextflow_developer.html#nf-core-tools",
+    "title": "Extension: becoming a Nextflow developer",
+    "section": "nf-core tools",
+    "text": "nf-core tools\nnf-core tools is a command line helper for working with nf-core pipelines and modules. Install it in a Python virtual environment as described in 3.1 (Optional: install nf-core tools and download the pipeline), then activate it:\n\nsource /mnt/scratch/${USER}/nf-core/nf-core_env/bin/activate\n\nnf-core pipelines list                  # all nf-core pipelines and their latest releases\nnf-core pipelines create                # start a new pipeline from the nf-core template\nnf-core modules list remote             # browse the 1000+ shared nf-core modules\nnf-core modules install fastp           # add the nf-core fastp module to your pipeline\nnf-core modules create                  # write a new module in the standard layout\nnf-core pipelines lint                  # check your pipeline against nf-core guidelines\nnf-core pipelines download nf-core/rnaseq   # fetch a pipeline and its containers for offline HPC use (see 3.1)\nnf-core pipelines create-params-file nf-core/rnaseq -r 3.28.0   # a commented params file to fill in\n\nCompare an nf-core module, for example nf-core/modules: fastp, with the MRC-CLIMB one. Notice how the nf-core version passes sample information as a meta map, lets users add options through ext.args instead of hard coding them, records the software version, and ships with its own tests and documentation.",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Extension: becoming a Nextflow developer"
+    ]
+  },
+  {
+    "objectID": "3.2_extension_nextflow_developer.html#nf-test",
+    "href": "3.2_extension_nextflow_developer.html#nf-test",
+    "title": "Extension: becoming a Nextflow developer",
+    "section": "nf-test",
+    "text": "nf-test\nnf-test is the testing framework nf-core uses. Each module and pipeline has small tests that run it on tiny data and check that the outputs have not changed. This is how a community can update hundreds of modules without breaking pipelines like nf-core/rnaseq.\n\ncurl -fsSL https://get.nf-test.com | bash     # installs the nf-test launcher\n./nf-test init                                 # set up nf-test in your pipeline folder\n./nf-test test tests/                          # run the tests\n\nIn MRC-CLIMB/modules the same idea is done more simply: each file in tests/ runs one module, and GitHub Actions runs it on every change.",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Extension: becoming a Nextflow developer"
+    ]
+  },
+  {
+    "objectID": "3.2_extension_nextflow_developer.html#where-to-learn-more",
+    "href": "3.2_extension_nextflow_developer.html#where-to-learn-more",
+    "title": "Extension: becoming a Nextflow developer",
+    "section": "Where to learn more",
+    "text": "Where to learn more\n\nNextflow training, free and self paced, from “Hello Nextflow” upwards: https://training.nextflow.io/\nNextflow documentation: https://www.nextflow.io/docs/latest/\nnf-core developer documentation: https://nf-co.re/docs/\nnf-core Slack, where developers help each other: https://nf-co.re/join\nMRC-CLIMB/modules, as a readable starting point: https://github.com/MRC-CLIMB/modules\n\n\nUse nf-core modules list remote (or browse https://nf-co.re/modules) to find the nf-core modules for the tools in your mini pipeline (FastQC, fastp, MultiQC, and your aligner).\n\nWhich version of each tool do they use?\nOpen the tests/ folder of one module. What input data does the test use, and what does it check?\nSketch how you would rebuild your mini pipeline from nf-core modules instead of your own processes. What would you gain, and what extra complexity would you take on?",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Extension: becoming a Nextflow developer"
+    ]
+  },
+  {
+    "objectID": "2.2_galaxy_singularity_depot.html#the-containers",
+    "href": "2.2_galaxy_singularity_depot.html#the-containers",
+    "title": "Trimming and mapping with containers",
+    "section": "The containers",
+    "text": "The containers\nYou should already have these in $SCRATCH/containers from 2.0. If not, download them now with search_singularity.sh (see 2.0) or with curl.\nPrebuilt copies of some course containers are also kept in the class folder /mnt/clusters/hawker/data/classdata/BIT163, including FastQC and HISAT2. You can use these instead of pulling your own:\n\nls /mnt/clusters/hawker/data/classdata/BIT163/*.sif\n\nThe table lists the tags you would pull yourself:\n\n\n\n\n\n\n\n\nTool\n.sif file\nGalaxy depot / quay.io tag\n\n\n\n\nfastp\nfastp_1.4.0.sif\nfastp:1.4.0--h43da1c4_0\n\n\nHISAT2\nhisat2_2.2.3--h8471819_1.sif\nhisat2:2.2.3--h8471819_1\n\n\nsamtools\nsamtools_1.25--h9dcdb79_0.sif\nsamtools:1.25--h9dcdb79_0\n\n\nMultiQC\nmultiqc_1.35--pyhdfd78af_2.sif\nmultiqc:1.35--pyhdfd78af_2\n\n\n\nThese were the newest tags on quay.io on 5 December 2026. If you have different versions, change the file names below.",
+    "crumbs": [
+      "Docker hub and galaxy singularity depot",
+      "Trimming and mapping with containers"
+    ]
+  },
+  {
+    "objectID": "2.2_galaxy_singularity_depot.html#set-up",
+    "href": "2.2_galaxy_singularity_depot.html#set-up",
+    "title": "Trimming and mapping with containers",
+    "section": "Set up",
+    "text": "Set up\n\n# log in first, from your own computer: ssh &lt;username&gt;@gomphus-login.bios.cf.ac.uk\n# always work in your own folder on scratch\nPARTITION=epyc\nSCRATCH=/mnt/scratch/${USER}\n\nsrun -c 4 --mem=16G -p $PARTITION --pty bash\nmodule load Apptainer/1.5.1-GCCcore-14.3.0\n\n# short names for the containers\nC=$SCRATCH/containers\nFASTP=$C/fastp_1.4.0.sif\nHISAT2=$C/hisat2_2.2.3--h8471819_1.sif\n# or use the prebuilt course copy instead of your own download:\n# HISAT2=/mnt/clusters/hawker/data/classdata/BIT163/hisat2_2.2.3.sif\nSAMTOOLS=$C/samtools_1.25--h9dcdb79_0.sif\nMULTIQC=$C/multiqc_1.35--pyhdfd78af_2.sif\n\n# a shortcut for \"run this command in a container, with the current folder bound\"\nrun () { apptainer exec --contain -B $PWD --pwd $PWD \"$@\"; }\n\nThe run function saves typing: run $FASTP fastp --version is the same as apptainer exec --contain -B $PWD --pwd $PWD $FASTP fastp --version. It only lasts for this login session.",
+    "crumbs": [
+      "Docker hub and galaxy singularity depot",
+      "Trimming and mapping with containers"
+    ]
+  },
+  {
+    "objectID": "2.2_galaxy_singularity_depot.html#example-data",
+    "href": "2.2_galaxy_singularity_depot.html#example-data",
+    "title": "Trimming and mapping with containers",
+    "section": "Example data",
+    "text": "Example data\nThe example data are paired end RNA-seq reads from Caenorhabditis elegans, mapped to the WBcel235 reference genome (Ensembl release 112). The C. elegans genome is only about 100 Mb, so building an index and mapping take minutes rather than hours. The reads and genome are in the shared class folders, which are read only, so you copy them into your own scratch folder and build the index there.\n\nmkdir -p $SCRATCH/rnaseq_demo && cd $SCRATCH/rnaseq_demo\nmkdir -p data ref trimmed aligned qc\n\nREADS=/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads\nREFS=/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star\n\nls $READS\ncp $READS/* data/\n\n# genome sequence and gene annotation\ncp $REFS/Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa ref/genome.fa\ncp $REFS/Caenorhabditis_elegans.WBcel235.112.gtf ref/genes.gtf\n\nls data ref\n\nThere are six samples (SRR12478185, SRR12478186, SRR12478187, SRR12478191, SRR12478192 and SRR12478193). Each has two files, &lt;sample&gt;_1.fastq.gz (read 1) and &lt;sample&gt;_2.fastq.gz (read 2), because the reads are paired end.\nThe samples are C. elegans L3 larvae exposed to cadmium (Cd) at dose 0 (controls SRR12478185 to 87, L3_Cd_0_rep1 to rep3) or dose 20 (SRR12478191 to 93, L3_Cd_20_rep1 to rep3), with three replicates each. The full sample table is in /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt.",
+    "crumbs": [
+      "Docker hub and galaxy singularity depot",
+      "Trimming and mapping with containers"
+    ]
+  },
+  {
+    "objectID": "2.2_galaxy_singularity_depot.html#key-points",
+    "href": "2.2_galaxy_singularity_depot.html#key-points",
+    "title": "Trimming and mapping with containers",
+    "section": "Key points",
+    "text": "Key points\n\nEach step of an RNA-seq analysis can run from its own versioned container.\nContainers can be joined with an ordinary shell pipe, because each apptainer exec is just a command.\nBind your working folder, write all output there, and use --contain.\nKeep every step’s log: MultiQC turns them into one report.\nRecord your containers (tag and checksum) with your results.",
+    "crumbs": [
+      "Docker hub and galaxy singularity depot",
+      "Trimming and mapping with containers"
+    ]
+  },
+  {
+    "objectID": "1.2_RStudio_container.html#step-1-copy-the-job-script-into-your-scratch-folder",
+    "href": "1.2_RStudio_container.html#step-1-copy-the-job-script-into-your-scratch-folder",
+    "title": "RStudio in a container",
+    "section": "Step 1: Copy the job script into your scratch folder",
+    "text": "Step 1: Copy the job script into your scratch folder\nLog in to the student cluster and make a folder for RStudio in your own scratch space. Always work under /mnt/scratch/${USER}.\n\nssh &lt;username&gt;@gomphus-login.bios.cf.ac.uk\n\nmkdir -p /mnt/scratch/${USER}/RStudio\ncd /mnt/scratch/${USER}/RStudio\ncp /mnt/clusters/hawker/data/classdata/RStudio/rstudio-server-461.job .\n\nYou do not need to copy the container image itself. The job script uses the shared copy at /mnt/clusters/hawker/data/classdata/RStudio/rstudio-461.sif.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "RStudio in a container"
+    ]
+  },
+  {
+    "objectID": "1.2_RStudio_container.html#step-2-make-sure-you-have-a-local-terminal-on-your-own-computer",
+    "href": "1.2_RStudio_container.html#step-2-make-sure-you-have-a-local-terminal-on-your-own-computer",
+    "title": "RStudio in a container",
+    "section": "Step 2: Make sure you have a local terminal on your own computer",
+    "text": "Step 2: Make sure you have a local terminal on your own computer\nThe SSH tunnel is made from your own computer, not from the HPC.\n\nWindows 10 and 11: open PowerShell or Windows Terminal. They include the ssh command.\nMobaXterm (Windows): you can also use a local terminal tab. If the local bash environment is not installed, go to Settings &gt; Configuration &gt; Terminal, choose Bash under Local environment, let it install the plugin and restart MobaXterm. Clicking the + tab then opens a local terminal.\nmacOS and Linux: any terminal window.\n\nIf you are off campus, connect to the university VPN first.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "RStudio in a container"
+    ]
+  },
+  {
+    "objectID": "1.2_RStudio_container.html#step-3-submit-the-job",
+    "href": "1.2_RStudio_container.html#step-3-submit-the-job",
+    "title": "RStudio in a container",
+    "section": "Step 3: Submit the job",
+    "text": "Step 3: Submit the job\n\ncd /mnt/scratch/${USER}/RStudio\nsbatch rstudio-server-461.job\nsqueue -u ${USER}\n\nBy default the job asks for 2 cores, 8 GB of memory and 8 hours on the epyc partition. For a longer session or a bigger analysis, edit the #SBATCH lines at the top of your copy of the script.\nThe script starts RStudio Server from the container with a command like this, which shows how the container is started:\n\napptainer exec --bind ${BINDS} --contain --no-mount home ${SIFIMAGE} rserver ...\n\n--bind makes your R package folder and data folders visible inside the container. --contain and --no-mount home keep the rest of the system out.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "RStudio in a container"
+    ]
+  },
+  {
+    "objectID": "1.2_RStudio_container.html#step-4-read-the-connection-details-and-open-the-tunnel",
+    "href": "1.2_RStudio_container.html#step-4-read-the-connection-details-and-open-the-tunnel",
+    "title": "RStudio in a container",
+    "section": "Step 4: Read the connection details and open the tunnel",
+    "text": "Step 4: Read the connection details and open the tunnel\nWhen the job is running (R in the squeue output), print the error file. The job ID is the number sbatch gave you.\n\ncat [jobid].err\n\nYou should see something like this:\n#########################################\n# An rstudio-server session is launching.\n# To connect to this session you will need\n# to create an SSH tunnel from your local\n# workstation/desktop/laptop:\n\n   ssh -NL 8787:&lt;node&gt;:&lt;port&gt; &lt;username&gt;@gomphus-login.bios.cf.ac.uk\n\n   and point your web browser to http://localhost:8787\n\n# log in to RStudio Server using the following credentials:\n\n   user: &lt;username&gt;\n   password: &lt;long random password&gt;\n\n# RPackages user library set to:\n\n   RPackages: /mnt/scratch/&lt;username&gt;/R/Rpackages_461\n\n# When done using RStudio Server, terminate the job by:\n#  *  Issue the following command on the iago login node:\n\n      scancel -f &lt;jobid&gt;\n#########################################\n(The script’s message still says iago login node. Run scancel on gomphus-login.)\nCopy the ssh -NL ... line and run it in your local terminal. Enter your HPC password when asked. The command will then appear to do nothing: that is correct. It is holding the tunnel open, so leave that window open while you use RStudio.\nThe -N option means “do not open a shell”, and -L 8787:&lt;node&gt;:&lt;port&gt; means “send anything sent to port 8787 on my computer through gomphus-login to that port on the compute node where RStudio is running”.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "RStudio in a container"
+    ]
+  },
+  {
+    "objectID": "1.2_RStudio_container.html#step-5-open-rstudio-in-your-browser",
+    "href": "1.2_RStudio_container.html#step-5-open-rstudio-in-your-browser",
+    "title": "RStudio in a container",
+    "section": "Step 5: Open RStudio in your browser",
+    "text": "Step 5: Open RStudio in your browser\nGo to http://localhost:8787 and log in with the user and password from the [jobid].err file.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "RStudio in a container"
+    ]
+  },
+  {
+    "objectID": "1.2_RStudio_container.html#step-6-use-rstudio",
+    "href": "1.2_RStudio_container.html#step-6-use-rstudio",
+    "title": "RStudio in a container",
+    "section": "Step 6: Use RStudio",
+    "text": "Step 6: Use RStudio\nR packages you install are saved in /mnt/scratch/${USER}/R/Rpackages_461, so they are still there next time you start a session with the same image.\nYou can close the browser and log back in as often as you like while the job is running. The session ends when the job reaches its time limit (8 hours by default).",
+    "crumbs": [
+      "Introdcution to Containers",
+      "RStudio in a container"
+    ]
+  },
+  {
+    "objectID": "1.2_RStudio_container.html#step-7-stop-the-job-when-you-have-finished",
+    "href": "1.2_RStudio_container.html#step-7-stop-the-job-when-you-have-finished",
+    "title": "RStudio in a container",
+    "section": "Step 7: Stop the job when you have finished",
+    "text": "Step 7: Stop the job when you have finished\nPlease do not leave RStudio running when you are not using it: it holds cores and memory that other students need.\n\nscancel -f [jobid]\n\nThen close the tunnel in your local terminal with Ctrl+C.\n\n\nIn RStudio, run R.version.string and sessionInfo(). Then, on gomphus, run module load Apptainer/1.5.1-GCCcore-14.3.0 and apptainer exec --contain /mnt/clusters/hawker/data/classdata/RStudio/rstudio-461.sif R --version. Why do they agree?\nIn the RStudio Files pane, which folders can you see? Compare them with the --bind list in the job script. What would you need to change to see your own folder in /mnt/scratch/${USER}? (Hint: look for BIND_SCRATCH in the script.)\nWhy does the job script create a new random password every time it starts?",
+    "crumbs": [
+      "Introdcution to Containers",
+      "RStudio in a container"
+    ]
+  },
+  {
+    "objectID": "1.0_What_are_containers.html#the-problem-it-works-on-my-machine",
+    "href": "1.0_What_are_containers.html#the-problem-it-works-on-my-machine",
+    "title": "What are containers?",
+    "section": "The problem: “it works on my machine”",
+    "text": "The problem: “it works on my machine”\nBioinformatics tools are notorious for their dependencies. A typical pipeline might need Python 3.9 for one step, Python 3.12 for another, a specific version of htslib, a Java runtime, and an R package that only compiles against a particular version of a system library. Installing all of this by hand causes three problems:\n\nDependency conflicts. Two tools need different versions of the same library.\nDrift. Software on a shared system is updated, and an analysis you ran last year no longer gives the same answer (or no longer runs).\nPortability. A colleague, a reviewer or a future you cannot rebuild exactly the same environment.\n\nPackage managers such as conda help with the first problem. Containers go further, because they capture the whole user-space environment, right down to the operating system libraries, in a single object that can be copied, shared and archived.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "What are containers?"
+    ]
+  },
+  {
+    "objectID": "1.0_What_are_containers.html#what-is-a-container",
+    "href": "1.0_What_are_containers.html#what-is-a-container",
+    "title": "What are containers?",
+    "section": "What is a container?",
+    "text": "What is a container?\nThe name comes from shipping containers. Before standard containers, every cargo had to be packed differently for every ship, train and lorry. A standard box means the contents do not matter to the transport system. Software containers do the same for programs: the host system only needs to know how to run a container, not how to install this particular tool.\nMore precisely, a Linux container is a normal process on the host that the kernel has been told to isolate. The isolated process gets:\n\nfilesystem isolation: it sees its own root filesystem (/), supplied by the container image, rather than the host’s\nprocess isolation: it can be given its own view of process IDs, hostnames and users\nresource limits: its CPU and memory use can be capped\nnetwork isolation: it can be given its own network interfaces (Docker does this by default; Apptainer usually does not)\n\nThe kernel features that make this possible are:\n\n\n\n\n\n\n\nLinux feature\nWhat it does\n\n\n\n\nnamespaces\ngive a process its own view of the system (mount points, process IDs, users, network, hostname)\n\n\ncgroups (control groups)\nlimit and account for CPU, memory and I/O\n\n\nchroot / pivot_root\nchange which directory a process treats as /\n\n\nunion / overlay filesystems\nstack read-only image layers with a thin writable layer on top (used by Docker)\n\n\n\nContainer software (Docker, Apptainer, Podman and others) does not add any magic. It is a convenient front end that sets up these kernel features for you.\n\nImage vs container\nThese two words are often used interchangeably, but they mean different things:\n\nAn image is the packaged, read-only template: a filesystem plus some metadata (for example, which command to run by default). It is a file, or a set of files, that you download and store.\nA container is a running (or stopped) instance of an image.\n\nA good analogy is a recipe and a cake: one recipe (image) can be used to make many cakes (containers), and eating one cake does not change the recipe. In programming terms, the image is the class and the container is an object.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "What are containers?"
+    ]
+  },
+  {
+    "objectID": "1.0_What_are_containers.html#containers-vs-virtual-machines",
+    "href": "1.0_What_are_containers.html#containers-vs-virtual-machines",
+    "title": "What are containers?",
+    "section": "Containers vs virtual machines",
+    "text": "Containers vs virtual machines\nAny introduction to containers compares them with virtual machines (VMs), because both let you run software in an environment that differs from your host.\n\nA virtual machine emulates a whole computer. It runs its own complete operating system, including its own kernel, on virtualised hardware provided by a hypervisor.\nA container shares the host’s kernel. It only brings its own user-space files (libraries, tools, configuration).\n\n        Virtual machines                           Containers\n +-------------+-------------+          +-------------+-------------+\n |   App A     |   App B     |          |   App A     |   App B     |\n | Libs/bins   | Libs/bins   |          | Libs/bins   | Libs/bins   |\n | Guest OS +  | Guest OS +  |          +-------------+-------------+\n |  kernel     |  kernel     |          |   Container runtime       |\n +-------------+-------------+          |   (Docker / Apptainer)    |\n |        Hypervisor         |          +---------------------------+\n +---------------------------+          |  Host OS + shared kernel  |\n |  Host OS / hardware       |          +---------------------------+\n +---------------------------+          |        Hardware           |\n                                        +---------------------------+\n\n\n\n\n\n\n\n\n\nVirtual machine\nContainer\n\n\n\n\nKernel\nits own guest kernel\nshares the host kernel\n\n\nTypical size\ngigabytes\nmegabytes to a few gigabytes\n\n\nStart-up time\ntens of seconds to minutes\nunder a second to a few seconds\n\n\nPerformance\nsome overhead from virtualised hardware\nclose to native\n\n\nCan run a different OS family?\nyes (e.g. Windows on Linux)\nno: Linux containers need a Linux kernel\n\n\nIsolation\nstrong (separate kernel)\nweaker (shared kernel), but adequate for most uses\n\n\n\nOne practical consequence: Docker Desktop on Windows and macOS runs a small Linux virtual machine behind the scenes, because Linux containers need a Linux kernel. On Windows this is usually provided through WSL 2. On the HPC cluster, which runs Linux, containers run directly on the host kernel.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "What are containers?"
+    ]
+  },
+  {
+    "objectID": "1.0_What_are_containers.html#images-layers-tags-and-registries",
+    "href": "1.0_What_are_containers.html#images-layers-tags-and-registries",
+    "title": "What are containers?",
+    "section": "Images, layers, tags and registries",
+    "text": "Images, layers, tags and registries\n\nRegistries\nA registry is a server that stores images so they can be shared. The ones you are most likely to use are:\n\n\n\nRegistry\nWhat you will find there\n\n\n\n\nDocker Hub (docker.io)\nthe default registry for Docker; official base images (ubuntu, python, r-base) and many community images\n\n\nQuay.io (quay.io)\nhome of the BioContainers images, one image for every Bioconda package\n\n\nGitHub Container Registry (ghcr.io)\nimages published from GitHub projects\n\n\nGalaxy Project Singularity depot\nready-built Singularity/Apptainer .sif files of the BioContainers images, downloadable over plain HTTPS\n\n\n\nThe Galaxy depot holds a very large number of images. To make it easier to search and download from, we will use the galaxy_singularity_depot script later in the course.\n\n\nNames, tags and digests\nAn image name has up to four parts:\nquay.io/biocontainers/samtools:1.19--h50ea8bc_0\n#  |          |          |            |\n#  registry   namespace  repository   tag\n\nIf you leave out the registry, Docker and Apptainer assume Docker Hub.\nThe tag usually names a version. BioContainers tags have the form version--build, so 1.19--h50ea8bc_0 is samtools 1.19, build h50ea8bc_0.\nIf you leave out the tag, you get :latest. Avoid :latest in analyses. It is only a label, and the image it points to changes whenever the maintainer pushes a new version.\nA digest (for example ubuntu@sha256:3f85b7ca...) is a checksum of the image content. Unlike a tag, a digest can never be moved to point at different content, so it is the strongest way to pin an image.\n\n\n\nLayers\nDocker images are built in layers. Each instruction in a Dockerfile (install a package, copy a file) adds a read-only layer on top of the previous one. Layers are shared between images, so if ten images all start FROM ubuntu:22.04, the Ubuntu layer is downloaded and stored only once. When a container runs, Docker adds a thin writable layer on top. Anything written there disappears when the container is removed.\nApptainer takes a different approach, which we come to below: it squashes all of these layers into one single file.\n\n\nOCI: the common standard\nDocker’s image format was standardised by the Open Container Initiative (OCI). Because Docker, Podman, Apptainer and Nextflow all understand OCI images, an image built with Docker can be run by Apptainer. This is why we can use Docker Hub and Quay.io images on the HPC cluster even though Docker itself is not installed there.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "What are containers?"
+    ]
+  },
+  {
+    "objectID": "1.0_What_are_containers.html#what-containers-do-and-dont-give-you-for-reproducibility",
+    "href": "1.0_What_are_containers.html#what-containers-do-and-dont-give-you-for-reproducibility",
+    "title": "What are containers?",
+    "section": "What containers do (and don’t) give you for reproducibility",
+    "text": "What containers do (and don’t) give you for reproducibility\nContainers capture:\n\nthe exact versions of the tool and all of its libraries\nthe operating system user space (for example Ubuntu 22.04 or Debian)\ndefault settings such as environment variables and the default command\n\nContainers do not capture:\n\nthe kernel, which comes from the host. This rarely matters for bioinformatics tools, but very old images can fail on very new kernels and vice versa.\nthe CPU architecture. Most images are built for x86_64/amd64. Apple Silicon Macs are arm64 and either need an arm64 image or must emulate amd64, which is slow.\nyour data and parameters. You still need to record which inputs and options you used (this is where workflow managers such as Nextflow come in).\nanything referred to by a moving tag. :latest today is not :latest next year. Record the tag and ideally the digest in your methods.\nhardware-dependent results, for example some GPU code or multi-threaded tools whose output depends on thread order.\n\nA good rule for your methods section: name the image, the full tag and the registry it came from, for example “FastQC v0.12.1 (quay.io/biocontainers/fastqc:0.12.1–hdfd78af_0) run with Apptainer 1.5.1”.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "What are containers?"
+    ]
+  },
+  {
+    "objectID": "1.0_What_are_containers.html#container-runtimes",
+    "href": "1.0_What_are_containers.html#container-runtimes",
+    "title": "What are containers?",
+    "section": "Container runtimes",
+    "text": "Container runtimes\nA container runtime (or engine) is the software that pulls images and starts containers. The ones computational biologists are most likely to meet are:\n\n\n\n\n\n\n\nRuntime\nWhere you will meet it\n\n\n\n\nDocker\nlaptops, desktops, cloud servers; the most widely used and the origin of most images\n\n\nPodman\na Docker-compatible alternative that runs without a central daemon and can run rootless; common on Red Hat-family Linux\n\n\nApptainer\nHPC clusters, including the Cardiff Biosciences HPC. Formerly called Singularity\n\n\nSingularityCE\na separately maintained fork of Singularity, by the company Sylabs; still found on some clusters\n\n\nCharliecloud\na lightweight, fully unprivileged runtime used on some HPC systems\n\n\n\nYou will also see lower-level components such as containerd and runc. These are the parts Docker and Kubernetes use internally to actually start containers, and you rarely use them directly.\n\n\n\n\n\n\nNoteSingularity or Apptainer?\n\n\n\nSingularity was created in 2015 at Lawrence Berkeley National Laboratory specifically to run containers safely on HPC clusters. In 2021 the open-source project moved to the Linux Foundation and was renamed Apptainer. The company Sylabs continues a separate fork called SingularityCE.\nFor this course you can treat them as the same tool. Apptainer installs a singularity command as an alias, so older instructions and scripts that type singularity pull ... still work, and it still reads the old SINGULARITY_* environment variables (with a warning). New work should use the apptainer command and APPTAINER_* variables. Nextflow and nf-core provide both a singularity and an apptainer profile.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "What are containers?"
+    ]
+  },
+  {
+    "objectID": "1.0_What_are_containers.html#docker-vs-apptainersingularity",
+    "href": "1.0_What_are_containers.html#docker-vs-apptainersingularity",
+    "title": "What are containers?",
+    "section": "Docker vs Apptainer/Singularity",
+    "text": "Docker vs Apptainer/Singularity\nBoth tools run the same kinds of images. They differ in how they run them, because they were designed for different places: Docker for a machine you control, Apptainer for a machine shared with hundreds of other users.\n\n1. Architecture: daemon vs no daemon\n\nDocker is a client/server system. The docker command you type is a client that sends requests to a background service, the Docker daemon (dockerd), which normally runs as root. The daemon pulls images, stores them, and starts containers on your behalf.\nApptainer is a single program with no daemon. When you type apptainer run, Apptainer itself starts the container as a normal child process of your shell, owned by you. This means it fits naturally inside a Slurm job: the scheduler can see, limit and kill it like any other process.\n\n\n\n2. Who you are inside the container\n\nIn Docker, you are root inside the container by default. Unless the system is set up with user-namespace remapping or rootless mode, that is the same root as on the host. Anyone allowed to use Docker can run something like docker run -v /:/host ubuntu and then read or change any file on the host. Docker’s own documentation warns that membership of the docker group gives root-level privileges.\nIn Apptainer, you are the same user inside the container as outside, with the same user ID, groups and file permissions. If you cannot delete a file outside the container, you cannot delete it from inside either. Apptainer also mounts the image so that programs cannot gain extra privileges (for example, sudo inside the container will not work).\n\nTry it on the cluster: whoami inside an Apptainer container prints your own username.\n\n\n3. Security on a shared HPC system\nThis difference is why HPC clusters almost never offer Docker. On a cluster with many users, giving everyone the ability to become root on a shared compute node is not acceptable. Apptainer was designed so that running a container gives you no more privileges than you already have.\nModern Apptainer (version 1.1 onwards) runs by default without any setuid-root helper, using unprivileged user namespaces, a kernel feature that lets normal users create isolated environments safely. Sites can still choose to install an optional setuid mode.\nDocker does have a rootless mode, and Podman runs rootless by default, so the gap has narrowed. But these are still uncommon on HPC systems, and the HPC ecosystem (Nextflow profiles, nf-core, image depots, site documentation) has standardised on Apptainer/Singularity.\n\n\n4. Image format: layers vs a single SIF file\n\nDocker stores images as a stack of layers inside its own storage area (normally /var/lib/docker), managed by the daemon. You do not usually handle the files directly. To move an image you push it to a registry or use docker save.\nApptainer uses the Singularity Image Format (SIF): the whole filesystem is squashed into one compressed, read-only file, for example samtools_1.19--h50ea8bc_0.sif.\n\nA single file has real advantages on a cluster:\n\nyou can copy it with cp, scp or rsync, keep it next to your project data, and archive it with your results\nit sits well on shared parallel filesystems, which handle one large file much better than thousands of small ones\nit is immutable, so the environment cannot change under you between runs\nit can be cryptographically signed and verified (apptainer sign / apptainer verify)\n\n\n\n5. Filesystems and mounting\nThis is the difference that most often surprises people who move from one tool to the other.\n\nDocker isolates by default. A container sees only its own image filesystem. To give it your data you must mount a host directory explicitly, with -v /host/path:/container/path.\nApptainer integrates by default. It automatically binds several host locations into the container, including your home directory, your current working directory and /tmp. Your scripts and data are therefore simply “there”, which is convenient but means a container can read and change files in your home directory.\n\nYou add further directories with -B (--bind), using the same host:container syntax as Docker’s -v. For example, to make the course’s C. elegans RNA-seq reads (the raw reads from Session 5) visible inside the container as /data, read-only:\nREADS=/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads\napptainer exec --contain -B ${READS}:/data:ro ubuntu_latest.sif ls -lh /data\napptainer exec --contain -B ${READS}:/data:ro ubuntu_latest.sif bash -c \"zcat /data/SRR12478185_1.fastq.gz | head -4\"\nAdding :ro makes the bind read-only, which protects shared data from being changed by mistake.\nYou can switch off the automatic mounts with --contain (or the stricter --containall, which also isolates the environment and process IDs). The Biosciences HPC team regards --contain as essential, especially for images you did not build yourself: a malicious or badly written runscript with access to your home directory could delete or overwrite your files.\n\n\n6. Writing to the container\n\nA Docker container has a writable top layer. You can install extra packages inside a running container, but the changes are lost when the container is removed (unless you docker commit them into a new image).\nAn Apptainer SIF image is read-only. All output must go to a bound host directory. Writable sandboxes, overlays and --writable-tmpfs exist, but on the Biosciences HPC you cannot build or modify containers. Build them elsewhere (for example on your own Linux machine) and copy the .sif to the cluster.\n\n\n\n7. Environment, network and GPUs\n\nEnvironment variables: Docker starts with a clean environment defined by the image. Apptainer passes most of your host environment into the container. Use --cleanenv (or --containall) if a host variable such as PYTHONPATH or R_LIBS interferes with the tool in the container.\nNetwork: Docker gives each container its own network and you publish ports with -p 8787:8787. Apptainer normally shares the host’s network, so a server started in the container is directly reachable on the host’s ports.\nGPUs: Docker uses --gpus all. Apptainer uses --nv for NVIDIA GPUs (--rocm for AMD).\n\n\n\nSummary table\n\n\n\n\n\n\n\n\n\nDocker\nApptainer / Singularity\n\n\n\n\nDesigned for\nlaptops, servers, cloud, microservices\nshared HPC clusters, scientific computing\n\n\nArchitecture\nclient + root-owned background daemon\nsingle program, no daemon\n\n\nUser inside container\nroot by default\nyou, with your own UID and permissions\n\n\nPrivilege needed to run\nmembership of docker group (root-equivalent) or rootless mode\nnone beyond a normal account\n\n\nImage format\nlayered OCI image, stored by the daemon\nsingle read-only SIF file\n\n\nMoving an image\npush/pull via a registry, or docker save\ncopy the .sif file\n\n\nUses Docker Hub images?\nyes, natively\nyes, converted on pull docker://...\n\n\nDefault filesystem access\nnone: mount with -v\n$HOME, current directory, /tmp auto-mounted; add more with -B, restrict with --contain\n\n\nWritable?\nwritable top layer (temporary)\nread-only image\n\n\nEnvironment\nclean, defined by the image\ninherits host environment (--cleanenv to stop)\n\n\nNetwork\nown network namespace, -p to publish ports\nhost network\n\n\nGPU flag\n--gpus all\n--nv\n\n\nWorks under Slurm?\nrarely available\nyes, the standard on HPC\n\n\nNextflow profile\n-profile docker\n-profile singularity or -profile apptainer\n\n\n\n\n\nSide-by-side commands\n\n\n\n\n\n\n\n\nTask\nDocker\nApptainer\n\n\n\n\nDownload an image\ndocker pull ubuntu:22.04\napptainer pull ubuntu22.sif docker://ubuntu:22.04\n\n\nRun the default command\ndocker run --rm ubuntu:22.04\napptainer run ubuntu22.sif\n\n\nRun a specific command\ndocker run --rm ubuntu:22.04 cat /etc/os-release\napptainer exec ubuntu22.sif cat /etc/os-release\n\n\nInteractive shell\ndocker run --rm -it ubuntu:22.04 bash\napptainer shell ubuntu22.sif\n\n\nMount a directory\n-v $PWD:/data\n-B $PWD:/data\n\n\nInspect metadata\ndocker image inspect ubuntu:22.04\napptainer inspect ubuntu22.sif\n\n\nSee the default command\ndocker image inspect (Entrypoint/Cmd)\napptainer inspect -r ubuntu22.sif\n\n\nList local images\ndocker images\nls *.sif (plus apptainer cache list for the cache)",
+    "crumbs": [
+      "Introdcution to Containers",
+      "What are containers?"
+    ]
+  },
+  {
+    "objectID": "1.0_What_are_containers.html#which-should-i-use",
+    "href": "1.0_What_are_containers.html#which-should-i-use",
+    "title": "What are containers?",
+    "section": "Which should I use?",
+    "text": "Which should I use?\n\nOn your own laptop or desktop: Docker (Docker Desktop on Windows or macOS) or Podman. This is also where you would build your own images.\nOn the Cardiff Biosciences HPC: Apptainer. Docker is not available.\nIn Nextflow pipelines: either. The pipeline names a container for each step and you choose the runtime with a profile, so the same pipeline runs with -profile docker on a laptop and -profile apptainer (or singularity) on the cluster.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "What are containers?"
+    ]
+  },
+  {
+    "objectID": "1.0_What_are_containers.html#a-first-look-on-the-cardiff-biosciences-hpc",
+    "href": "1.0_What_are_containers.html#a-first-look-on-the-cardiff-biosciences-hpc",
+    "title": "What are containers?",
+    "section": "A first look on the Cardiff Biosciences HPC",
+    "text": "A first look on the Cardiff Biosciences HPC\nThe commands below follow the Biosciences HPC Apptainer guide. On this course you log in to gomphus-login.bios.cf.ac.uk, use the epyc partition, and always work in your own folder on scratch, /mnt/scratch/${USER} (${USER} holds your username). Do not run containers on the login node: start an interactive job first.\n# 1. Log in to the cluster (from your own computer)\nssh your_username@gomphus-login.bios.cf.ac.uk   # replace your_username with your university username\n\n# 2. Start an interactive job on a compute node in the epyc partition\nsrun -c 4 --mem=4G -p epyc --pty bash\n\n# 3. Load Apptainer (check available versions with: module avail apptainer)\nmodule load Apptainer/1.5.1-GCCcore-14.3.0\n\n# 4. Make a working folder on scratch, under your username, and move into it\nmkdir -p /mnt/scratch/${USER}/containers\ncd /mnt/scratch/${USER}/containers\n\n# 5. Keep the Apptainer cache and temporary files on the node's local /tmp\n#    (the HPC guide advises this: converting images on network storage is slower and can fail)\nmkdir -p /tmp/${USER}/Apptainer/cache\nexport APPTAINER_CACHEDIR=/tmp/${USER}/Apptainer/cache\nexport APPTAINER_TMPDIR=/tmp/${USER}/Apptainer/cache\n\n# 6. Pull the latest Ubuntu image from Docker Hub and convert it to a SIF file\napptainer pull ubuntu_latest.sif docker://ubuntu:latest\nSIF=/mnt/scratch/${USER}/containers/ubuntu_latest.sif\n\n#    If the pull fails or is slow, use the ready-made class copy instead:\n#    SIF=/mnt/clusters/hawker/data/classdata/BIT163/ubuntu_latest.sif\n\nls -lh ${SIF}            # a single file: this is the whole container image\n\n# 7. Run it, without auto-mounting your home directory\napptainer run --contain ${SIF}\n\n# Inside the container the prompt changes to:\nApptainer&gt;\ncat /etc/os-release     # should report Ubuntu, not the cluster's Rocky Linux\nwhoami                  # still you\nexit\nYour .sif file is saved in /mnt/scratch/${USER}/containers, so it is still there after your job ends. The cache in /tmp is deleted when the job finishes, which is fine because it is only needed during the pull. Using :latest is fine for a quick demonstration like this, but remember from earlier that for a real analysis you should pull a specific tag. You will look at finding and pulling images in more detail in section 2.\n\nExercise 1: concepts\n\nIn your own words, what is the difference between an image and a container?\nGive two reasons a container starts faster than a virtual machine.\nWhy is fastqc:latest a poor choice for a published analysis? What would you write instead?\nName one thing a container does not make reproducible.\n\n\n\nExercise 2: Docker vs Apptainer\n\nExplain why the Biosciences HPC provides Apptainer but not Docker. Use the words root, daemon and shared.\nA Docker user runs docker run -v $PWD:/data .... What is the Apptainer equivalent, and which directories would Apptainer have mounted anyway without being asked?\nYou copy a 300 MB .sif file to a colleague on another cluster. What do they need in order to run it? What would they need if you had a Docker image instead?\n\n\n\nExercise 3: hands-on on the cluster\nFollowing the “first look” steps above:\n\nRun your Ubuntu image (${SIF}) and check cat /etc/os-release inside and outside the container.\nRun whoami and id inside and outside the container. What do you notice?\nRun apptainer shell ${SIF} (without --contain) and type ls ~. Exit, then repeat with --contain. What changed, and why does the HPC team recommend --contain?\nTry touch /test.txt inside the container. Why does it fail?\nUse apptainer inspect ${SIF} and apptainer inspect -r ${SIF} to see the image’s labels and the command it runs by default.\nBind the course reads into the container with -B /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads:/data:ro and use ls /data and zcat /data/SRR12478185_1.fastq.gz | head -8 to look at the first two reads. Then try to touch /data/test.txt. Why does it fail?",
+    "crumbs": [
+      "Introdcution to Containers",
+      "What are containers?"
+    ]
+  },
+  {
+    "objectID": "1.0_What_are_containers.html#key-points",
+    "href": "1.0_What_are_containers.html#key-points",
+    "title": "What are containers?",
+    "section": "Key points",
+    "text": "Key points\n\nA container is an isolated Linux process with its own filesystem, built from kernel features (namespaces, cgroups). It shares the host kernel, which makes it far lighter than a virtual machine.\nAn image is the read-only template; a container is a running instance of it. Images live in registries and are identified by tags and, more reliably, digests.\nContainers capture the software environment but not the kernel, CPU architecture, data or parameters. Always record exact image tags.\nDocker uses a root-owned daemon, runs you as root inside the container, stores layered images and isolates the filesystem by default. It is ideal on a machine you control.\nApptainer/Singularity has no daemon, runs you as yourself, stores each image as a single read-only SIF file, and mounts your home and working directories by default. It is the standard on shared HPC systems, including the Cardiff Biosciences HPC.\nApptainer can run Docker images directly with apptainer pull docker://..., so Docker Hub, Quay.io/BioContainers and the Galaxy depot are all available to you on the cluster. Section 2 covers finding and pulling images in detail.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "What are containers?"
+    ]
+  },
+  {
+    "objectID": "1.0_What_are_containers.html#further-reading",
+    "href": "1.0_What_are_containers.html#further-reading",
+    "title": "What are containers?",
+    "section": "Further reading",
+    "text": "Further reading\n\nCardiff Biosciences HPC: Apptainer\nApptainer user guide and its pages on security and bind paths and mounts\nDocker: Engine security and rootless mode\nBioContainers and the Galaxy Singularity depot\ngalaxy_singularity_depot search script\nKurtzer GM, Sochat V, Bauer MW (2017) Singularity: Scientific containers for mobility of compute. PLoS ONE 12(5): e0177459. https://doi.org/10.1371/journal.pone.0177459",
+    "crumbs": [
+      "Introdcution to Containers",
+      "What are containers?"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#where-this-fits-in-a-bulk-rna-seq-analysis",
+    "href": "1.1_Using_containers.html#where-this-fits-in-a-bulk-rna-seq-analysis",
+    "title": "Using a container: FastQC",
+    "section": "Where this fits in a bulk RNA-seq analysis",
+    "text": "Where this fits in a bulk RNA-seq analysis\nThrough this module we will containerise the steps of a bulk RNA-seq analysis, one at a time, and finish by running the whole thing as a single community pipeline:\n\n\n\nStage\nTypical tools\nCovered in\n\n\n\n\n1. Quality control of raw reads\nFastQC\nthis session (1.1)\n\n\n2. Adapter and quality trimming\nTrim Galore, fastp\nsection 2\n\n\n3. Mapping and quantification\nSTAR, HISAT2, Salmon\nsection 2\n\n\n4. The whole workflow as one pipeline\nnf-core/rnaseq 3.28.0 (https://nf-co.re/rnaseq/3.28.0/)\nsection 3\n\n\n\nWe start with the first step, FastQC, which reads the raw RNA-seq FASTQ files and writes a quality report as an HTML page. One tool, one input, one output, so you can concentrate on how the container works. It is also exactly what nf-core/rnaseq runs first: the pipeline pulls a FastQC container and runs it for you, using the same ideas you will practise here.\nBy the end of this session you should be able to:\n\nfind a trustworthy, versioned FastQC container image\npull the image and run FastQC with Docker on your own computer\nrun the same image, as a ready made .sif file, with Apptainer on the Biosciences HPC\ngive the container access to your data with a bind mount, and find the output afterwards\n\nHow Docker images are pulled and converted in more detail, and how to judge images on Docker Hub, is covered in 2.0 Docker Hub.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#where-does-a-fastqc-container-come-from",
+    "href": "1.1_Using_containers.html#where-does-a-fastqc-container-come-from",
+    "title": "Using a container: FastQC",
+    "section": "Where does a FastQC container come from?",
+    "text": "Where does a FastQC container come from?\nYou do not need to build anything. FastQC is already packaged by several groups:\n\n\n\n\n\n\n\n\nSource\nImage name\nNotes\n\n\n\n\nBioContainers (quay.io)\nquay.io/biocontainers/fastqc:0.13.0--hdfd78af_0\nBuilt automatically from Bioconda. Our default for this course.\n\n\nStaPH-B (Docker Hub)\nstaphb/fastqc:0.13.0\nWell maintained public health bioinformatics images.\n\n\nGalaxy depot\nhttps://depot.galaxyproject.org/singularity/fastqc:0.13.0--hdfd78af_0\nThe BioContainers image ready made as an Apptainer/Singularity .sif file. See 2.2.\n\n\n\nThese tags were checked on 5 December 2026, when FastQC 0.13.0 was the newest release.\n\nReading an image name\n\nquay.io/biocontainers/fastqc:0.13.0--hdfd78af_0\n#  |         |          |      |        |\n#  registry  owner      tool   version  build of that version\n\nThe part after the colon is the tag. Always use a tag that names the version. Avoid latest: it changes without warning, so a script that worked last term may quietly run a different FastQC this term.\n\nGo to https://quay.io/repository/biocontainers/fastqc?tab=tags and https://hub.docker.com/r/staphb/fastqc/tags.\n\nWhat is the newest FastQC version available from each?\nHow large is the image? Why do you think a “small” tool like FastQC needs an image of this size?\nWhat would make you trust one source more than another?",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#example-data",
+    "href": "1.1_Using_containers.html#example-data",
+    "title": "Using a container: FastQC",
+    "section": "Example data",
+    "text": "Example data\nWe use the module’s C. elegans bulk RNA-seq dataset (the same raw reads you met in Session 5), and we will keep using it for every example in this course, through trimming, mapping and nf-core/rnaseq. It compares L3 larvae exposed to cadmium (Cd) at dose 0 (control) and dose 20, with three biological replicates of each. They are in /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads. The prebuilt containers for this course are in /mnt/clusters/hawker/data/classdata/BIT163.\nThere are six samples, sequenced paired-end, so each sample has two files: _1 holds read 1 and _2 holds read 2 of each pair. First look at what is there:\n\nls /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads\n# SRR12478185_1.fastq.gz  SRR12478186_1.fastq.gz  SRR12478187_1.fastq.gz\n# SRR12478185_2.fastq.gz  SRR12478186_2.fastq.gz  SRR12478187_2.fastq.gz\n# SRR12478191_1.fastq.gz  SRR12478192_1.fastq.gz  SRR12478193_1.fastq.gz\n# SRR12478191_2.fastq.gz  SRR12478192_2.fastq.gz  SRR12478193_2.fastq.gz\n\nThe files are named by their SRA run accession. The metadata file, /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt, links each run to its sample:\n\n\n\nSRA run\nSample\nCd dose\nReplicate\n\n\n\n\nSRR12478185\nL3_Cd_0_rep1\n0\nrep1\n\n\nSRR12478186\nL3_Cd_0_rep2\n0\nrep2\n\n\nSRR12478187\nL3_Cd_0_rep3\n0\nrep3\n\n\nSRR12478191\nL3_Cd_20_rep1\n20\nrep1\n\n\nSRR12478192\nL3_Cd_20_rep2\n20\nrep2\n\n\nSRR12478193\nL3_Cd_20_rep3\n20\nrep3\n\n\n\n\ncat /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt\n\nThen copy the reads into your own scratch space:\n\nmkdir -p /mnt/scratch/${USER}/rnaseq_qc/data\ncp /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*.fastq.gz /mnt/scratch/${USER}/rnaseq_qc/data/\nls /mnt/scratch/${USER}/rnaseq_qc/data\n\nOn your own computer, make a folder called rnaseq_qc with a data subfolder, and copy one sample’s pair of files, SRR12478185_1.fastq.gz and SRR12478185_2.fastq.gz, into it from the HPC (with WinSCP, MobaXterm or scp, as in Part B step 5).",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#pull-the-image",
+    "href": "1.1_Using_containers.html#pull-the-image",
+    "title": "Using a container: FastQC",
+    "section": "1. Pull the image",
+    "text": "1. Pull the image\n\ndocker pull quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0\n\n# list the images you now have\ndocker images\n\ndocker pull downloads the image in layers. If you pull a second image that shares layers, those layers are reused rather than downloaded again.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#run-a-command-inside-the-container",
+    "href": "1.1_Using_containers.html#run-a-command-inside-the-container",
+    "title": "Using a container: FastQC",
+    "section": "2. Run a command inside the container",
+    "text": "2. Run a command inside the container\n\ndocker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 fastqc --version\n# FastQC v0.13.0\n\nEach part of that command does a job:\n\ndocker run starts a new container from the image\n--rm deletes the container again when the command finishes (the image stays)\nquay.io/... is the image to use\nfastqc --version is the command to run inside the container\n\nNow check that the container really is a separate system from your computer:\n\ndocker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 cat /etc/os-release\ndocker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls /",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#give-the-container-your-data-bind-mounts",
+    "href": "1.1_Using_containers.html#give-the-container-your-data-bind-mounts",
+    "title": "Using a container: FastQC",
+    "section": "3. Give the container your data: bind mounts",
+    "text": "3. Give the container your data: bind mounts\nA container cannot see your files unless you say so. Try it:\n\ncd rnaseq_qc\ndocker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls /data\n# ls: /data: No such file or directory\n\nThe -v host_folder:container_folder option binds (mounts) a folder from your computer into the container. -w sets the working directory inside the container.\n\n# macOS, Linux or WSL\ndocker run --rm -v \"$PWD\":/data -w /data \\\n  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls data\n\n\n# Windows PowerShell\ndocker run --rm -v \"${PWD}:/data\" -w /data `\n  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls data",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#run-fastqc",
+    "href": "1.1_Using_containers.html#run-fastqc",
+    "title": "Using a container: FastQC",
+    "section": "4. Run FastQC",
+    "text": "4. Run FastQC\n\nmkdir -p results\n\n# macOS, Linux or WSL\ndocker run --rm -v \"$PWD\":/data -w /data \\\n  -u $(id -u):$(id -g) \\\n  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 \\\n  fastqc -t 2 -o results data/*.fastq.gz\n\n-u $(id -u):$(id -g) runs FastQC as you rather than as root, so the files it writes belong to you. Leave this line out in Windows PowerShell.\nThe * in data/*.fastq.gz is expanded by your shell before Docker starts. That works here because the relative path data/... is the same on your computer and inside the container’s /data working directory. If FastQC reports that it cannot find the files, check them with ls data as in step 3.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#look-at-the-output",
+    "href": "1.1_Using_containers.html#look-at-the-output",
+    "title": "Using a container: FastQC",
+    "section": "5. Look at the output",
+    "text": "5. Look at the output\n\nls results\n# &lt;sample&gt;_fastqc.html   &lt;sample&gt;_fastqc.zip\n\nOpen the .html file in your web browser. The output is on your own disk because results is inside the folder you bound into the container. Anything written outside a bound folder is lost when the container is removed.\n\n\nRun FastQC again without the -v option. What happens, and why?\nChange the image to staphb/fastqc:0.13.0 and run fastqc --version. Do the two images give the same FastQC? Run cat /etc/os-release in each. Are they built on the same operating system?\nOpen the reports for SRR12478185_1 and SRR12478185_2 (sample L3_Cd_0_rep1). Which modules pass, warn or fail? Is read 2 worse than read 1, and if so where along the read?",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#reading-fastqc-output-for-rna-seq",
+    "href": "1.1_Using_containers.html#reading-fastqc-output-for-rna-seq",
+    "title": "Using a container: FastQC",
+    "section": "Reading FastQC output for RNA-seq",
+    "text": "Reading FastQC output for RNA-seq\nFastQC was designed with genomic DNA in mind, so some “fail” flags are normal for bulk RNA-seq and do not mean the library is bad:\n\nPer base sequence content often fails over the first 10 to 15 bases. Random hexamer priming during library preparation is not truly random, so the start of each read is biased.\nSequence duplication levels are usually high. A few very highly expressed genes produce many identical reads.\nOverrepresented sequences may include adapter sequence or ribosomal RNA, and the Adapter content plot rising towards the 3’ end of reads tells you adapters will need trimming.\n\nWhat you see here decides how you trim the reads in the next step of the pathway.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#start-an-interactive-job-and-load-apptainer",
+    "href": "1.1_Using_containers.html#start-an-interactive-job-and-load-apptainer",
+    "title": "Using a container: FastQC",
+    "section": "1. Start an interactive job and load Apptainer",
+    "text": "1. Start an interactive job and load Apptainer\nLog in to the student cluster, gomphus-login.bios.cf.ac.uk, and always work in your own folder on scratch, /mnt/scratch/${USER} (${USER} is your username). Do not run containers on the login node.\n\n# interactive session on the epyc partition: 4 cores, 4 GB memory\n# (epyc has 6 nodes, each with 256 cores and 1 TB of memory, shared by everyone)\nsrun -c 4 --mem=4G -p epyc --pty bash\n\n# see which versions are installed, then load one\nmodule avail apptainer\nmodule load Apptainer/1.5.1-GCCcore-14.3.0\napptainer --version\n\nApptainer/1.5.1-GCCcore-14.3.0 is the version installed on the Biosciences HPC (December 2026). Module names are case sensitive. If module avail shows a newer one, use that.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#find-the-course-fastqc-image",
+    "href": "1.1_Using_containers.html#find-the-course-fastqc-image",
+    "title": "Using a container: FastQC",
+    "section": "2. Find the course FastQC image",
+    "text": "2. Find the course FastQC image\nFor this course we have already pulled the FastQC image and converted it to an Apptainer .sif file, so everyone uses exactly the same one:\n\nls -lh /mnt/clusters/hawker/data/classdata/BIT163/*.sif\n# fastqc_0.13.0.sif  ... (other course containers)\n\nSIF=/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif\n\nA .sif file is a single, read only file that holds the whole container. Because it is just a file, it can be shared from one folder and used by the whole class. The version is in the file name, so you always know which FastQC you ran.\nThis image was made from the same BioContainers image you used with Docker in Part A, with one command:\n\n# for reference only: you do not need to run this today\napptainer pull fastqc_0.13.0.sif docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0\n\nThe docker:// prefix tells Apptainer to fetch a Docker image and convert it. How to pull and convert images yourself, and where to do it on the HPC, is covered in 2.0 Docker Hub.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#run-a-command-inside-the-container-1",
+    "href": "1.1_Using_containers.html#run-a-command-inside-the-container-1",
+    "title": "Using a container: FastQC",
+    "section": "3. Run a command inside the container",
+    "text": "3. Run a command inside the container\nApptainer has three ways to start a container:\n\n\n\n\n\n\n\nCommand\nWhat it does\n\n\n\n\napptainer exec image.sif &lt;command&gt;\nruns one command inside the container, then stops\n\n\napptainer shell image.sif\nopens an interactive shell inside the container\n\n\napptainer run image.sif\nruns the image’s built in default command (its runscript)\n\n\n\n\nSIF=/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif\n\napptainer exec --contain $SIF fastqc --version\n# FastQC v0.13.0\n\napptainer exec --contain $SIF cat /etc/os-release\n\nAlways use --contain. Without it Apptainer automatically mounts your home folder into the container, so a faulty or malicious image could change or delete your files. The Biosciences HPC team treat --contain as essential.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#bind-your-data-and-run-fastqc",
+    "href": "1.1_Using_containers.html#bind-your-data-and-run-fastqc",
+    "title": "Using a container: FastQC",
+    "section": "4. Bind your data and run FastQC",
+    "text": "4. Bind your data and run FastQC\nAs with Docker, the container only sees folders you bind into it. In Apptainer the option is -B (or --bind). Using -B $PWD binds the current folder to the same path inside the container, and --pwd $PWD starts the command there.\n\ncd /mnt/scratch/${USER}/rnaseq_qc\nmkdir -p results\n\napptainer exec --contain -B $PWD --pwd $PWD $SIF \\\n  fastqc -t 4 -o results data/*.fastq.gz\n\nYou can also bind to a different path inside the container, for example -B /mnt/scratch/${USER}/rnaseq_qc:/work --pwd /work.\nWhen you have finished, leave the interactive job:\n\nexit",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#look-at-the-output-1",
+    "href": "1.1_Using_containers.html#look-at-the-output-1",
+    "title": "Using a container: FastQC",
+    "section": "5. Look at the output",
+    "text": "5. Look at the output\n\nls /mnt/scratch/${USER}/rnaseq_qc/results\n\nThe HPC has no web browser, so copy the HTML reports to your own computer, for example with WinSCP or MobaXterm on Windows, or scp from a terminal on your computer:\n\n# run this on YOUR computer, not on the HPC\n# you need to be on the university network or VPN\nscp '&lt;username&gt;@gomphus-login.bios.cf.ac.uk:/mnt/scratch/&lt;username&gt;/rnaseq_qc/results/*.html' .",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#running-the-container-in-a-batch-job",
+    "href": "1.1_Using_containers.html#running-the-container-in-a-batch-job",
+    "title": "Using a container: FastQC",
+    "section": "6. Running the container in a batch job",
+    "text": "6. Running the container in a batch job\nFor real data you would run FastQC as a Slurm batch job rather than interactively. Save this as fastqc.sh:\n\n#!/bin/bash\n#SBATCH --job-name=fastqc\n#SBATCH --partition=epyc\n#SBATCH --nodes=1\n#SBATCH --cpus-per-task=4\n#SBATCH --mem=4G\n#SBATCH --output=%x_%J.out\n#SBATCH --error=%x_%J.err\n\nmodule load Apptainer/1.5.1-GCCcore-14.3.0\n\nSIF=/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif\nWORKDIR=/mnt/scratch/${USER}/rnaseq_qc\n\ncd $WORKDIR\nmkdir -p results\n\napptainer exec --contain -B $WORKDIR --pwd $WORKDIR $SIF \\\n  fastqc -t $SLURM_CPUS_PER_TASK -o results data/*.fastq.gz\n\nSubmit it and check on it:\n\nsbatch fastqc.sh\nsqueue -u ${USER}\n\n\n\nRun apptainer exec --contain $SIF ls $PWD without -B $PWD. What do you see, and why?\nTry apptainer shell --contain -B $PWD --pwd $PWD $SIF. Run fastqc --version, whoami and touch /test.txt inside the container. Compare whoami with what Docker gives you. Why does touch /test.txt fail?\nEdit fastqc.sh to run on all the course RNA-seq samples, submit it, and copy the reports to your computer.\nCompare the reports across all six samples. Do any samples stand out? Do the dose 0 and dose 20 samples look different, or do the replicates vary as much as the doses? Based on the adapter content and per base quality plots, what would you want the trimming step to do?",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#key-points",
+    "href": "1.1_Using_containers.html#key-points",
+    "title": "Using a container: FastQC",
+    "section": "Key points",
+    "text": "Key points\n\nYou can run a tool from a prebuilt container without installing the tool itself.\nName images by a version tag, not latest, and record that tag in your notes and scripts.\nA container sees only the folders you bind into it. Write output into a bound folder or it is lost.\nDocker suits your own computer. Apptainer is what you use on the HPC, and it runs the same Docker images after converting them to .sif files.\nOn the Biosciences HPC: use a compute node, module load Apptainer/1.5.1-GCCcore-14.3.0, keep the cache out of $HOME, and always use --contain.\nQC is the first step of the bulk RNA-seq pathway. Next we containerise trimming and mapping, and in section 3 nf-core/rnaseq runs all of these containers for us.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "2.0_docker_hub.html#container-registries",
+    "href": "2.0_docker_hub.html#container-registries",
+    "title": "Finding, pulling and converting containers",
+    "section": "Container registries",
+    "text": "Container registries\nA registry is a website that stores container images. The ones you will meet most often in bioinformatics are:\n\n\n\nRegistry\nAddress\nNotes\n\n\n\n\nDocker Hub\nhttps://hub.docker.com/\nThe largest general registry. Anyone can upload, so quality varies.\n\n\nQuay.io / BioContainers\nhttps://quay.io/organization/biocontainers\nOne image for every Bioconda package, built automatically. The default source for nf-core pipelines.\n\n\nGalaxy depot\nhttps://depot.galaxyproject.org/singularity/\nThe BioContainers images already converted to Singularity/Apptainer .sif files.\n\n\nSeqera containers\nhttps://seqera.io/containers/\nBuilds an image on request from any set of Conda packages, including several tools in one image.\n\n\nGitHub Container Registry\nghcr.io\nUsed by many software projects to publish their own images.\n\n\n\nOther runtimes have their own ways of searching (for example podman search &lt;term&gt;), but they all draw on these registries.",
+    "crumbs": [
+      "Docker hub and galaxy singularity depot",
+      "Finding, pulling and converting containers"
+    ]
+  },
+  {
+    "objectID": "2.0_docker_hub.html#judging-whether-an-image-is-safe-to-use",
+    "href": "2.0_docker_hub.html#judging-whether-an-image-is-safe-to-use",
+    "title": "Finding, pulling and converting containers",
+    "section": "Judging whether an image is safe to use",
+    "text": "Judging whether an image is safe to use\nAnyone can upload to Docker Hub. Treat an image the same way you would treat software downloaded from any website. Before you pull an image, ask:\n\nWho made it? Prefer images from the tool’s own developers, from BioContainers, or from well known groups such as StaPH-B. An image from an unknown personal account needs a good reason.\nIs it versioned? Use a tag that names the tool version, such as fastp:1.4.0--h43da1c4_0. Avoid latest: it changes without warning.\nIs it maintained? Look at when it was last updated and how many times it has been pulled.\nCan you see how it was built? BioContainers images are built from a public Bioconda recipe. Docker Hub images often link to a Dockerfile on GitHub. An image with no visible recipe is a black box.\nIs it the right size? A single tool image of a few hundred MB is normal. Several GB for a small tool suggests it contains much more than you need.\n\n\nReading a BioContainers tag\n\nquay.io/biocontainers/fastp:1.4.0--h43da1c4_0\n#  |         |          |     |       |\n#  registry  owner      tool  version build of that version\n\nThe build part (h43da1c4_0) changes when the package is rebuilt, for example against newer libraries, even if the tool version stays the same. Recording the full tag, build included, tells someone else exactly which image you used.\n\nSearch for containers for fastp, HISAT2, samtools and MultiQC:\n\non Docker Hub (https://hub.docker.com/)\non quay.io (for example https://quay.io/repository/biocontainers/fastp?tab=tags)\nin the Galaxy depot, using search_singularity.sh (below) or your browser\n\nFor each tool, record the newest version and the full tag. Which source would you choose, and why?\n\nHow would you judge whether a container is valid and safe to use?\nCan you find a single image that contains both HISAT2 and samtools? (Hint: search the Galaxy depot or quay.io for mulled-v2, or try Seqera containers.) What are the advantages and disadvantages of one image per tool compared with one image for several tools?\n\n\nThese tags were the newest on quay.io on 5 December 2026, and are the ones used in this course:\n\n\n\n\n\n\n\nTool\nBioContainers image\n\n\n\n\nfastp\nquay.io/biocontainers/fastp:1.4.0--h43da1c4_0\n\n\nHISAT2\nquay.io/biocontainers/hisat2:2.2.3--h8471819_1\n\n\nsamtools\nquay.io/biocontainers/samtools:1.25--h9dcdb79_0\n\n\nMultiQC\nquay.io/biocontainers/multiqc:1.35--pyhdfd78af_2\n\n\nFastQC (from 1.1)\nquay.io/biocontainers/fastqc:0.13.0--hdfd78af_0",
+    "crumbs": [
+      "Docker hub and galaxy singularity depot",
+      "Finding, pulling and converting containers"
+    ]
+  },
+  {
+    "objectID": "2.0_docker_hub.html#start-an-interactive-job-and-set-up-apptainer",
+    "href": "2.0_docker_hub.html#start-an-interactive-job-and-set-up-apptainer",
+    "title": "Finding, pulling and converting containers",
+    "section": "1. Start an interactive job and set up Apptainer",
+    "text": "1. Start an interactive job and set up Apptainer\nStudents use the gomphus cluster (gomphus-login.bios.cf.ac.uk). Jobs run on the epyc partition, and you should always work in your own folder on scratch, /mnt/scratch/${USER}. Do not pull or run containers on the login node.\n\n# log in first, from your own computer: ssh &lt;username&gt;@gomphus-login.bios.cf.ac.uk\n# always work in your own folder on scratch\nPARTITION=epyc\nSCRATCH=/mnt/scratch/${USER}\n\n# interactive session: 4 cores, 8 GB memory\nsrun -c 4 --mem=8G -p $PARTITION --pty bash\n\n# load Apptainer (use module avail Apptainer to see versions)\nmodule load Apptainer/1.5.1-GCCcore-14.3.0\napptainer --version\n\nSome images are larger than your home folder quota, and pulling to a network folder is slow and can fail. The HPC team advise pulling on the compute node’s local /tmp, then copying the finished .sif somewhere permanent.\n\n# keep Apptainer's cache and temporary files out of $HOME\nmkdir -p /tmp/$USER/apptainer/cache /tmp/$USER/apptainer/working\nexport APPTAINER_CACHEDIR=/tmp/$USER/apptainer/cache\nexport APPTAINER_TMPDIR=/tmp/$USER/apptainer/cache\ncd /tmp/$USER/apptainer/working\n\n# a permanent home for your containers\nmkdir -p $SCRATCH/containers",
+    "crumbs": [
+      "Docker hub and galaxy singularity depot",
+      "Finding, pulling and converting containers"
+    ]
+  },
+  {
+    "objectID": "2.0_docker_hub.html#pull-a-docker-image-and-convert-it",
+    "href": "2.0_docker_hub.html#pull-a-docker-image-and-convert-it",
+    "title": "Finding, pulling and converting containers",
+    "section": "2. Pull a Docker image and convert it",
+    "text": "2. Pull a Docker image and convert it\nThe docker:// prefix tells Apptainer to fetch a Docker image (from Docker Hub by default, or from any registry you name) and convert it to .sif. Put the version in the file name.\n\napptainer pull fastp_1.4.0.sif docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0\n\nApptainer downloads each image layer, then joins them into one file:\n\nINFO:    Converting OCI blobs to SIF format\nINFO:    Starting build...\nGetting image source signatures\nCopying blob ...\n...\nINFO:    Creating SIF file...\n\n\n# copy it somewhere permanent, because /tmp is wiped when the job ends\ncp fastp_1.4.0.sif $SCRATCH/containers/\n\nNot every Docker image works under Apptainer. Docker runs containers as root and lets them write anywhere inside the image. Apptainer runs them as you, and the .sif is read only. Images that expect to write into their own folders, or to run as root, can fail. BioContainers images are built to work with both.",
+    "crumbs": [
+      "Docker hub and galaxy singularity depot",
+      "Finding, pulling and converting containers"
+    ]
+  },
+  {
+    "objectID": "2.0_docker_hub.html#download-a-ready-made-.sif-from-the-galaxy-depot",
+    "href": "2.0_docker_hub.html#download-a-ready-made-.sif-from-the-galaxy-depot",
+    "title": "Finding, pulling and converting containers",
+    "section": "3. Download a ready made .sif from the Galaxy depot",
+    "text": "3. Download a ready made .sif from the Galaxy depot\nThe Galaxy project already converts every BioContainers image to a .sif file, so you can skip the conversion and simply download it. The depot names files tool:version--build, the same as the quay.io tag.\nYou can download a file directly:\n\ncd $SCRATCH/containers\n# [Peter: confirm this tag is in the depot; it should mirror the quay.io tag]\ncurl -L -o hisat2_2.2.3--h8471819_1.sif \\\n  https://depot.galaxyproject.org/singularity/hisat2:2.2.3--h8471819_1\n\nThe depot list holds well over 100,000 files, which is hard to browse. The search_singularity.sh script in https://github.com/Peter-Kille/galaxy_singularity_depot searches it for you, lists the versions of a tool newest first, downloads your choice, and checks the download.\n\ncd $SCRATCH\ngit clone https://github.com/Peter-Kille/galaxy_singularity_depot.git\ncd galaxy_singularity_depot\nchmod +x search_singularity.sh\n\n./search_singularity.sh -h                            # help\n./search_singularity.sh samtools                      # search, then pick a version\n./search_singularity.sh -o $SCRATCH/containers samtools 1.25   # save straight to your containers folder\n./search_singularity.sh -o $SCRATCH/containers multiqc\n\nBecause Windows does not allow : in file names, the script saves samtools:1.25--h9dcdb79_0 as samtools_1.25--h9dcdb79_0.sif. It also saves a SHA-256 checksum next to each image, which you can check again later, for example after copying the file to another computer:\n\n./search_singularity.sh -c $SCRATCH/containers/samtools_1.25--h9dcdb79_0.sif\n\nFor this course, prebuilt copies of some containers (for example fastqc_0.13.0.sif) are already in the class folder /mnt/clusters/hawker/data/classdata/BIT163. Pulling or downloading your own copy is still the skill to learn, because you will not have a class folder in your own research.\nDownloading needs only curl or wget, so the script also runs on your own computer (Linux, macOS, WSL or Git Bash). You only need Apptainer to run the image.\n\n\nPull the fastp image with apptainer pull, and download the HISAT2, samtools and MultiQC images from the Galaxy depot with search_singularity.sh. Store all four in $SCRATCH/containers.\nTime the two approaches (put time in front of each command). Which is faster, and why?\nCompare the size of fastp_1.4.0.sif you converted yourself with the depot copy of the same tag (ls -lh). Are they identical? Why might they differ?",
+    "crumbs": [
+      "Docker hub and galaxy singularity depot",
+      "Finding, pulling and converting containers"
+    ]
+  },
+  {
+    "objectID": "2.0_docker_hub.html#key-points",
+    "href": "2.0_docker_hub.html#key-points",
+    "title": "Finding, pulling and converting containers",
+    "section": "Key points",
+    "text": "Key points\n\nBioContainers on quay.io and the Galaxy depot provide versioned containers for almost every bioinformatics tool. Prefer them to unknown Docker Hub images.\nAlways use a version tag, never latest, and record the full tag.\napptainer pull name.sif docker://... converts a Docker image to a .sif. Do it on a compute node, with the cache in /tmp, then copy the .sif somewhere permanent.\nThe Galaxy depot already has .sif files. search_singularity.sh finds, downloads and checks them.\nInspect and test an image before you trust it with data. Always use --contain, and bind only the folders you need.",
+    "crumbs": [
+      "Docker hub and galaxy singularity depot",
+      "Finding, pulling and converting containers"
+    ]
+  },
+  {
+    "objectID": "3.1_nextflow_nf_core.html#log-in-and-start-an-interactive-session",
+    "href": "3.1_nextflow_nf_core.html#log-in-and-start-an-interactive-session",
+    "title": "Nextflow and nf-core: running nf-core/rnaseq",
+    "section": "1. Log in and start an interactive session",
+    "text": "1. Log in and start an interactive session\nConnect to the University VPN, then log in. Do not run Nextflow on the login node.\n\nssh &lt;username&gt;@gomphus-login.bios.cf.ac.uk\n\n# short interactive session for setting up and testing\nsrun -p epyc -c 2 --mem=8G --time=04:00:00 --pty bash",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Nextflow and nf-core: running nf-core/rnaseq"
+    ]
+  },
+  {
+    "objectID": "3.1_nextflow_nf_core.html#load-apptainer-and-nextflow",
+    "href": "3.1_nextflow_nf_core.html#load-apptainer-and-nextflow",
+    "title": "Nextflow and nf-core: running nf-core/rnaseq",
+    "section": "2. Load Apptainer and Nextflow",
+    "text": "2. Load Apptainer and Nextflow\nBoth are provided as modules on gomphus:\n\nmodule load Apptainer/1.5.1-GCCcore-14.3.0\nmodule load Nextflow/26.10.7\n\napptainer --version\nnextflow -version\n\nModule names are case sensitive. nf-core/rnaseq 3.28.0 needs Nextflow 25.10.4 or newer, so 26.10.7 is fine. If newer versions appear later, module spider Nextflow and module spider Apptainer list them.\n\n\n\n\n\n\nNote\n\n\n\nYou do not need nf-core tools (next step) to run a pipeline: Nextflow alone downloads and runs nf-core/rnaseq. nf-core tools is a helper for listing pipelines, downloading them for offline use, building parameter files and developing pipelines.",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Nextflow and nf-core: running nf-core/rnaseq"
+    ]
+  },
+  {
+    "objectID": "3.1_nextflow_nf_core.html#set-up-working-folders-and-caches",
+    "href": "3.1_nextflow_nf_core.html#set-up-working-folders-and-caches",
+    "title": "Nextflow and nf-core: running nf-core/rnaseq",
+    "section": "3. Set up working folders and caches",
+    "text": "3. Set up working folders and caches\nNextflow writes a lot of intermediate files. Keep them on scratch, not in your home folder or group storage.\n\nexport RNASEQ=/mnt/scratch/${USER}/rnaseq_nf\nmkdir -p $RNASEQ && cd $RNASEQ\n\n# Where Nextflow keeps the downloaded container images (.sif files).\n# This must be on shared storage, because the tasks run on different compute nodes.\nexport NXF_APPTAINER_CACHEDIR=/mnt/scratch/${USER}/apptainer_cache\nmkdir -p $NXF_APPTAINER_CACHEDIR\n\n# Apptainer's own temporary files: local disk on the node is fastest (HPC advice)\nexport APPTAINER_TMPDIR=/tmp/${USER}/apptainer_tmp\nmkdir -p $APPTAINER_TMPDIR\n\n# Stop the Nextflow Java process from claiming too much memory (nf-core advice)\nexport NXF_OPTS='-Xms1g -Xmx4g'\n\nTo avoid typing these every time, add the export lines to your ~/.bashrc.\n\n\n\n\n\n\nNote\n\n\n\nIn 1.1 we followed the HPC advice to keep Apptainer’s cache in the compute node’s /tmp. That works when you pull an image and use it on the same node. With Nextflow, tasks run as separate Slurm jobs on different nodes, so the image cache has to be on storage every node can see. Here Nextflow is only downloading finished .sif files, not converting Docker images, so scratch is fine.",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Nextflow and nf-core: running nf-core/rnaseq"
+    ]
+  },
+  {
+    "objectID": "3.1_nextflow_nf_core.html#tell-nextflow-how-to-use-slurm-on-gomphus",
+    "href": "3.1_nextflow_nf_core.html#tell-nextflow-how-to-use-slurm-on-gomphus",
+    "title": "Nextflow and nf-core: running nf-core/rnaseq",
+    "section": "4. Tell Nextflow how to use Slurm on gomphus",
+    "text": "4. Tell Nextflow how to use Slurm on gomphus\nnf-core provides ready made configuration files for many institutions (nf-core/configs). There is not one for the Biosciences HPC, so we write a short one. Save this as $RNASEQ/gomphus.config:\n\n// gomphus.config: run each pipeline task as a Slurm job on gomphus\nprocess {\n    executor = 'slurm'\n    queue    = 'epyc'\n\n    // the largest job any single task may request\n    resourceLimits = [\n        cpus:   16,\n        memory: 128.GB,\n        time:   24.h\n    ]\n}\n\nexecutor {\n    queueSize       = 10          // no more than 10 of your jobs queued at once\n    submitRateLimit = '10/1min'   // be kind to the scheduler\n}\n\nThe container cache location comes from the NXF_APPTAINER_CACHEDIR variable you set above, so it does not need to be in this file.\nEach step of nf-core/rnaseq already asks for sensible CPUs, memory and time. Its biggest steps, such as STAR, ask for 12 CPUs and 72 GB. If a task fails because it ran out of memory or time, the pipeline retries it once with double the resources.\nresourceLimits caps every request. The epyc partition has 6 nodes, each with 256 CPUs and 1 TB of memory. One student’s pipeline could easily fit on a node, but the whole class shares those 6 nodes. The limits above (16 CPUs, 128 GB, 24 hours per task, and at most 10 jobs queued at once) leave room for everyone. Please do not raise them for coursework.",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Nextflow and nf-core: running nf-core/rnaseq"
+    ]
+  },
+  {
+    "objectID": "3.1_nextflow_nf_core.html#install-nf-core-tools-once-in-a-python-virtual-environment",
+    "href": "3.1_nextflow_nf_core.html#install-nf-core-tools-once-in-a-python-virtual-environment",
+    "title": "Nextflow and nf-core: running nf-core/rnaseq",
+    "section": "Install nf-core tools once, in a Python virtual environment",
+    "text": "Install nf-core tools once, in a Python virtual environment\nInstall it in your own scratch folder. Do this on a compute node, not the login node.\n\nsrun -p epyc -c 4 --mem=8G --time=02:00:00 --pty bash\n\nmkdir -p /mnt/scratch/${USER}/nf-core\ncd /mnt/scratch/${USER}/nf-core\n\n# nf-core tools needs Python 3.10 or newer\nmodule load Python/3.14.2-GCCcore-15.2.0\npython3 --version\n\n# create and activate a virtual environment called nf-core_env\npython3 -m venv nf-core_env\nsource nf-core_env/bin/activate\n\npip install --upgrade pip\npip install --no-cache-dir nf-core\n\nnf-core --version\ndeactivate\n\nEach time you want to use it:\n\nsource /mnt/scratch/${USER}/nf-core/nf-core_env/bin/activate\nnf-core pipelines list                # all nf-core pipelines and their latest release\ndeactivate                            # when finished\n\nTo upgrade later, activate the environment and run pip install --no-cache-dir --upgrade nf-core.\nIf you prefer conda, the nf-core documentation gives conda create --name nf-core python=3.12 nf-core nextflow.",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Nextflow and nf-core: running nf-core/rnaseq"
+    ]
+  },
+  {
+    "objectID": "3.1_nextflow_nf_core.html#download-nf-corernaseq-3.28.0-with-its-containers",
+    "href": "3.1_nextflow_nf_core.html#download-nf-corernaseq-3.28.0-with-its-containers",
+    "title": "Nextflow and nf-core: running nf-core/rnaseq",
+    "section": "Download nf-core/rnaseq 3.28.0 with its containers",
+    "text": "Download nf-core/rnaseq 3.28.0 with its containers\nnf-core pipelines download fetches the pipeline code and every container image it needs as Apptainer .sif files. Run it on a compute node with Apptainer loaded:\n\nsrun -p epyc -c 4 --mem=8G --time=04:00:00 --pty bash\nmodule load Apptainer/1.5.1-GCCcore-14.3.0\nsource /mnt/scratch/${USER}/nf-core/nf-core_env/bin/activate\n\nexport NXF_APPTAINER_CACHEDIR=/mnt/scratch/${USER}/apptainer_cache\nexport APPTAINER_TMPDIR=/tmp/${USER}/apptainer_tmp\nmkdir -p $NXF_APPTAINER_CACHEDIR $APPTAINER_TMPDIR\n\ncd /mnt/scratch/${USER}\nnf-core pipelines download nf-core/rnaseq \\\n    --revision 3.28.0 \\\n    --outdir nf-core-rnaseq_3.28.0 \\\n    --container-system apptainer \\\n    --container-cache-utilisation copy \\\n    --download-configuration no \\\n    --compress none \\\n    --parallel-downloads 4\n\ndeactivate\n\n\n\n\n\n\n\n\nOption\nMeaning\n\n\n\n\n--revision 3.28.0\nthe release to download\n\n\n--container-system apptainer\ndownload every container image as an Apptainer .sif\n\n\n--container-cache-utilisation copy\nfill your cache, then copy the images next to the pipeline, so the download is self contained\n\n\n--download-configuration no\nskip nf-core institutional configs: we use our own gomphus.config\n\n\n--compress none\nleave the download as a folder (compressing large images is slow)\n\n\n\nIf you leave any option out, the command asks you interactively. The result looks like this:\n\nnf-core-rnaseq_3.28.0/\n├── 3_28_0/             # the pipeline code for release 3.28.0\n└── apptainer-images/   # one .sif file per tool\n\nThe download also adds a line to the pipeline’s nextflow.config telling Nextflow to look for images in apptainer-images/. To run the downloaded copy, give nextflow run the folder instead of nf-core/rnaseq, and leave out -r:\n\nexport NXF_OFFLINE=true               # optional: stop Nextflow trying to reach the internet\n\nnextflow run /mnt/scratch/${USER}/nf-core-rnaseq_3.28.0/3_28_0/ \\\n    -profile apptainer \\\n    -c gomphus.config \\\n    -params-file params.yaml\n\nThe test profile still needs to fetch its small test dataset from GitHub, so it is not fully offline.\n\n\n\n\n\n\nTip\n\n\n\nFor instructors: download the pipeline once into the class data area, for example /mnt/clusters/hawker/data/classdata/BIT163/nf-core-rnaseq_3.28.0, and have students run it from there. Every student then uses identical containers, nobody waits for downloads during the session, and it works even if the compute nodes cannot reach the internet.",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Nextflow and nf-core: running nf-core/rnaseq"
+    ]
+  },
+  {
+    "objectID": "3.1_nextflow_nf_core.html#the-samplesheet",
+    "href": "3.1_nextflow_nf_core.html#the-samplesheet",
+    "title": "Nextflow and nf-core: running nf-core/rnaseq",
+    "section": "1. The samplesheet",
+    "text": "1. The samplesheet\nnf-core/rnaseq reads its input from a comma separated samplesheet with these columns:\n\n\n\n\n\n\n\nColumn\nContent\n\n\n\n\nsample\nsample name. Rows with the same name are merged (for example one sample sequenced on two lanes)\n\n\nfastq_1\nfull path to the read 1 FASTQ file (.fastq.gz or .fq.gz)\n\n\nfastq_2\nfull path to the read 2 file, or empty for single-end data\n\n\nstrandedness\nauto, forward, reverse or unstranded\n\n\n\nUse auto unless you know the library type. The pipeline then subsamples each sample and uses Salmon to work out the strandedness for you.\n\nThe course data: cadmium exposure in C. elegans\nThe example experiment asks how the nematode Caenorhabditis elegans responds to the toxic metal cadmium (Cd). Worms at the L3 larval stage were exposed to cadmium at dose 0 (control) or dose 20, with three biological replicates per dose. RNA was extracted from each replicate and sequenced as paired-end reads on an Illumina HiSeq 2500 (BioProject PRJNA658134). Comparing the two doses with DESeq2 later shows which genes are switched on or off by cadmium.\nThe experimental design is described in a metadata file next to the reads:\n\ncd /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing\ncat C_elegansL3_Cd_metadata.txt     # one row per sample: Sample_ID, SRA run, Stage, Chemical, Dose, Replicate\nls -lh Ce_rawreads                  # SRRxxxxxxxx_1.fastq.gz and SRRxxxxxxxx_2.fastq.gz for each sample\n\n\n\n\nSample_ID\nSRA run\nCd dose\nReplicate\n\n\n\n\nL3_Cd_0_rep1\nSRR12478185\n0\n1\n\n\nL3_Cd_0_rep2\nSRR12478186\n0\n2\n\n\nL3_Cd_0_rep3\nSRR12478187\n0\n3\n\n\nL3_Cd_20_rep1\nSRR12478191\n20\n1\n\n\nL3_Cd_20_rep2\nSRR12478192\n20\n2\n\n\nL3_Cd_20_rep3\nSRR12478193\n20\n3\n\n\n\nWe use the Sample_ID as the sample name, rather than the SRA run accession. The MultiQC report and the DESeq2 plots are then much easier to read, and the names match the metadata you will use for differential expression. The full samplesheet is:\n\nsample,fastq_1,fastq_2,strandedness\nL3_Cd_0_rep1,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_2.fastq.gz,auto\nL3_Cd_0_rep2,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478186_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478186_2.fastq.gz,auto\nL3_Cd_0_rep3,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478187_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478187_2.fastq.gz,auto\nL3_Cd_20_rep1,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478191_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478191_2.fastq.gz,auto\nL3_Cd_20_rep2,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478192_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478192_2.fastq.gz,auto\nL3_Cd_20_rep3,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478193_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478193_2.fastq.gz,auto\n\nSave this as samplesheet.csv in /mnt/scratch/${USER}/rnaseq_nf. You can type it in an editor such as nano, or build it straight from the metadata file, which avoids typing mistakes:\n\ncd /mnt/scratch/${USER}/rnaseq_nf\nRNASEQ_DATA=/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing\nREADS=${RNASEQ_DATA}/Ce_rawreads\n\necho \"sample,fastq_1,fastq_2,strandedness\" &gt; samplesheet.csv\n# skip the header line, strip Windows line endings, then use column 1 (Sample_ID) and column 3 (SRA)\ntail -n +2 ${RNASEQ_DATA}/C_elegansL3_Cd_metadata.txt | tr -d '\\r' | \\\nwhile IFS=$'\\t' read sample files sra rest; do\n    echo \"${sample},${READS}/${sra}_1.fastq.gz,${READS}/${sra}_2.fastq.gz,auto\" &gt;&gt; samplesheet.csv\ndone\ncat samplesheet.csv\n\nCheck the result: six samples, two different files on every line.",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Nextflow and nf-core: running nf-core/rnaseq"
+    ]
+  },
+  {
+    "objectID": "3.1_nextflow_nf_core.html#the-reference-genome",
+    "href": "3.1_nextflow_nf_core.html#the-reference-genome",
+    "title": "Nextflow and nf-core: running nf-core/rnaseq",
+    "section": "2. The reference genome",
+    "text": "2. The reference genome\nThe class data area already holds the C. elegans reference genome (WormBase WBcel235) and its Ensembl release 112 gene annotation:\n\nREFS=/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star\nls -lh ${REFS}\n# Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa   genome sequence (FASTA)\n# Caenorhabditis_elegans.WBcel235.112.gtf              gene annotation (GTF)\n\nUsing the same reference as your manual mapping in section 2 means the pipeline’s results can be compared directly with your own. Give them to the pipeline with --fasta and --gtf. The pipeline builds the STAR and Salmon indexes itself. The C. elegans genome is small (about 100 Mb), so this takes minutes rather than hours. Add --save_reference and the indexes are kept in your results folder for reuse with --star_index and --salmon_index on later runs.\n\n\n\n\n\n\nNote\n\n\n\nA STAR index must be built with a compatible version of STAR. If the REFS folder also contains a STAR index from another session, do not pass it to the pipeline unless you know it was built with the same STAR version that nf-core/rnaseq 3.28.0 uses. Letting the pipeline build its own index is the safe choice.\n\n\n\n\n\n\n\n\nNote\n\n\n\nnf-core pipelines can also fetch references with --genome from the AWS iGenomes collection. The nf-core/rnaseq documentation advises against this for new analyses because those annotations are out of date. Use --fasta and --gtf instead.",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Nextflow and nf-core: running nf-core/rnaseq"
+    ]
+  },
+  {
+    "objectID": "3.1_nextflow_nf_core.html#a-parameters-file",
+    "href": "3.1_nextflow_nf_core.html#a-parameters-file",
+    "title": "Nextflow and nf-core: running nf-core/rnaseq",
+    "section": "3. A parameters file",
+    "text": "3. A parameters file\nInstead of a long command line, put the pipeline parameters in a YAML file. This doubles as a record of exactly what you ran. Save as params.yaml:\n\ninput: '/mnt/scratch/&lt;username&gt;/rnaseq_nf/samplesheet.csv'\noutdir: '/mnt/scratch/&lt;username&gt;/rnaseq_nf/results'\nfasta: '/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa'\ngtf: '/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.112.gtf'\nsave_reference: true\n# aligner: 'star_salmon'   # the default\n# trimmer: 'fastp'         # uncomment to use fastp instead of Trim Galore!\n\nReplace &lt;username&gt; with your own username (run echo ${USER} to see it): a YAML file does not expand shell variables such as ${USER}.\nThe nf-core documentation warns: pass parameters with -params-file, never inside a -c config file.",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Nextflow and nf-core: running nf-core/rnaseq"
+    ]
+  },
+  {
+    "objectID": "3.1_nextflow_nf_core.html#submit-the-pipeline-as-a-slurm-job",
+    "href": "3.1_nextflow_nf_core.html#submit-the-pipeline-as-a-slurm-job",
+    "title": "Nextflow and nf-core: running nf-core/rnaseq",
+    "section": "4. Submit the pipeline as a Slurm job",
+    "text": "4. Submit the pipeline as a Slurm job\nA full run takes hours. Rather than keeping a terminal open, submit the Nextflow “head” process itself as a small, long running Slurm job. It does little work itself: it submits and watches all the other jobs. Save as run_rnaseq.sh:\n\n#!/bin/bash\n#SBATCH --job-name=nf-rnaseq\n#SBATCH --partition=epyc\n#SBATCH --nodes=1\n#SBATCH --cpus-per-task=2\n#SBATCH --mem=8G\n#SBATCH --time=2-00:00:00\n#SBATCH --output=%x_%J.out\n#SBATCH --error=%x_%J.err\n\nmodule load Apptainer/1.5.1-GCCcore-14.3.0\nmodule load Nextflow/26.10.7\n\nexport NXF_APPTAINER_CACHEDIR=/mnt/scratch/${USER}/apptainer_cache\nexport APPTAINER_TMPDIR=/tmp/${USER}/apptainer_tmp\nexport NXF_OPTS='-Xms1g -Xmx4g'\nmkdir -p $APPTAINER_TMPDIR\n\ncd /mnt/scratch/${USER}/rnaseq_nf\n\nnextflow run nf-core/rnaseq \\\n    -r 3.28.0 \\\n    -profile apptainer \\\n    -c gomphus.config \\\n    -params-file params.yaml \\\n    -resume\n\n\nsbatch run_rnaseq.sh\nsqueue -u $USER                       # the head job plus the task jobs it submits\ntail -f nf-rnaseq_&lt;jobid&gt;.out         # follow progress",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Nextflow and nf-core: running nf-core/rnaseq"
+    ]
+  },
+  {
+    "objectID": "3.1_nextflow_nf_core.html#when-something-goes-wrong--resume",
+    "href": "3.1_nextflow_nf_core.html#when-something-goes-wrong--resume",
+    "title": "Nextflow and nf-core: running nf-core/rnaseq",
+    "section": "5. When something goes wrong: -resume",
+    "text": "5. When something goes wrong: -resume\nJobs fail: a time limit, a typo in the samplesheet, a full disk. Fix the problem and submit the same script again. Because it includes -resume, Nextflow checks its cache and only reruns the tasks that had not finished, or whose inputs have changed. A run that failed at hour five restarts at hour five, not at zero.\nTo find out why a task failed, read the error message Nextflow prints. It names the failed task and its work folder, for example work/3f/a91b2c.... That folder holds everything about the task:\n\ncd work/3f/a91b2c*        # use the path from the error message\ncat .command.sh           # the exact command that was run inside the container\ncat .command.err          # the tool's error output\ncat .command.log          # the tool's normal output\ncat .exitcode             # the exit status\n\n.nextflow.log in the launch folder has the full log of the most recent run.\n\nCreate a samplesheet for the course data and launch the full pipeline with run_rnaseq.sh.\n\nWhile it runs, use squeue and the .out file to see which steps are running. Which steps run in parallel across samples?\nCancel the head job with scancel &lt;jobid&gt; part way through, then submit it again. What does the Nextflow output show for the steps that had already finished? How long did the restart take to reach the same point?\nDeliberately break one path in your samplesheet and run again. Where does the pipeline report the problem, and how early?",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Nextflow and nf-core: running nf-core/rnaseq"
+    ]
+  },
+  {
+    "objectID": "3.1_nextflow_nf_core.html#the-multiqc-report",
+    "href": "3.1_nextflow_nf_core.html#the-multiqc-report",
+    "title": "Nextflow and nf-core: running nf-core/rnaseq",
+    "section": "The MultiQC report",
+    "text": "The MultiQC report\nCopy the report to your own computer and open it in a browser:\n\n# run on your own computer\nscp '&lt;username&gt;@gomphus-login.bios.cf.ac.uk:/mnt/scratch/&lt;username&gt;/rnaseq_nf/results/multiqc/star_salmon/multiqc_report.html' .\n\nMultiQC gathers the output of every QC tool into one page with one row or line per sample, so problem samples stand out. Work through it in pipeline order:\n\n\n\n\n\n\n\nSection\nWhat to check\n\n\n\n\nGeneral statistics\nread numbers, % duplication, % GC, % aligned. Look for samples that differ from the rest\n\n\nFastQC (raw and trimmed)\nper base quality and adapter content before and after trimming. Did trimming remove the adapters?\n\n\nTrim Galore! / Cutadapt\nhow many reads and bases were trimmed or discarded\n\n\nSTAR\n% uniquely mapped reads. Values above about 70 to 80% are typical for a well annotated genome\n\n\nSalmon\n% of reads assigned to transcripts\n\n\nStrandedness\nthe strandedness the pipeline inferred. Does it agree with how the library was made?\n\n\nRSeQC\nread distribution across exons, introns and intergenic regions. Many intronic reads can mean DNA contamination or lots of unspliced pre-mRNA\n\n\nQualimap\ngene body coverage. A strong 3’ bias suggests degraded RNA\n\n\ndupRadar\nduplication against expression level. In RNA-seq some duplication of highly expressed genes is expected\n\n\nDESeq2 PCA and sample clustering\ndo replicates group together, and do the groups separate?\n\n\n\n\nOpen the MultiQC report from your run (or from results_test if your full run has not finished).\n\nWhich sample has the lowest % uniquely mapped reads in STAR? Can you find a reason in the earlier QC sections?\nCompare FastQC adapter content before and after trimming. Did trimming do its job?\nWhat strandedness did the pipeline infer for your libraries?\nIn the DESeq2 PCA, do the replicates cluster together? Which principal component separates the dose 0 and dose 20 samples?\nOpen star_salmon/salmon.merged.gene_counts.tsv. How many genes and samples does it contain? Why do we give DESeq2 these raw counts rather than the TPM values?",
+    "crumbs": [
+      "Nextflow and nf-core",
+      "Nextflow and nf-core: running nf-core/rnaseq"
+    ]
+  }
+]

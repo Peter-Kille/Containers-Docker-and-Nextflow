@@ -1,0 +1,1 @@
+{"entries":[],"headings":["trimming-and-mapping-with-containers","the-containers","set-up","example-data","step-1-trim-reads-with-fastp","step-2-build-a-hisat2-index","step-3-map-reads-and-sort-the-alignments","step-4-process-all-samples","step-5-one-report-with-multiqc","running-it-as-a-batch-job","what-a-workflow-manager-would-do-for-you","key-points"]}
