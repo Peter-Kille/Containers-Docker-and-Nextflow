@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Prof.&nbsp;Peter Kille">
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-06">
 
 <title>Using a container: FastQC</title>
 <style>
@@ -173,7 +173,7 @@ background: darkred;
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">December 5, 2026</p>
+        <p class="date">December 6, 2026</p>
       </div>
     </div>
     
@@ -276,23 +276,21 @@ background: darkred;
   </ul></li>
   <li><a href="#example-data" id="toc-example-data" class="nav-link" data-scroll-target="#example-data">Example data</a></li>
   </ul></li>
-  <li><a href="#part-a-docker-on-your-own-computer" id="toc-part-a-docker-on-your-own-computer" class="nav-link" data-scroll-target="#part-a-docker-on-your-own-computer">Part A: Docker on your own computer</a>
-  <ul class="collapse">
-  <li><a href="#pull-the-image" id="toc-pull-the-image" class="nav-link" data-scroll-target="#pull-the-image">1. Pull the image</a></li>
-  <li><a href="#run-a-command-inside-the-container" id="toc-run-a-command-inside-the-container" class="nav-link" data-scroll-target="#run-a-command-inside-the-container">2. Run a command inside the container</a></li>
-  <li><a href="#give-the-container-your-data-bind-mounts" id="toc-give-the-container-your-data-bind-mounts" class="nav-link" data-scroll-target="#give-the-container-your-data-bind-mounts">3. Give the container your data: bind mounts</a></li>
-  <li><a href="#run-fastqc" id="toc-run-fastqc" class="nav-link" data-scroll-target="#run-fastqc">4. Run FastQC</a></li>
-  <li><a href="#look-at-the-output" id="toc-look-at-the-output" class="nav-link" data-scroll-target="#look-at-the-output">5. Look at the output</a></li>
-  <li><a href="#reading-fastqc-output-for-rna-seq" id="toc-reading-fastqc-output-for-rna-seq" class="nav-link" data-scroll-target="#reading-fastqc-output-for-rna-seq">Reading FastQC output for RNA-seq</a></li>
-  </ul></li>
-  <li><a href="#part-b-apptainer-on-the-biosciences-hpc" id="toc-part-b-apptainer-on-the-biosciences-hpc" class="nav-link" data-scroll-target="#part-b-apptainer-on-the-biosciences-hpc">Part B: Apptainer on the Biosciences HPC</a>
+  <li><a href="#part-a-apptainer-on-the-biosciences-hpc" id="toc-part-a-apptainer-on-the-biosciences-hpc" class="nav-link" data-scroll-target="#part-a-apptainer-on-the-biosciences-hpc">Part A: Apptainer on the Biosciences HPC</a>
   <ul class="collapse">
   <li><a href="#start-an-interactive-job-and-load-apptainer" id="toc-start-an-interactive-job-and-load-apptainer" class="nav-link" data-scroll-target="#start-an-interactive-job-and-load-apptainer">1. Start an interactive job and load Apptainer</a></li>
   <li><a href="#find-the-course-fastqc-image" id="toc-find-the-course-fastqc-image" class="nav-link" data-scroll-target="#find-the-course-fastqc-image">2. Find the course FastQC image</a></li>
-  <li><a href="#run-a-command-inside-the-container-1" id="toc-run-a-command-inside-the-container-1" class="nav-link" data-scroll-target="#run-a-command-inside-the-container-1">3. Run a command inside the container</a></li>
+  <li><a href="#run-a-command-inside-the-container" id="toc-run-a-command-inside-the-container" class="nav-link" data-scroll-target="#run-a-command-inside-the-container">3. Run a command inside the container</a></li>
   <li><a href="#bind-your-data-and-run-fastqc" id="toc-bind-your-data-and-run-fastqc" class="nav-link" data-scroll-target="#bind-your-data-and-run-fastqc">4. Bind your data and run FastQC</a></li>
-  <li><a href="#look-at-the-output-1" id="toc-look-at-the-output-1" class="nav-link" data-scroll-target="#look-at-the-output-1">5. Look at the output</a></li>
-  <li><a href="#running-the-container-in-a-batch-job" id="toc-running-the-container-in-a-batch-job" class="nav-link" data-scroll-target="#running-the-container-in-a-batch-job">6. Running the container in a batch job</a></li>
+  <li><a href="#look-at-the-output" id="toc-look-at-the-output" class="nav-link" data-scroll-target="#look-at-the-output">5. Look at the output</a></li>
+  <li><a href="#running-the-container-in-a-batch-job" id="toc-running-the-container-in-a-batch-job" class="nav-link" data-scroll-target="#running-the-container-in-a-batch-job">6. Running the container in a batch job</a>
+  <ul class="collapse">
+  <li><a href="#part-1-the-job" id="toc-part-1-the-job" class="nav-link" data-scroll-target="#part-1-the-job">Part 1: the job</a></li>
+  <li><a href="#part-2-the-parameters-container-and-locations" id="toc-part-2-the-parameters-container-and-locations" class="nav-link" data-scroll-target="#part-2-the-parameters-container-and-locations">Part 2: the parameters (container and locations)</a></li>
+  <li><a href="#part-3-the-execution-script-between-the-eof-markers" id="toc-part-3-the-execution-script-between-the-eof-markers" class="nav-link" data-scroll-target="#part-3-the-execution-script-between-the-eof-markers">Part 3: the execution script (between the EOF markers)</a></li>
+  <li><a href="#part-4-the-exec-command" id="toc-part-4-the-exec-command" class="nav-link" data-scroll-target="#part-4-the-exec-command">Part 4: the exec command</a></li>
+  <li><a href="#the-whole-script" id="toc-the-whole-script" class="nav-link" data-scroll-target="#the-whole-script">The whole script</a></li>
+  </ul></li>
   </ul></li>
   <li><a href="#docker-and-apptainer-side-by-side" id="toc-docker-and-apptainer-side-by-side" class="nav-link" data-scroll-target="#docker-and-apptainer-side-by-side">Docker and Apptainer side by side</a>
   <ul class="collapse">
@@ -482,114 +480,22 @@ background: darkred;
 <p>On your own computer, make a folder called <code>rnaseq_qc</code> with a <code>data</code> subfolder, and copy one sample’s pair of files, <code>SRR12478185_1.fastq.gz</code> and <code>SRR12478185_2.fastq.gz</code>, into it from the HPC (with WinSCP, MobaXterm or <code>scp</code>, as in Part B step 5).</p>
 </section>
 </section>
-<section id="part-a-docker-on-your-own-computer" class="level1">
-<h1>Part A: Docker on your own computer</h1>
-<p>Docker is the container runtime you are most likely to have on a laptop or desktop. You need <strong>Docker Desktop</strong> (Windows or macOS) or Docker Engine (Linux) installed and running. On Windows, run these commands in PowerShell or a WSL terminal.</p>
-<section id="pull-the-image" class="level2">
-<h2 class="anchored" data-anchor-id="pull-the-image">1. Pull the image</h2>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> pull quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># list the images you now have</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> images</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p><code>docker pull</code> downloads the image in <strong>layers</strong>. If you pull a second image that shares layers, those layers are reused rather than downloaded again.</p>
-</section>
-<section id="run-a-command-inside-the-container" class="level2">
-<h2 class="anchored" data-anchor-id="run-a-command-inside-the-container">2. Run a command inside the container</h2>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 fastqc <span class="at">--version</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># FastQC v0.13.0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>Each part of that command does a job:</p>
-<ul>
-<li><code>docker run</code> starts a new container from the image</li>
-<li><code>--rm</code> deletes the container again when the command finishes (the image stays)</li>
-<li><code>quay.io/...</code> is the image to use</li>
-<li><code>fastqc --version</code> is the command to run <strong>inside</strong> the container</li>
-</ul>
-<p>Now check that the container really is a separate system from your computer:</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 cat /etc/os-release</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls /</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
-<section id="give-the-container-your-data-bind-mounts" class="level2">
-<h2 class="anchored" data-anchor-id="give-the-container-your-data-bind-mounts">3. Give the container your data: bind mounts</h2>
-<p>A container cannot see your files unless you say so. Try it:</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> rnaseq_qc</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls /data</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ls: /data: No such file or directory</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>The <code>-v host_folder:container_folder</code> option <strong>binds</strong> (mounts) a folder from your computer into the container. <code>-w</code> sets the working directory inside the container.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># macOS, Linux or WSL</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> <span class="at">-v</span> <span class="st">"</span><span class="va">$PWD</span><span class="st">"</span>:/data <span class="at">-w</span> /data <span class="dt">\</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls data</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Windows PowerShell</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> <span class="at">-v</span> <span class="st">"</span><span class="va">${PWD}</span><span class="st">:/data"</span> <span class="at">-w</span> /data <span class="kw">`</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="ex">quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0</span> ls data</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
-<section id="run-fastqc" class="level2">
-<h2 class="anchored" data-anchor-id="run-fastqc">4. Run FastQC</h2>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> results</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co"># macOS, Linux or WSL</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> <span class="at">-v</span> <span class="st">"</span><span class="va">$PWD</span><span class="st">"</span>:/data <span class="at">-w</span> /data <span class="dt">\</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-u</span> <span class="va">$(</span><span class="fu">id</span> <span class="at">-u</span><span class="va">)</span>:<span class="va">$(</span><span class="fu">id</span> <span class="at">-g</span><span class="va">)</span> <span class="dt">\</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 <span class="dt">\</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  fastqc <span class="at">-t</span> 2 <span class="at">-o</span> results data/<span class="pp">*</span>.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p><code>-u $(id -u):$(id -g)</code> runs FastQC as <strong>you</strong> rather than as root, so the files it writes belong to you. Leave this line out in Windows PowerShell.</p>
-<p>The <code>*</code> in <code>data/*.fastq.gz</code> is expanded by <strong>your</strong> shell before Docker starts. That works here because the relative path <code>data/...</code> is the same on your computer and inside the container’s <code>/data</code> working directory. If FastQC reports that it cannot find the files, check them with <code>ls data</code> as in step 3.</p>
-</section>
-<section id="look-at-the-output" class="level2">
-<h2 class="anchored" data-anchor-id="look-at-the-output">5. Look at the output</h2>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> results</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># &lt;sample&gt;_fastqc.html   &lt;sample&gt;_fastqc.zip</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>Open the <code>.html</code> file in your web browser. The output is on your own disk because <code>results</code> is inside the folder you bound into the container. Anything written <strong>outside</strong> a bound folder is lost when the container is removed.</p>
-<div class="greeting message" style="color: red;">
-<ul>
-<li>Run FastQC again <strong>without</strong> the <code>-v</code> option. What happens, and why?</li>
-<li>Change the image to <code>staphb/fastqc:0.13.0</code> and run <code>fastqc --version</code>. Do the two images give the same FastQC? Run <code>cat /etc/os-release</code> in each. Are they built on the same operating system?</li>
-<li>Open the reports for <code>SRR12478185_1</code> and <code>SRR12478185_2</code> (sample L3_Cd_0_rep1). Which modules pass, warn or fail? Is read 2 worse than read 1, and if so where along the read?</li>
-</ul>
-</div>
-</section>
-<section id="reading-fastqc-output-for-rna-seq" class="level2">
-<h2 class="anchored" data-anchor-id="reading-fastqc-output-for-rna-seq">Reading FastQC output for RNA-seq</h2>
-<p>FastQC was designed with genomic DNA in mind, so some “fail” flags are normal for bulk RNA-seq and do not mean the library is bad:</p>
-<ul>
-<li><strong>Per base sequence content</strong> often fails over the first 10 to 15 bases. Random hexamer priming during library preparation is not truly random, so the start of each read is biased.</li>
-<li><strong>Sequence duplication levels</strong> are usually high. A few very highly expressed genes produce many identical reads.</li>
-<li><strong>Overrepresented sequences</strong> may include adapter sequence or ribosomal RNA, and the <strong>Adapter content</strong> plot rising towards the 3’ end of reads tells you adapters will need trimming.</li>
-</ul>
-<p>What you see here decides how you trim the reads in the next step of the pathway.</p>
-</section>
-</section>
-<section id="part-b-apptainer-on-the-biosciences-hpc" class="level1">
-<h1>Part B: Apptainer on the Biosciences HPC</h1>
+<section id="part-a-apptainer-on-the-biosciences-hpc" class="level1">
+<h1>Part A: Apptainer on the Biosciences HPC</h1>
 <p>Docker needs administrator (root) rights, so it is not available on shared HPC systems. The Biosciences HPC provides <strong>Apptainer</strong> (formerly Singularity) instead. Apptainer runs containers as <strong>you</strong>, and it can use the same Docker images: when you pull a Docker image it converts it into a single read only <code>.sif</code> file.</p>
 <p>The commands below follow the Biosciences HPC Apptainer guide: <a href="https://hpc.bios.cf.ac.uk/docs/hpc-container-runtimes/apptainer/" class="uri">https://hpc.bios.cf.ac.uk/docs/hpc-container-runtimes/apptainer/</a>.</p>
 <section id="start-an-interactive-job-and-load-apptainer" class="level2">
 <h2 class="anchored" data-anchor-id="start-an-interactive-job-and-load-apptainer">1. Start an interactive job and load Apptainer</h2>
 <p>Log in to the student cluster, <code>gomphus-login.bios.cf.ac.uk</code>, and always work in your own folder on scratch, <code>/mnt/scratch/${USER}</code> (<code>${USER}</code> is your username). Do not run containers on the login node.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># interactive session on the epyc partition: 4 cores, 4 GB memory</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (epyc has 6 nodes, each with 256 cores and 1 TB of memory, shared by everyone)</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-c</span> 4 <span class="at">--mem</span><span class="op">=</span>4G <span class="at">-p</span> epyc <span class="at">--pty</span> bash</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co"># see which versions are installed, then load one</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> avail apptainer</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> <span class="at">--version</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># interactive session on the epyc partition: 4 cores, 4 GB memory</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (epyc has 6 nodes, each with 256 cores and 1 TB of memory, shared by everyone)</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-c</span> 4 <span class="at">--mem</span><span class="op">=</span>4G <span class="at">-p</span> epyc <span class="at">--pty</span> bash</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># see which versions are installed, then load one</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> avail apptainer</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> <span class="at">--version</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Apptainer/1.5.1-GCCcore-14.3.0 is the version installed on the Biosciences HPC (December 2026). Module names are case sensitive. If <code>module avail</code> shows a newer one, use that.</p>
 </section>
@@ -597,21 +503,21 @@ background: darkred;
 <h2 class="anchored" data-anchor-id="find-the-course-fastqc-image">2. Find the course FastQC image</h2>
 <p>For this course we have already pulled the FastQC image and converted it to an Apptainer <code>.sif</code> file, so everyone uses exactly the same one:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> /mnt/clusters/hawker/data/classdata/BIT163/<span class="pp">*</span>.sif</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co"># fastqc_0.13.0.sif  ... (other course containers)</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> /mnt/clusters/hawker/data/classdata/BIT163/<span class="pp">*</span>.sif</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># fastqc_0.13.0.sif  ... (other course containers)</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>A <code>.sif</code> file is a single, read only file that holds the whole container. Because it is just a file, it can be shared from one folder and used by the whole class. The version is in the file name, so you always know which FastQC you ran.</p>
 <p>This image was made from the same BioContainers image you used with Docker in Part A, with one command:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># for reference only: you do not need to run this today</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> pull fastqc_0.13.0.sif docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># for reference only: you do not need to run this today</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> pull fastqc_0.13.0.sif docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The <code>docker://</code> prefix tells Apptainer to fetch a Docker image and convert it. How to pull and convert images yourself, and where to do it on the HPC, is covered in <strong>2.0 Docker Hub</strong>.</p>
 </section>
-<section id="run-a-command-inside-the-container-1" class="level2">
-<h2 class="anchored" data-anchor-id="run-a-command-inside-the-container-1">3. Run a command inside the container</h2>
+<section id="run-a-command-inside-the-container" class="level2">
+<h2 class="anchored" data-anchor-id="run-a-command-inside-the-container">3. Run a command inside the container</h2>
 <p>Apptainer has three ways to start a container:</p>
 <table class="caption-top table">
 <colgroup>
@@ -640,12 +546,12 @@ background: darkred;
 </tbody>
 </table>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="va">$SIF</span> fastqc <span class="at">--version</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co"># FastQC v0.13.0</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="va">$SIF</span> cat /etc/os-release</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="va">$SIF</span> fastqc <span class="at">--version</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># FastQC v0.13.0</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="va">$SIF</span> cat /etc/os-release</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><strong>Always use <code>--contain</code>.</strong> Without it Apptainer automatically mounts your home folder into the container, so a faulty or malicious image could change or delete your files. The Biosciences HPC team treat <code>--contain</code> as essential.</p>
 </section>
@@ -653,67 +559,347 @@ background: darkred;
 <h2 class="anchored" data-anchor-id="bind-your-data-and-run-fastqc">4. Bind your data and run FastQC</h2>
 <p>As with Docker, the container only sees folders you bind into it. In Apptainer the option is <code>-B</code> (or <code>--bind</code>). Using <code>-B $PWD</code> binds the current folder to the same path inside the container, and <code>--pwd $PWD</code> starts the command there.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/rnaseq_qc</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> results</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$PWD</span> <span class="at">--pwd</span> <span class="va">$PWD</span> <span class="va">$SIF</span> <span class="dt">\</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  fastqc <span class="at">-t</span> 4 <span class="at">-o</span> results data/<span class="pp">*</span>.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/rnaseq_qc</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> results</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$PWD</span> <span class="at">--pwd</span> <span class="va">$PWD</span> <span class="va">$SIF</span> <span class="dt">\</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  fastqc <span class="at">-t</span> 4 <span class="at">-o</span> results data/<span class="pp">*</span>.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>You can also bind to a different path inside the container, for example <code>-B /mnt/scratch/${USER}/rnaseq_qc:/work --pwd /work</code>.</p>
 <p>When you have finished, leave the interactive job:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="look-at-the-output-1" class="level2">
-<h2 class="anchored" data-anchor-id="look-at-the-output-1">5. Look at the output</h2>
+<section id="look-at-the-output" class="level2">
+<h2 class="anchored" data-anchor-id="look-at-the-output">5. Look at the output</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> /mnt/scratch/<span class="va">${USER}</span>/rnaseq_qc/results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> /mnt/scratch/<span class="va">${USER}</span>/rnaseq_qc/results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The HPC has no web browser, so copy the HTML reports to your own computer, for example with WinSCP or MobaXterm on Windows, or <code>scp</code> from a terminal on your computer:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># run this on YOUR computer, not on the HPC</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co"># you need to be on the university network or VPN</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> <span class="st">'&lt;username&gt;@gomphus-login.bios.cf.ac.uk:/mnt/scratch/&lt;username&gt;/rnaseq_qc/results/*.html'</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># run this on YOUR computer, not on the HPC</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># you need to be on the university network or VPN</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> <span class="st">'&lt;username&gt;@gomphus-login.bios.cf.ac.uk:/mnt/scratch/&lt;username&gt;/rnaseq_qc/results/*.html'</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="running-the-container-in-a-batch-job" class="level2">
 <h2 class="anchored" data-anchor-id="running-the-container-in-a-batch-job">6. Running the container in a batch job</h2>
-<p>For real data you would run FastQC as a Slurm batch job rather than interactively. Save this as <code>fastqc.sh</code>:</p>
+<p>For real data you would run FastQC as a Slurm batch job rather than interactively. A good container job script has four parts:</p>
+<ol type="1">
+<li><strong>The job</strong>: the <code>#SBATCH</code> lines that ask Slurm for resources, plus a record of the job.</li>
+<li><strong>The parameters</strong>: which container to use and where the data and results live.</li>
+<li><strong>The execution script</strong>: the commands to run <em>inside</em> the container, written to a small script file between two <code>EOF</code> markers.</li>
+<li><strong>The exec command</strong>: one <code>apptainer exec</code> line that starts the container and runs that script.</li>
+</ol>
+<p>We will build <code>fastqc.sh</code> one part at a time, then put it together.</p>
+<section id="part-1-the-job" class="level3">
+<h3 class="anchored" data-anchor-id="part-1-the-job">Part 1: the job</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=fastqc</span></span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --partition=epyc</span></span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --nodes=1</span></span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=4</span></span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=4G</span></span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=%x_%J.out</span></span>
-<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --error=%x_%J.err</span></span>
-<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
-<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif</span>
-<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a><span class="va">WORKDIR</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/rnaseq_qc</span>
-<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$WORKDIR</span></span>
-<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> results</span>
-<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$WORKDIR</span> <span class="at">--pwd</span> <span class="va">$WORKDIR</span> <span class="va">$SIF</span> <span class="dt">\</span></span>
-<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>  fastqc <span class="at">-t</span> <span class="va">$SLURM_CPUS_PER_TASK</span> <span class="at">-o</span> results data/<span class="pp">*</span>.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=fastqc</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --partition=epyc        # the student partition on gomphus</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --nodes=1               # number of nodes to use</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --tasks-per-node=1</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=4       # cores for FastQC</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=8G                # memory for the whole job</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=%x_%J.out      # standard output goes here (%x = job name, %J = job ID)</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --error=%x_%J.err       # error messages go here</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"Some useful environment variables:"</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"=================================="</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"hostname=</span><span class="va">$(</span><span class="fu">hostname</span><span class="va">)</span><span class="st">"</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="dt">\$</span>SLURM_JOB_ID=<span class="va">${SLURM_JOB_ID}</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="dt">\$</span>SLURM_CPUS_PER_TASK=<span class="va">${SLURM_CPUS_PER_TASK}</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="dt">\$</span>SLURM_MEM_PER_NODE=<span class="va">${SLURM_MEM_PER_NODE}</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="co"># write this job script into the output file (good for reproducibility)</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="va">$0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Slurm sets variables such as <code>${SLURM_CPUS_PER_TASK}</code> when the job starts, so the rest of the script can use the resources you asked for rather than a number typed twice. Writing the script into the <code>.out</code> file with <code>cat $0</code> means you always have a record of exactly what was run.</p>
+</section>
+<section id="part-2-the-parameters-container-and-locations" class="level3">
+<h3 class="anchored" data-anchor-id="part-2-the-parameters-container-and-locations">Part 2: the parameters (container and locations)</h3>
+<p>Load Apptainer, then set the container image and the folders in one place, so they are easy to change.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># load the Apptainer module</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># the container image</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="co"># working folder: holds data/ and results/, and is the default folder inside the container</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="va">WORKDIR</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/rnaseq_qc</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="va">OUTDIR</span><span class="op">=</span><span class="va">${WORKDIR}</span>/results</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">${OUTDIR}</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="co"># folders to bind into the container, as outside:inside pairs separated by commas</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">BINDS</span><span class="op">=</span><span class="st">"</span><span class="va">${WORKDIR}</span><span class="st">:</span><span class="va">${WORKDIR}</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>WORKDIR</code> is bound into the container at the same path, so inside the container it has full read and write access. To bind more folders, add them to <code>BINDS</code> separated by commas, for example <code>"${WORKDIR}:${WORKDIR},/mnt/clusters/hawker/data/classdata:/classdata"</code>.</p>
+</section>
+<section id="part-3-the-execution-script-between-the-eof-markers" class="level3">
+<h3 class="anchored" data-anchor-id="part-3-the-execution-script-between-the-eof-markers">Part 3: the execution script (between the EOF markers)</h3>
+<p>The commands that run inside the container are written to a small script, <code>fastqc_commands.sh</code>, in the working folder, which the container can see. <code>cat &gt; file &lt;&lt;EOF</code> writes everything up to the line <code>EOF</code> into that file.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">############# CONTAINER COMMANDS ##################################</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="op">&gt;</span> <span class="va">${WORKDIR}</span>/fastqc_commands.sh <span class="op">&lt;&lt;EOF</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="st">echo "Running FastQC with </span><span class="va">${SLURM_CPUS_PER_TASK}</span><span class="st"> cores"</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="st">fastqc -t </span><span class="va">${SLURM_CPUS_PER_TASK}</span><span class="st"> -o </span><span class="va">${OUTDIR}</span><span class="st"> data/*.fastq.gz</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="op">EOF</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="co">############# </span><span class="re">END</span><span class="co"> OF CONTAINER COMMANDS ###########################</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>While the file is being written, the shell <strong>replaces each <code>${...}</code> variable with its value</strong>. So the script that ends up in <code>fastqc_commands.sh</code> contains real numbers and paths, for example <code>fastqc -t 4 -o /mnt/scratch/&lt;username&gt;/rnaseq_qc/results data/*.fastq.gz</code>. Keeping the commands inside the job script, rather than in a separate file, means they cannot be lost or forgotten.</p>
+</section>
+<section id="part-4-the-exec-command" class="level3">
+<h3 class="anchored" data-anchor-id="part-4-the-exec-command">Part 4: the exec command</h3>
+<p>This one line sets up the container, binds the folders, sets the working folder and runs the script inside the container:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">--bind</span> <span class="va">${BINDS}</span> <span class="at">--pwd</span> <span class="va">${WORKDIR}</span> <span class="va">${SIF}</span> bash <span class="va">${WORKDIR}</span>/fastqc_commands.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="the-whole-script" class="level3">
+<h3 class="anchored">The whole script</h3>
+<p>Put the four parts together in one file, <code>fastqc.sh</code>, in <code>/mnt/scratch/${USER}/rnaseq_qc</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=fastqc</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --partition=epyc</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --nodes=1</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --tasks-per-node=1</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=4</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=8G</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=%x_%J.out</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --error=%x_%J.err</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"hostname=</span><span class="va">$(</span><span class="fu">hostname</span><span class="va">)</span><span class="st">"</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="dt">\$</span>SLURM_JOB_ID=<span class="va">${SLURM_JOB_ID}</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="dt">\$</span>SLURM_CPUS_PER_TASK=<span class="va">${SLURM_CPUS_PER_TASK}</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="va">$0</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="co"># ---- parameters ----</span></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif</span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a><span class="va">WORKDIR</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/rnaseq_qc</span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a><span class="va">OUTDIR</span><span class="op">=</span><span class="va">${WORKDIR}</span>/results</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">${OUTDIR}</span></span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">BINDS</span><span class="op">=</span><span class="st">"</span><span class="va">${WORKDIR}</span><span class="st">:</span><span class="va">${WORKDIR}</span><span class="st">"</span></span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a><span class="co"># ---- container commands ----</span></span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="op">&gt;</span> <span class="va">${WORKDIR}</span>/fastqc_commands.sh <span class="op">&lt;&lt;EOF</span></span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a><span class="st">echo "Running FastQC with </span><span class="va">${SLURM_CPUS_PER_TASK}</span><span class="st"> cores"</span></span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a><span class="st">fastqc -t </span><span class="va">${SLURM_CPUS_PER_TASK}</span><span class="st"> -o </span><span class="va">${OUTDIR}</span><span class="st"> data/*.fastq.gz</span></span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a><span class="op">EOF</span></span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a><span class="co"># ---- run the commands inside the container ----</span></span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">--bind</span> <span class="va">${BINDS}</span> <span class="at">--pwd</span> <span class="va">${WORKDIR}</span> <span class="va">${SIF}</span> bash <span class="va">${WORKDIR}</span>/fastqc_commands.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Submit it and check on it:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> fastqc.sh</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">${USER}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/rnaseq_qc</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> fastqc.sh</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">${USER}</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co"># when it has finished</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> fastqc_<span class="pp">*</span>.out</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> fastqc_commands.sh     <span class="co"># the script that ran inside the container</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>6A. Looping over samples inside the container script
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Often you want to run a command once per sample, for example to name output by sample or to run a tool that takes one pair of files at a time. You can put a loop in the container commands, but you must take care with the <code>$</code> signs.</p>
+<p>Remember that while the <code>EOF</code> block is being written, the shell on the compute node replaces every <code>${...}</code> with its value. That is what we want for <code>${SLURM_CPUS_PER_TASK}</code> and <code>${OUTDIR}</code>, which already have values. A loop variable such as <code>${R1}</code> does not have a value yet: it only gets one when the loop runs inside the container. If you leave it as it is, it is replaced with nothing and the script that is written is broken.</p>
+<p>To stop the shell replacing a variable while the file is written, <strong>escape</strong> it with a backslash: <code>\${R1}</code>. The backslash is removed and <code>${R1}</code> is written into the script, to be filled in later when the loop runs. The same applies to command substitution: write <code>\$(...)</code> for anything that should run inside the container.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">############# CONTAINER COMMANDS ##################################</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="op">&gt;</span> <span class="va">${WORKDIR}</span>/fastqc_loop_commands.sh <span class="op">&lt;&lt;EOF</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="st">for R1 in data/*_1.fastq.gz</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="st">do</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="st">  SAMPLE=</span><span class="dt">\$</span><span class="st">(basename </span><span class="dt">\$</span><span class="st">{R1} _1.fastq.gz)</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="st">  R2=data/</span><span class="dt">\$</span><span class="st">{SAMPLE}_2.fastq.gz</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="st">  mkdir -p </span><span class="va">${OUTDIR}</span><span class="st">/</span><span class="dt">\$</span><span class="st">{SAMPLE}</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="st">  echo "FastQC on </span><span class="dt">\$</span><span class="st">{SAMPLE} using </span><span class="va">${SLURM_CPUS_PER_TASK}</span><span class="st"> cores"</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="st">  fastqc -t </span><span class="va">${SLURM_CPUS_PER_TASK}</span><span class="st"> -o </span><span class="va">${OUTDIR}</span><span class="st">/</span><span class="dt">\$</span><span class="st">{SAMPLE} </span><span class="dt">\$</span><span class="st">{R1} </span><span class="dt">\$</span><span class="st">{R2}</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="st">done</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="op">EOF</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="co">############# </span><span class="re">END</span><span class="co"> OF CONTAINER COMMANDS ###########################</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">--bind</span> <span class="va">${BINDS}</span> <span class="at">--pwd</span> <span class="va">${WORKDIR}</span> <span class="va">${SIF}</span> bash <span class="va">${WORKDIR}</span>/fastqc_loop_commands.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>After the job runs, look at the script that was written with <code>cat fastqc_loop_commands.sh</code>. The values known when the job started have been filled in, and the escaped loop variables have been kept:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> R1 <span class="kw">in</span> data/<span class="pp">*</span>_1.fastq.gz</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="cf">do</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="va">SAMPLE</span><span class="op">=</span><span class="va">$(</span><span class="fu">basename</span> <span class="va">${R1}</span> _1.fastq.gz<span class="va">)</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="va">R2</span><span class="op">=</span>data/<span class="va">${SAMPLE}</span>_2.fastq.gz</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mkdir</span> <span class="at">-p</span> /mnt/scratch/<span class="op">&lt;</span>username<span class="op">&gt;</span>/rnaseq_qc/results/<span class="va">${SAMPLE}</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"FastQC on </span><span class="va">${SAMPLE}</span><span class="st"> using 4 cores"</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  <span class="ex">fastqc</span> <span class="at">-t</span> 4 <span class="at">-o</span> /mnt/scratch/<span class="op">&lt;</span>username<span class="op">&gt;</span>/rnaseq_qc/results/<span class="va">${SAMPLE}</span> <span class="va">${R1}</span> <span class="va">${R2}</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Each of the six samples (SRR12478185 to SRR12478193) now has its own results folder.</p>
+<p>A quick rule for the <code>EOF</code> block:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Write</th>
+<th>When the variable</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>${NAME}</code></td>
+<td>already has a value when the job starts</td>
+<td><code>${SLURM_CPUS_PER_TASK}</code>, <code>${OUTDIR}</code></td>
+</tr>
+<tr class="even">
+<td><code>\${NAME}</code></td>
+<td>gets its value inside the container, for example in a loop</td>
+<td><code>\${R1}</code>, <code>\${SAMPLE}</code></td>
+</tr>
+<tr class="odd">
+<td><code>\$(command)</code></td>
+<td>is a command that should run inside the container</td>
+<td><code>\$(basename \${R1} _1.fastq.gz)</code></td>
+</tr>
+</tbody>
+</table>
+<p>You may also see <code>&lt;&lt;'EOF'</code> (with quotes). That turns off <strong>all</strong> replacement while writing, so nothing needs escaping, but then values such as <code>${OUTDIR}</code> are not filled in either.</p>
+<div class="greeting message" style="color: red;">
+<p>Remove the backslashes from <code>\${R1}</code> and <code>\${SAMPLE}</code>, submit the job again, and look at <code>fastqc_loop_commands.sh</code>. What has been written, and why does FastQC fail?</p>
+</div>
+</div>
+</div>
 </div>
 <div class="greeting message" style="color: red;">
 <ul>
 <li>Run <code>apptainer exec --contain $SIF ls $PWD</code> <strong>without</strong> <code>-B $PWD</code>. What do you see, and why?</li>
 <li>Try <code>apptainer shell --contain -B $PWD --pwd $PWD $SIF</code>. Run <code>fastqc --version</code>, <code>whoami</code> and <code>touch /test.txt</code> inside the container. Compare <code>whoami</code> with what Docker gives you. Why does <code>touch /test.txt</code> fail?</li>
-<li>Edit <code>fastqc.sh</code> to run on all the course RNA-seq samples, submit it, and copy the reports to your computer.</li>
+<li>Submit <code>fastqc.sh</code>, check the <code>.out</code> file and <code>fastqc_commands.sh</code> once it has finished, and copy the reports to your computer.</li>
 <li>Compare the reports across all six samples. Do any samples stand out? Do the dose 0 and dose 20 samples look different, or do the replicates vary as much as the doses? Based on the adapter content and per base quality plots, what would you want the trimming step to do?</li>
 </ul>
 </div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Part B: Docker on your own computer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Docker is the container runtime you are most likely to have on a laptop or desktop. You need <strong>Docker Desktop</strong> (Windows or macOS) or Docker Engine (Linux) installed and running. On Windows, run these commands in PowerShell or a WSL terminal.</p>
+<section id="pull-the-image" class="level2">
+<h2 class="anchored" data-anchor-id="pull-the-image">1. Pull the image</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> pull quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="co"># list the images you now have</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> images</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>docker pull</code> downloads the image in <strong>layers</strong>. If you pull a second image that shares layers, those layers are reused rather than downloaded again.</p>
+</section>
+<section id="run-a-command-inside-the-container-1" class="level2">
+<h2 class="anchored" data-anchor-id="run-a-command-inside-the-container-1">2. Run a command inside the container</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 fastqc <span class="at">--version</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co"># FastQC v0.13.0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Each part of that command does a job:</p>
+<ul>
+<li><code>docker run</code> starts a new container from the image</li>
+<li><code>--rm</code> deletes the container again when the command finishes (the image stays)</li>
+<li><code>quay.io/...</code> is the image to use</li>
+<li><code>fastqc --version</code> is the command to run <strong>inside</strong> the container</li>
+</ul>
+<p>Now check that the container really is a separate system from your computer:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 cat /etc/os-release</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls /</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="give-the-container-your-data-bind-mounts" class="level2">
+<h2 class="anchored" data-anchor-id="give-the-container-your-data-bind-mounts">3. Give the container your data: bind mounts</h2>
+<p>A container cannot see your files unless you say so. Try it:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> rnaseq_qc</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls /data</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ls: /data: No such file or directory</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The <code>-v host_folder:container_folder</code> option <strong>binds</strong> (mounts) a folder from your computer into the container. <code>-w</code> sets the working directory inside the container.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># macOS, Linux or WSL</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> <span class="at">-v</span> <span class="st">"</span><span class="va">$PWD</span><span class="st">"</span>:/data <span class="at">-w</span> /data <span class="dt">\</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls data</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Windows PowerShell</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> <span class="at">-v</span> <span class="st">"</span><span class="va">${PWD}</span><span class="st">:/data"</span> <span class="at">-w</span> /data <span class="kw">`</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="ex">quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0</span> ls data</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="run-fastqc" class="level2">
+<h2 class="anchored" data-anchor-id="run-fastqc">4. Run FastQC</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> results</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="co"># macOS, Linux or WSL</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> <span class="at">-v</span> <span class="st">"</span><span class="va">$PWD</span><span class="st">"</span>:/data <span class="at">-w</span> /data <span class="dt">\</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-u</span> <span class="va">$(</span><span class="fu">id</span> <span class="at">-u</span><span class="va">)</span>:<span class="va">$(</span><span class="fu">id</span> <span class="at">-g</span><span class="va">)</span> <span class="dt">\</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 <span class="dt">\</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>  fastqc <span class="at">-t</span> 2 <span class="at">-o</span> results data/<span class="pp">*</span>.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>-u $(id -u):$(id -g)</code> runs FastQC as <strong>you</strong> rather than as root, so the files it writes belong to you. Leave this line out in Windows PowerShell.</p>
+<p>The <code>*</code> in <code>data/*.fastq.gz</code> is expanded by <strong>your</strong> shell before Docker starts. That works here because the relative path <code>data/...</code> is the same on your computer and inside the container’s <code>/data</code> working directory. If FastQC reports that it cannot find the files, check them with <code>ls data</code> as in step 3.</p>
+</section>
+<section id="look-at-the-output-1" class="level2">
+<h2 class="anchored" data-anchor-id="look-at-the-output-1">5. Look at the output</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> results</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="co"># &lt;sample&gt;_fastqc.html   &lt;sample&gt;_fastqc.zip</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Open the <code>.html</code> file in your web browser. The output is on your own disk because <code>results</code> is inside the folder you bound into the container. Anything written <strong>outside</strong> a bound folder is lost when the container is removed.</p>
+<div class="greeting message" style="color: red;">
+<ul>
+<li>Run FastQC again <strong>without</strong> the <code>-v</code> option. What happens, and why?</li>
+<li>Change the image to <code>staphb/fastqc:0.13.0</code> and run <code>fastqc --version</code>. Do the two images give the same FastQC? Run <code>cat /etc/os-release</code> in each. Are they built on the same operating system?</li>
+<li>Open the reports for <code>SRR12478185_1</code> and <code>SRR12478185_2</code> (sample L3_Cd_0_rep1). Which modules pass, warn or fail? Is read 2 worse than read 1, and if so where along the read?</li>
+</ul>
+</div>
+</section>
+<section id="reading-fastqc-output-for-rna-seq" class="level2">
+<h2 class="anchored" data-anchor-id="reading-fastqc-output-for-rna-seq">Reading FastQC output for RNA-seq</h2>
+<p>FastQC was designed with genomic DNA in mind, so some “fail” flags are normal for bulk RNA-seq and do not mean the library is bad:</p>
+<ul>
+<li><strong>Per base sequence content</strong> often fails over the first 10 to 15 bases. Random hexamer priming during library preparation is not truly random, so the start of each read is biased.</li>
+<li><strong>Sequence duplication levels</strong> are usually high. A few very highly expressed genes produce many identical reads.</li>
+<li><strong>Overrepresented sequences</strong> may include adapter sequence or ribosomal RNA, and the <strong>Adapter content</strong> plot rising towards the 3’ end of reads tells you adapters will need trimming.</li>
+</ul>
+<p>What you see here decides how you trim the reads in the next step of the pathway.</p>
+</section>
+</div>
+</div>
+</div>
+</section>
 </section>
 </section>
 <section id="docker-and-apptainer-side-by-side" class="level1">

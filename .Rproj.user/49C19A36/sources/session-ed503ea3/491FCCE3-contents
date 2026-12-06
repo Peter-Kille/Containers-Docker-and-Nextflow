@@ -1,0 +1,504 @@
+---
+title-block-style: default
+title-block-banner: darkred
+title-block-banner-color: white
+title: "Finding, pulling and converting containers"
+subtitle: "Docker Hub, BioContainers and the Galaxy depot: getting RNA-seq tools onto the HPC"
+author: "Prof. Peter Kille"
+date: today
+affiliation: "Cardiff University"
+---
+
+<body style="background-color:gray99;">
+
+```{r include=FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+![](Images/logo.jpg){width="10%"}
+
+# Finding, pulling and converting containers
+
+In **1.1** you ran one container, FastQC, that we chose for you. In a real RNA-seq project you have to choose the containers yourself. After quality control the next steps are **trimming** (removing adapters and poor quality bases) and **mapping** (aligning reads to a reference genome). This page shows you how to find trustworthy containers for those tools, pull them, convert them to Apptainer `.sif` files on the HPC, and check them before you use them. In **2.2** you will use these containers to trim and map RNA-seq reads.
+
+By the end of this page you should be able to:
+
+- search the main container registries for a bioinformatics tool
+- judge whether an image is trustworthy and pick a versioned tag
+- pull a Docker image and convert it to a `.sif` file with Apptainer
+- download a ready made `.sif` file from the Galaxy depot
+- inspect and test a container **before** you trust it with your data
+- record what you pulled so your analysis can be reproduced
+
+The tools we will need for the rest of the RNA-seq pathway are:
+
+| Step         | Tool     | What it does                                         |
+|--------------|----------|------------------------------------------------------|
+| QC           | FastQC   | quality report for raw reads (done in 1.1)           |
+| Trimming     | fastp    | adapter and quality trimming, with its own QC report |
+| Mapping      | HISAT2   | splice aware alignment of RNA-seq reads to a genome  |
+| BAM handling | samtools | sort, index and summarise alignments                 |
+| Reporting    | MultiQC  | collects the logs of all the above into one report   |
+
+# Where containers come from
+
+## Container registries
+
+A **registry** is a website that stores container images. The ones you will meet most often in bioinformatics are:
+
+| Registry | Address | Notes |
+|----|----|----|
+| Docker Hub | <https://hub.docker.com/> | The largest general registry. Anyone can upload, so quality varies. |
+| Quay.io / BioContainers | <https://quay.io/organization/biocontainers> | One image for every Bioconda package, built automatically. The default source for nf-core pipelines. |
+| Galaxy depot | <https://depot.galaxyproject.org/singularity/> | The BioContainers images already converted to Singularity/Apptainer `.sif` files. |
+| Seqera containers | <https://seqera.io/containers/> | Builds an image on request from any set of Conda packages, including several tools in one image. |
+| GitHub Container Registry | `ghcr.io` | Used by many software projects to publish their own images. |
+
+Other runtimes have their own ways of searching (for example `podman search <term>`), but they all draw on these registries.
+
+## Judging whether an image is safe to use
+
+Anyone can upload to Docker Hub. Treat an image the same way you would treat software downloaded from any website. Before you pull an image, ask:
+
+- **Who made it?** Prefer images from the tool's own developers, from BioContainers, or from well known groups such as StaPH-B. An image from an unknown personal account needs a good reason.
+- **Is it versioned?** Use a tag that names the tool version, such as `fastp:1.4.0--h43da1c4_0`. Avoid `latest`: it changes without warning.
+- **Is it maintained?** Look at when it was last updated and how many times it has been pulled.
+- **Can you see how it was built?** BioContainers images are built from a public Bioconda recipe. Docker Hub images often link to a Dockerfile on GitHub. An image with no visible recipe is a black box.
+- **Is it the right size?** A single tool image of a few hundred MB is normal. Several GB for a small tool suggests it contains much more than you need.
+
+### Reading a BioContainers tag
+
+```{bash}
+quay.io/biocontainers/fastp:1.4.0--h43da1c4_0
+#  |         |          |     |       |
+#  registry  owner      tool  version build of that version
+```
+
+The build part (`h43da1c4_0`) changes when the package is rebuilt, for example against newer libraries, even if the tool version stays the same. Recording the full tag, build included, tells someone else exactly which image you used.
+
+::: {.greeting .message style="color: red;"}
+Search for containers for **fastp**, **HISAT2**, **samtools** and **MultiQC**:
+
+- on Docker Hub (<https://hub.docker.com/>)
+- on quay.io (for example <https://quay.io/repository/biocontainers/fastp?tab=tags>)
+- in the Galaxy depot, using `search_singularity.sh` (below) or your browser
+
+For each tool, record the newest version and the full tag. Which source would you choose, and why?
+
+- How would you judge whether a container is valid and safe to use?
+- Can you find a single image that contains **both** HISAT2 and samtools? (Hint: search the Galaxy depot or quay.io for `mulled-v2`, or try Seqera containers.) What are the advantages and disadvantages of one image per tool compared with one image for several tools?
+:::
+
+These tags were the newest on quay.io on 5 December 2026, and are the ones used in this course:
+
+| Tool              | BioContainers image                                |
+|-------------------|----------------------------------------------------|
+| fastp             | `quay.io/biocontainers/fastp:1.4.0--h43da1c4_0`    |
+| HISAT2            | `quay.io/biocontainers/hisat2:2.2.3--h8471819_1`   |
+| samtools          | `quay.io/biocontainers/samtools:1.25--h9dcdb79_0`  |
+| MultiQC           | `quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2` |
+| FastQC (from 1.1) | `quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0`  |
+
+# Pulling and converting a container on the HPC
+
+Docker needs administrator rights, so it is not available on the HPC. Apptainer can pull the same Docker images and convert them into a single read only `.sif` file. These steps follow the Biosciences HPC Apptainer guide: <https://hpc.bios.cf.ac.uk/docs/hpc-container-runtimes/apptainer/>.
+
+## 1. Start an interactive job and set up Apptainer
+
+Students use the **gomphus** cluster (`gomphus-login.bios.cf.ac.uk`). Jobs run on the `epyc` partition, and you should always work in your own folder on scratch, `/mnt/scratch/${USER}`. Do not pull or run containers on the login node.
+
+```{bash}
+# log in first, from your own computer: ssh <username>@gomphus-login.bios.cf.ac.uk
+# always work in your own folder on scratch
+PARTITION=epyc
+SCRATCH=/mnt/scratch/${USER}
+
+# interactive session: 4 cores, 8 GB memory
+srun -c 4 --mem=8G -p $PARTITION --pty bash
+
+# load Apptainer (use module avail Apptainer to see versions)
+module load Apptainer/1.5.1-GCCcore-14.3.0
+apptainer --version
+```
+
+Some images are larger than your home folder quota, and pulling to a network folder is slow and can fail. The HPC team advise pulling on the compute node's local `/tmp`, then copying the finished `.sif` somewhere permanent.
+
+```{bash}
+# keep Apptainer's cache and temporary files out of $HOME
+mkdir -p /tmp/$USER/apptainer/cache /tmp/$USER/apptainer/working
+export APPTAINER_CACHEDIR=/tmp/$USER/apptainer/cache
+export APPTAINER_TMPDIR=/tmp/$USER/apptainer/cache
+cd /tmp/$USER/apptainer/working
+
+# a permanent home for your containers
+mkdir -p $SCRATCH/containers
+```
+
+## 2. Pull a Docker image and convert it
+
+The `docker://` prefix tells Apptainer to fetch a Docker image (from Docker Hub by default, or from any registry you name) and convert it to `.sif`. Put the version in the file name.
+
+```{bash}
+apptainer pull fastp_1.4.0.sif docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0
+```
+
+Apptainer downloads each image layer, then joins them into one file:
+
+```{bash}
+INFO:    Converting OCI blobs to SIF format
+INFO:    Starting build...
+Getting image source signatures
+Copying blob ...
+...
+INFO:    Creating SIF file...
+```
+
+```{bash}
+# copy it somewhere permanent, because /tmp is wiped when the job ends
+cp fastp_1.4.0.sif $SCRATCH/containers/
+```
+
+Not every Docker image works under Apptainer. Docker runs containers as root and lets them write anywhere inside the image. Apptainer runs them as **you**, and the `.sif` is read only. Images that expect to write into their own folders, or to run as root, can fail. BioContainers images are built to work with both.
+
+## 3. Download a ready made .sif from the Galaxy depot
+
+The Galaxy project already converts every BioContainers image to a `.sif` file, so you can skip the conversion and simply download it. The depot names files `tool:version--build`, the same as the quay.io tag.
+
+You can download a file directly:
+
+```{bash}
+cd $SCRATCH/containers
+# [Peter: confirm this tag is in the depot; it should mirror the quay.io tag]
+curl -L -o hisat2_2.2.3--h8471819_1.sif \
+  https://depot.galaxyproject.org/singularity/hisat2:2.2.3--h8471819_1
+```
+
+The depot list holds well over 100,000 files, which is hard to browse. The `search_singularity.sh` script in <https://github.com/Peter-Kille/galaxy_singularity_depot> searches it for you, lists the versions of a tool newest first, downloads your choice, and checks the download.
+
+```{bash}
+cd $SCRATCH
+git clone https://github.com/Peter-Kille/galaxy_singularity_depot.git
+cd galaxy_singularity_depot
+chmod +x search_singularity.sh
+
+./search_singularity.sh -h                            # help
+./search_singularity.sh samtools                      # search, then pick a version
+./search_singularity.sh -o $SCRATCH/containers samtools 1.25   # save straight to your containers folder
+./search_singularity.sh -o $SCRATCH/containers multiqc
+```
+
+Because Windows does not allow `:` in file names, the script saves `samtools:1.25--h9dcdb79_0` as `samtools_1.25--h9dcdb79_0.sif`. It also saves a SHA-256 checksum next to each image, which you can check again later, for example after copying the file to another computer:
+
+```{bash}
+./search_singularity.sh -c $SCRATCH/containers/samtools_1.25--h9dcdb79_0.sif
+```
+
+For this course, prebuilt copies of some containers (for example `fastqc_0.13.0.sif`) are already in the class folder `/mnt/clusters/hawker/data/classdata/BIT163`. Pulling or downloading your own copy is still the skill to learn, because you will not have a class folder in your own research.
+
+Downloading needs only `curl` or `wget`, so the script also runs on your own computer (Linux, macOS, WSL or Git Bash). You only need Apptainer to **run** the image.
+
+::: {.greeting .message style="color: red;"}
+- Pull the fastp image with `apptainer pull`, and download the HISAT2, samtools and MultiQC images from the Galaxy depot with `search_singularity.sh`. Store all four in `$SCRATCH/containers`.
+- Time the two approaches (put `time` in front of each command). Which is faster, and why?
+- Compare the size of `fastp_1.4.0.sif` you converted yourself with the depot copy of the same tag (`ls -lh`). Are they identical? Why might they differ?
+:::
+
+# Check a container before you trust it
+
+**Do not `run` an image you have just downloaded.** `apptainer run` starts the image's built in default command (its *runscript*), and you cannot see what that is until you look. Inspect it first:
+
+```{bash}
+cd $SCRATCH/containers
+apptainer inspect -r fastp_1.4.0.sif
+```
+
+For a Docker image the runscript shows the image's Docker command. You will see something like this:
+
+```{bash}
+#!/bin/sh
+OCI_ENTRYPOINT=''
+OCI_CMD='"/bin/sh"'
+...
+```
+
+Here the default command just opens a shell, which is harmless. `apptainer inspect` without `-r` shows the image's labels, which often record who built it and from which recipe.
+
+Now open a shell inside the container and check that it is what it claims to be. Use `--contain` so that your home folder is **not** mounted into the container: a faulty or malicious image then cannot change or delete your files. The Biosciences HPC team treat `--contain` as essential.
+
+```{bash}
+apptainer shell --contain fastp_1.4.0.sif
+
+Apptainer> cat /etc/os-release      # which operating system is the image built on?
+Apptainer> fastp --version          # does the version match the tag?
+Apptainer> which fastp              # where is the program installed?
+Apptainer> exit
+```
+
+You can run single checks without opening a shell, using `exec`:
+
+```{bash}
+apptainer exec --contain hisat2_2.2.3--h8471819_1.sif hisat2 --version
+apptainer exec --contain samtools_1.25--h9dcdb79_0.sif samtools --version
+apptainer exec --contain multiqc_1.35--pyhdfd78af_2.sif multiqc --version
+```
+
+To remind yourself of the three ways to start a container:
+
+| Command | What it does |
+|----|----|
+| `apptainer exec image.sif <command>` | runs one command inside the container, then stops |
+| `apptainer shell image.sif` | opens an interactive shell inside the container |
+| `apptainer run image.sif` | runs the image's runscript (check it first with `inspect -r`) |
+
+::: {.greeting .message style="color: red;"}
+- Inspect all four images with `apptainer inspect -r` and `apptainer inspect`. Which have a runscript that does something other than open a shell? What do the labels tell you?
+- Check that the tool version inside each container matches its tag.
+- Are all four images built on the same operating system? Does it matter?
+:::
+
+# Binding your data into a container
+
+With `--contain` the container sees almost nothing of the HPC's file system. To work on data you **bind** a folder into it with `-B` (or `--bind`). `-B $PWD` binds the current folder to the same path inside the container, and `--pwd $PWD` starts the command there.
+
+We will use the course dataset: paired end RNA-seq reads from *C. elegans* L3 larvae exposed to cadmium, which you will trim and map in 2.2. Copy one sample into a test folder:
+
+```{bash}
+READS=/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads
+FASTP=$SCRATCH/containers/fastp_1.4.0.sif
+
+mkdir -p $SCRATCH/bind_test && cd $SCRATCH/bind_test
+cp $READS/SRR12478185_1.fastq.gz $READS/SRR12478185_2.fastq.gz .
+ls -lh
+
+# without a bind the container cannot see the files
+apptainer exec --contain $FASTP ls $PWD
+
+# with a bind it can
+apptainer exec --contain -B $PWD --pwd $PWD $FASTP ls -lh
+
+# so fastp inside the container can read them
+# (here just the first 10,000 read pairs, as a quick test)
+apptainer exec --contain -B $PWD --pwd $PWD $FASTP \
+  fastp -i SRR12478185_1.fastq.gz -I SRR12478185_2.fastq.gz \
+  --reads_to_process 10000 -j test.fastp.json -h test.fastp.html
+ls
+```
+
+You can also bind to a different path inside the container, and add `:ro` to make a bind **read only**. This lets a container read the shared class folder directly, with no risk of changing it:
+
+```{bash}
+apptainer exec --contain -B $READS:/reads:ro $FASTP ls /reads
+```
+
+Several folders can be bound at once, separated by commas: `-B /path/one,/path/two:/two`. Anything a container writes **outside** a bound folder is lost when it stops, and it cannot write into the image itself, because the `.sif` is read only.
+
+# Record what you used
+
+A container freezes a tool at one moment. That is what makes it reproducible, but it also means any bugs or security problems are frozen in with it. Keep a record of every image you use, so you or someone else can get exactly the same image again, or update it deliberately.
+
+```{bash}
+cd $SCRATCH/containers
+for f in *.sif; do
+  echo "$f  $(sha256sum $f | cut -d' ' -f1)"
+done > containers_used.txt
+cat containers_used.txt
+```
+
+Add the full source tag of each image (for example `docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0`) to your lab notebook, and put it in the methods section of your thesis or paper. In section 3 you will see that nf-core pipelines do this for you, by writing every container and tool version into their output.
+
+## Key points
+
+- BioContainers on quay.io and the Galaxy depot provide versioned containers for almost every bioinformatics tool. Prefer them to unknown Docker Hub images.
+- Always use a version tag, never `latest`, and record the full tag.
+- `apptainer pull name.sif docker://...` converts a Docker image to a `.sif`. Do it on a compute node, with the cache in `/tmp`, then copy the `.sif` somewhere permanent.
+- The Galaxy depot already has `.sif` files. `search_singularity.sh` finds, downloads and checks them.
+- Inspect and test an image before you trust it with data. Always use `--contain`, and bind only the folders you need.
+
+<!-- DRAFT: hidden from the rendered page until Peter adds his material. Remove the content-hidden div (this line, the ::: line below, and the closing ::: at the end of the file) to publish it. -->
+
+::: content-hidden
+# Building Containers from Scratch - Extension work - for enthusiasts
+
+## Linux *chroot* Jails
+
+Jails are similar to containers (although cannot quite be classed as a container because by themselves they do not fit the isolation criteria). Nonetheless, we will start our journey with jails, because all the tools needed to create jails are usually already available by default on any Linux system.
+
+Jails have been available to Linux since the 1980's (long before containers were introduced to the Linux kernel, around 2006). Jails provide a method of isolating the filesystem, so that the jail cannot see the host's filesystem. During this tutorial we will further implement limitations on the jail, isolating various other aspects of the host system away from the jail, to the point where we convert our jail to a full-fledged container.
+
+First of all, we want to virtualise a linux system, so let's start by building up a typical linux filesystem - like the one listed above. Download the Alpine minirootfs and unpack. Alpine is a well-known and (very) lightweight linux distribution.
+
+```{bash}
+mkdir alpine && curl -L https://dl-cdn.alpinelinux.org/alpine/v3.16/releases/x86_64/alpine-minirootfs-3.16.2-x86_64.tar.gz   | tar xvzf - -C alpine
+#
+# for the purposes of this tutorial only: add a file to alpine, to help with navigation when switching between host and jail.
+touch alpine/in_alpine
+#
+# change ownership to the alpine folder to root (recursively)
+sudo chown -R root:root alpine/
+```
+
+Take a look at the resulting *alpine* folder, and you should see something similar to the filesystem tree shown above.
+
+## filesystem isolation
+
+Create and enter a chroot jail. The following command will create a jail, and run the */bin/sh* process within that jail. You can exit the chroot jail whenever you like by typing *exit* or *ctrl-d*.
+
+```{bash}
+sudo chroot alpine /bin/sh -l
+```
+
+This jail provides us with filesystem isolation. Look around the filesystem within the jail, and you will see no way out to the host filesystem.
+
+## process isolation
+
+However, this chroot jail does nothing about process-isolation, network-isolation, or resource-limitation. In fact, probing for any information about any processes currently fails (even processes within the chroot jail itself). This is because the */proc*, */sys*, and */dev* pseudo-filesystems have not yet been made available to the chroot jail, so therefore the jail has no route to probe the linux kernel. Let's fix that now, and mount the pseudo-filesystems.
+
+```{bash}
+# we're still in the jail
+mount -t proc none /proc
+mount -t sysfs none /sys
+mount -t devtmpfs none /dev
+```
+
+Now we can prove that no process-isolation takes place. Because the chroot jail now has access to the host kernel (because of our mounted /proc, /sys, and /dev), we can now probe the running processes from inside the chroot jail. Running
+
+```{bash}
+top
+# press 'q' to exit when ready to do so
+```
+
+you can see not only the running processes inside the chroot jail, but all processes running on the host system. i.e. there is no process isolation within this chroot jail.
+
+## resource limitation
+
+To test our chroot jails for resource limitation, we will create a chroot jail (with the mounted kernel folders), and install some stress-test software to see if there is any limitation to how many resources we can consume (answer: resources are not restrained in any way).
+
+```{bash}
+sudo chroot alpine /bin/sh -l
+#
+# provide the chroot with access to the google dns service
+echo 'nameserver 8.8.8.8' > /etc/resolv.conf
+#
+# install some software (apk is the alpine package manager)
+apk add python3 python3-dev gcc linux-headers musl-dev bash
+```
+
+Now that some useful software is installed into our *chroot* image, exit and re-enter the *chroot* jail, this time with a slightly more useful *shell*.
+
+```{bash}
+# ctrl-d to exit the chroot jail, then re-enter
+sudo chroot alpine /bin/bash -l
+```
+
+Now we're back inside the *chroot* jail, let's install our stress-test software:
+
+```{bash}
+python3 -m venv /opt/pycont --clear --copies
+. /opt/pycont/bin/activate
+pip install stress
+```
+
+Now let's stress out our *chroot* jail.
+
+```{bash}
+# this commands will run $THREADS threads.
+THREADS=16
+stress -c $THREADS
+```
+
+You can check out the cpu usage from a terminal on the host machine. You can choose any number of threads, you will find the only cpu-limit is that of the hardware of your host machine.
+
+So, we have seen that chroot jails will isolate a filesystem, but does not limit resources, or isolate processes.
+
+## Limiting resources with cgroups
+
+In order to limit processes to a certain amount of resource (CPU, RAM), one can use *cgroups* (Control Groups). *cgroups* is a Linux kernel feature that will allow the limitation of resources (CPU, RAM) available to a process. And because UNIX processes are hierarchical, children of the *cgroup*'d process are in the same cgroup and will contribute to the same limit.
+
+Let's set up a *cgroup* and attach our chroot jail to it.
+
+```{bash}
+sudo cgcreate -a $USER -g memory,cpuset:alpine-jail
+```
+
+This will set up a cgroup within the linux kernel, called *alpine-jail*, owned by the \$USER that ran the command. We can see the setup within the kernel */sys* folder:
+
+``` bash
+ls -l /sys/fs/cgroup/*/alpine-jail  #* list the contents of multiple alpine-jail folders 
+```
+
+Limit the resources available to this cgroup by making changes to the kernel data-structures:
+
+```{bash}
+# Note, since the user $USER owns this data-structure, sudo access is not necessary
+# Limit RAM to 2 GB
+echo 2000000000 > /sys/fs/cgroup/memory/alpine-jail/memory.limit_in_bytes
+# Limit the cgroup to use the first 5 CPUs only
+echo 0-4 > /sys/fs/cgroup/cpuset/alpine-jail/cpuset.cpus
+```
+
+Now we can create the chroot jail, this time running under our newly created cgroup.
+
+```{bash}
+sudo cgexec -g memory,cpuset:alpine-jail  chroot alpine /bin/bash -l
+```
+
+While within the chroot jail, run the stress command and check out *top* from a host terminal.
+
+```{bash}
+. opt/pycont/bin/activate
+stress -c 10
+```
+
+Because we limited the cgroup to cpus 0-4 only, our chroot jail only has 5 cpus from the host available to it. By running *stress* across 10 cpus, you should see that the process is limited, and 10 threads are being shared across 5 cpus, each thread running at approximately 50% cpu usage.
+
+Our chroot jail can now almost be classed as a container. All that is left is for us to do is isolate processes.
+
+## Isolating processes with Namespaces
+
+Our next target for creating a full-fledged container, is to limit our virtual linux environment to have access to list and probe it's own processes only. That is, the jail should not be able to see any information about any processes that were not spawned within that jail. Unsurprisingly, the Linux kernel has a feature to do exactly that. These are called *Namespaces*. Namespaces allow us to hide processes from other processes. There are many different types of Namespaces (process, network, mount, and more), and their description are beyond the scope of this tutorial. But for our purposes, we will simply bundle up the relevant Namespaces into a single command. And the command we will now introduce, is called *unshare*.
+
+```{bash}
+sudo unshare  --mount --uts --ipc --pid --fork --user --map-root-user chroot alpine /bin/bash
+```
+
+The above unshare command will create a new namespace for the chroot alpine jail. This namespace is a new environment that's isolated on the system with its own processes (PIDs), and mounts (volumes) etc.
+
+By running the above Namespaced jail, we immediately enter the isolated environment. And since we have restricted mounts (check out the unshare arguments), we are not able to mount all the pseudo-filesystems as we did previously. However, just mounting the /proc filesystem will suffice:
+
+```{bash}
+mount -t proc none /proc
+```
+
+Now, running the top command, we can see we have isolated processes - the only processes listed are those that have been spawned from within the jail/container. That is, we are not able to see any information about processes on the host.
+
+```{bash}
+top
+```
+
+We have now used the kernel feature *Namespaces* to protect the host processes from the container processes.
+
+Next, we will collate what we have learned, and form a command that will create a truly isolated container runtime, using linux primitives and kernel features alone.
+
+## Putting it all together
+
+Having run through all our isolation techniques, the following command will create a container from using Linux primitives only.
+
+```{bash}
+# assumes the cgroup has been created
+sudo  cgexec -g memory,cpuset:alpine-jail  \
+  unshare  --mount --uts --ipc --pid --fork --user --map-root-user \
+  chroot alpine /bin/bash
+# you may need to mount the /proc filesystem again
+mount -t proc none /proc
+```
+
+The command may look a little complicated, but we have met all the components of this command separately throughout this tutorial: the *chroot* will isolate a filesystem; the *unshare* will isolate the processes; and the *cgexec* will limit the resources.
+
+## Cleaning up
+
+To clean up the chroot jail, exit the jail, then unmount the pseudo-filesystems..
+
+```{bash}
+sudo umount alpine/proc alpine/sys alpine/dev
+```
+:::

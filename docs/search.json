@@ -319,6 +319,72 @@
     ]
   },
   {
+    "objectID": "1.1_Using_containers.html#start-an-interactive-job-and-load-apptainer",
+    "href": "1.1_Using_containers.html#start-an-interactive-job-and-load-apptainer",
+    "title": "Using a container: FastQC",
+    "section": "1. Start an interactive job and load Apptainer",
+    "text": "1. Start an interactive job and load Apptainer\nLog in to the student cluster, gomphus-login.bios.cf.ac.uk, and always work in your own folder on scratch, /mnt/scratch/${USER} (${USER} is your username). Do not run containers on the login node.\n\n# interactive session on the epyc partition: 4 cores, 4 GB memory\n# (epyc has 6 nodes, each with 256 cores and 1 TB of memory, shared by everyone)\nsrun -c 4 --mem=4G -p epyc --pty bash\n\n# see which versions are installed, then load one\nmodule avail apptainer\nmodule load Apptainer/1.5.1-GCCcore-14.3.0\napptainer --version\n\nApptainer/1.5.1-GCCcore-14.3.0 is the version installed on the Biosciences HPC (December 2026). Module names are case sensitive. If module avail shows a newer one, use that.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#find-the-course-fastqc-image",
+    "href": "1.1_Using_containers.html#find-the-course-fastqc-image",
+    "title": "Using a container: FastQC",
+    "section": "2. Find the course FastQC image",
+    "text": "2. Find the course FastQC image\nFor this course we have already pulled the FastQC image and converted it to an Apptainer .sif file, so everyone uses exactly the same one:\n\nls -lh /mnt/clusters/hawker/data/classdata/BIT163/*.sif\n# fastqc_0.13.0.sif  ... (other course containers)\n\nSIF=/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif\n\nA .sif file is a single, read only file that holds the whole container. Because it is just a file, it can be shared from one folder and used by the whole class. The version is in the file name, so you always know which FastQC you ran.\nThis image was made from the same BioContainers image you used with Docker in Part A, with one command:\n\n# for reference only: you do not need to run this today\napptainer pull fastqc_0.13.0.sif docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0\n\nThe docker:// prefix tells Apptainer to fetch a Docker image and convert it. How to pull and convert images yourself, and where to do it on the HPC, is covered in 2.0 Docker Hub.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#run-a-command-inside-the-container",
+    "href": "1.1_Using_containers.html#run-a-command-inside-the-container",
+    "title": "Using a container: FastQC",
+    "section": "3. Run a command inside the container",
+    "text": "3. Run a command inside the container\nApptainer has three ways to start a container:\n\n\n\n\n\n\n\nCommand\nWhat it does\n\n\n\n\napptainer exec image.sif &lt;command&gt;\nruns one command inside the container, then stops\n\n\napptainer shell image.sif\nopens an interactive shell inside the container\n\n\napptainer run image.sif\nruns the image’s built in default command (its runscript)\n\n\n\n\nSIF=/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif\n\napptainer exec --contain $SIF fastqc --version\n# FastQC v0.13.0\n\napptainer exec --contain $SIF cat /etc/os-release\n\nAlways use --contain. Without it Apptainer automatically mounts your home folder into the container, so a faulty or malicious image could change or delete your files. The Biosciences HPC team treat --contain as essential.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#bind-your-data-and-run-fastqc",
+    "href": "1.1_Using_containers.html#bind-your-data-and-run-fastqc",
+    "title": "Using a container: FastQC",
+    "section": "4. Bind your data and run FastQC",
+    "text": "4. Bind your data and run FastQC\nAs with Docker, the container only sees folders you bind into it. In Apptainer the option is -B (or --bind). Using -B $PWD binds the current folder to the same path inside the container, and --pwd $PWD starts the command there.\n\ncd /mnt/scratch/${USER}/rnaseq_qc\nmkdir -p results\n\napptainer exec --contain -B $PWD --pwd $PWD $SIF \\\n  fastqc -t 4 -o results data/*.fastq.gz\n\nYou can also bind to a different path inside the container, for example -B /mnt/scratch/${USER}/rnaseq_qc:/work --pwd /work.\nWhen you have finished, leave the interactive job:\n\nexit",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#look-at-the-output",
+    "href": "1.1_Using_containers.html#look-at-the-output",
+    "title": "Using a container: FastQC",
+    "section": "5. Look at the output",
+    "text": "5. Look at the output\n\nls /mnt/scratch/${USER}/rnaseq_qc/results\n\nThe HPC has no web browser, so copy the HTML reports to your own computer, for example with WinSCP or MobaXterm on Windows, or scp from a terminal on your computer:\n\n# run this on YOUR computer, not on the HPC\n# you need to be on the university network or VPN\nscp '&lt;username&gt;@gomphus-login.bios.cf.ac.uk:/mnt/scratch/&lt;username&gt;/rnaseq_qc/results/*.html' .",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
+    "objectID": "1.1_Using_containers.html#running-the-container-in-a-batch-job",
+    "href": "1.1_Using_containers.html#running-the-container-in-a-batch-job",
+    "title": "Using a container: FastQC",
+    "section": "6. Running the container in a batch job",
+    "text": "6. Running the container in a batch job\nFor real data you would run FastQC as a Slurm batch job rather than interactively. A good container job script has four parts:\n\nThe job: the #SBATCH lines that ask Slurm for resources, plus a record of the job.\nThe parameters: which container to use and where the data and results live.\nThe execution script: the commands to run inside the container, written to a small script file between two EOF markers.\nThe exec command: one apptainer exec line that starts the container and runs that script.\n\nWe will build fastqc.sh one part at a time, then put it together.\n\nPart 1: the job\n\n#!/bin/bash\n#SBATCH --job-name=fastqc\n#SBATCH --partition=epyc        # the student partition on gomphus\n#SBATCH --nodes=1               # number of nodes to use\n#SBATCH --tasks-per-node=1\n#SBATCH --cpus-per-task=4       # cores for FastQC\n#SBATCH --mem=8G                # memory for the whole job\n#SBATCH --output=%x_%J.out      # standard output goes here (%x = job name, %J = job ID)\n#SBATCH --error=%x_%J.err       # error messages go here\n\necho \"Some useful environment variables:\"\necho \"==================================\"\necho \"hostname=$(hostname)\"\necho \\$SLURM_JOB_ID=${SLURM_JOB_ID}\necho \\$SLURM_CPUS_PER_TASK=${SLURM_CPUS_PER_TASK}\necho \\$SLURM_MEM_PER_NODE=${SLURM_MEM_PER_NODE}\n\n# write this job script into the output file (good for reproducibility)\ncat $0\n\nSlurm sets variables such as ${SLURM_CPUS_PER_TASK} when the job starts, so the rest of the script can use the resources you asked for rather than a number typed twice. Writing the script into the .out file with cat $0 means you always have a record of exactly what was run.\n\n\nPart 2: the parameters (container and locations)\nLoad Apptainer, then set the container image and the folders in one place, so they are easy to change.\n\n# load the Apptainer module\nmodule load Apptainer/1.5.1-GCCcore-14.3.0\n\n# the container image\nSIF=/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif\n\n# working folder: holds data/ and results/, and is the default folder inside the container\nWORKDIR=/mnt/scratch/${USER}/rnaseq_qc\nOUTDIR=${WORKDIR}/results\nmkdir -p ${OUTDIR}\n\n# folders to bind into the container, as outside:inside pairs separated by commas\nexport BINDS=\"${WORKDIR}:${WORKDIR}\"\n\nWORKDIR is bound into the container at the same path, so inside the container it has full read and write access. To bind more folders, add them to BINDS separated by commas, for example \"${WORKDIR}:${WORKDIR},/mnt/clusters/hawker/data/classdata:/classdata\".\n\n\nPart 3: the execution script (between the EOF markers)\nThe commands that run inside the container are written to a small script, fastqc_commands.sh, in the working folder, which the container can see. cat &gt; file &lt;&lt;EOF writes everything up to the line EOF into that file.\n\n############# CONTAINER COMMANDS ##################################\ncat &gt; ${WORKDIR}/fastqc_commands.sh &lt;&lt;EOF\necho \"Running FastQC with ${SLURM_CPUS_PER_TASK} cores\"\nfastqc -t ${SLURM_CPUS_PER_TASK} -o ${OUTDIR} data/*.fastq.gz\nEOF\n############# END OF CONTAINER COMMANDS ###########################\n\nWhile the file is being written, the shell replaces each ${...} variable with its value. So the script that ends up in fastqc_commands.sh contains real numbers and paths, for example fastqc -t 4 -o /mnt/scratch/&lt;username&gt;/rnaseq_qc/results data/*.fastq.gz. Keeping the commands inside the job script, rather than in a separate file, means they cannot be lost or forgotten.\n\n\nPart 4: the exec command\nThis one line sets up the container, binds the folders, sets the working folder and runs the script inside the container:\n\napptainer exec --contain --bind ${BINDS} --pwd ${WORKDIR} ${SIF} bash ${WORKDIR}/fastqc_commands.sh\n\n\n\nThe whole script\nPut the four parts together in one file, fastqc.sh, in /mnt/scratch/${USER}/rnaseq_qc:\n\n#!/bin/bash\n#SBATCH --job-name=fastqc\n#SBATCH --partition=epyc\n#SBATCH --nodes=1\n#SBATCH --tasks-per-node=1\n#SBATCH --cpus-per-task=4\n#SBATCH --mem=8G\n#SBATCH --output=%x_%J.out\n#SBATCH --error=%x_%J.err\n\necho \"hostname=$(hostname)\"\necho \\$SLURM_JOB_ID=${SLURM_JOB_ID}\necho \\$SLURM_CPUS_PER_TASK=${SLURM_CPUS_PER_TASK}\ncat $0\n\n# ---- parameters ----\nmodule load Apptainer/1.5.1-GCCcore-14.3.0\nSIF=/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif\nWORKDIR=/mnt/scratch/${USER}/rnaseq_qc\nOUTDIR=${WORKDIR}/results\nmkdir -p ${OUTDIR}\nexport BINDS=\"${WORKDIR}:${WORKDIR}\"\n\n# ---- container commands ----\ncat &gt; ${WORKDIR}/fastqc_commands.sh &lt;&lt;EOF\necho \"Running FastQC with ${SLURM_CPUS_PER_TASK} cores\"\nfastqc -t ${SLURM_CPUS_PER_TASK} -o ${OUTDIR} data/*.fastq.gz\nEOF\n\n# ---- run the commands inside the container ----\napptainer exec --contain --bind ${BINDS} --pwd ${WORKDIR} ${SIF} bash ${WORKDIR}/fastqc_commands.sh\n\nSubmit it and check on it:\n\ncd /mnt/scratch/${USER}/rnaseq_qc\nsbatch fastqc.sh\nsqueue -u ${USER}\n\n# when it has finished\ncat fastqc_*.out\ncat fastqc_commands.sh     # the script that ran inside the container\nls results\n\n\n\n\n\n\n\nNote6A. Looping over samples inside the container script\n\n\n\n\n\nOften you want to run a command once per sample, for example to name output by sample or to run a tool that takes one pair of files at a time. You can put a loop in the container commands, but you must take care with the $ signs.\nRemember that while the EOF block is being written, the shell on the compute node replaces every ${...} with its value. That is what we want for ${SLURM_CPUS_PER_TASK} and ${OUTDIR}, which already have values. A loop variable such as ${R1} does not have a value yet: it only gets one when the loop runs inside the container. If you leave it as it is, it is replaced with nothing and the script that is written is broken.\nTo stop the shell replacing a variable while the file is written, escape it with a backslash: \\${R1}. The backslash is removed and ${R1} is written into the script, to be filled in later when the loop runs. The same applies to command substitution: write \\$(...) for anything that should run inside the container.\n\n############# CONTAINER COMMANDS ##################################\ncat &gt; ${WORKDIR}/fastqc_loop_commands.sh &lt;&lt;EOF\nfor R1 in data/*_1.fastq.gz\ndo\n  SAMPLE=\\$(basename \\${R1} _1.fastq.gz)\n  R2=data/\\${SAMPLE}_2.fastq.gz\n  mkdir -p ${OUTDIR}/\\${SAMPLE}\n  echo \"FastQC on \\${SAMPLE} using ${SLURM_CPUS_PER_TASK} cores\"\n  fastqc -t ${SLURM_CPUS_PER_TASK} -o ${OUTDIR}/\\${SAMPLE} \\${R1} \\${R2}\ndone\nEOF\n############# END OF CONTAINER COMMANDS ###########################\n\napptainer exec --contain --bind ${BINDS} --pwd ${WORKDIR} ${SIF} bash ${WORKDIR}/fastqc_loop_commands.sh\n\nAfter the job runs, look at the script that was written with cat fastqc_loop_commands.sh. The values known when the job started have been filled in, and the escaped loop variables have been kept:\n\nfor R1 in data/*_1.fastq.gz\ndo\n  SAMPLE=$(basename ${R1} _1.fastq.gz)\n  R2=data/${SAMPLE}_2.fastq.gz\n  mkdir -p /mnt/scratch/&lt;username&gt;/rnaseq_qc/results/${SAMPLE}\n  echo \"FastQC on ${SAMPLE} using 4 cores\"\n  fastqc -t 4 -o /mnt/scratch/&lt;username&gt;/rnaseq_qc/results/${SAMPLE} ${R1} ${R2}\ndone\n\nEach of the six samples (SRR12478185 to SRR12478193) now has its own results folder.\nA quick rule for the EOF block:\n\n\n\n\n\n\n\n\nWrite\nWhen the variable\nExample\n\n\n\n\n${NAME}\nalready has a value when the job starts\n${SLURM_CPUS_PER_TASK}, ${OUTDIR}\n\n\n\\${NAME}\ngets its value inside the container, for example in a loop\n\\${R1}, \\${SAMPLE}\n\n\n\\$(command)\nis a command that should run inside the container\n\\$(basename \\${R1} _1.fastq.gz)\n\n\n\nYou may also see &lt;&lt;'EOF' (with quotes). That turns off all replacement while writing, so nothing needs escaping, but then values such as ${OUTDIR} are not filled in either.\n\nRemove the backslashes from \\${R1} and \\${SAMPLE}, submit the job again, and look at fastqc_loop_commands.sh. What has been written, and why does FastQC fail?\n\n\n\n\n\n\nRun apptainer exec --contain $SIF ls $PWD without -B $PWD. What do you see, and why?\nTry apptainer shell --contain -B $PWD --pwd $PWD $SIF. Run fastqc --version, whoami and touch /test.txt inside the container. Compare whoami with what Docker gives you. Why does touch /test.txt fail?\nSubmit fastqc.sh, check the .out file and fastqc_commands.sh once it has finished, and copy the reports to your computer.\nCompare the reports across all six samples. Do any samples stand out? Do the dose 0 and dose 20 samples look different, or do the replicates vary as much as the doses? Based on the adapter content and per base quality plots, what would you want the trimming step to do?\n\n\n\n\n\n\n\n\nNotePart B: Docker on your own computer\n\n\n\n\n\nDocker is the container runtime you are most likely to have on a laptop or desktop. You need Docker Desktop (Windows or macOS) or Docker Engine (Linux) installed and running. On Windows, run these commands in PowerShell or a WSL terminal.\n\n1. Pull the image\n\ndocker pull quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0\n\n# list the images you now have\ndocker images\n\ndocker pull downloads the image in layers. If you pull a second image that shares layers, those layers are reused rather than downloaded again.\n\n\n2. Run a command inside the container\n\ndocker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 fastqc --version\n# FastQC v0.13.0\n\nEach part of that command does a job:\n\ndocker run starts a new container from the image\n--rm deletes the container again when the command finishes (the image stays)\nquay.io/... is the image to use\nfastqc --version is the command to run inside the container\n\nNow check that the container really is a separate system from your computer:\n\ndocker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 cat /etc/os-release\ndocker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls /\n\n\n\n3. Give the container your data: bind mounts\nA container cannot see your files unless you say so. Try it:\n\ncd rnaseq_qc\ndocker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls /data\n# ls: /data: No such file or directory\n\nThe -v host_folder:container_folder option binds (mounts) a folder from your computer into the container. -w sets the working directory inside the container.\n\n# macOS, Linux or WSL\ndocker run --rm -v \"$PWD\":/data -w /data \\\n  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls data\n\n\n# Windows PowerShell\ndocker run --rm -v \"${PWD}:/data\" -w /data `\n  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls data\n\n\n\n4. Run FastQC\n\nmkdir -p results\n\n# macOS, Linux or WSL\ndocker run --rm -v \"$PWD\":/data -w /data \\\n  -u $(id -u):$(id -g) \\\n  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 \\\n  fastqc -t 2 -o results data/*.fastq.gz\n\n-u $(id -u):$(id -g) runs FastQC as you rather than as root, so the files it writes belong to you. Leave this line out in Windows PowerShell.\nThe * in data/*.fastq.gz is expanded by your shell before Docker starts. That works here because the relative path data/... is the same on your computer and inside the container’s /data working directory. If FastQC reports that it cannot find the files, check them with ls data as in step 3.\n\n\n5. Look at the output\n\nls results\n# &lt;sample&gt;_fastqc.html   &lt;sample&gt;_fastqc.zip\n\nOpen the .html file in your web browser. The output is on your own disk because results is inside the folder you bound into the container. Anything written outside a bound folder is lost when the container is removed.\n\n\nRun FastQC again without the -v option. What happens, and why?\nChange the image to staphb/fastqc:0.13.0 and run fastqc --version. Do the two images give the same FastQC? Run cat /etc/os-release in each. Are they built on the same operating system?\nOpen the reports for SRR12478185_1 and SRR12478185_2 (sample L3_Cd_0_rep1). Which modules pass, warn or fail? Is read 2 worse than read 1, and if so where along the read?\n\n\n\n\nReading FastQC output for RNA-seq\nFastQC was designed with genomic DNA in mind, so some “fail” flags are normal for bulk RNA-seq and do not mean the library is bad:\n\nPer base sequence content often fails over the first 10 to 15 bases. Random hexamer priming during library preparation is not truly random, so the start of each read is biased.\nSequence duplication levels are usually high. A few very highly expressed genes produce many identical reads.\nOverrepresented sequences may include adapter sequence or ribosomal RNA, and the Adapter content plot rising towards the 3’ end of reads tells you adapters will need trimming.\n\nWhat you see here decides how you trim the reads in the next step of the pathway.",
+    "crumbs": [
+      "Introdcution to Containers",
+      "Using a container: FastQC"
+    ]
+  },
+  {
     "objectID": "1.1_Using_containers.html#pull-the-image",
     "href": "1.1_Using_containers.html#pull-the-image",
     "title": "Using a container: FastQC",
@@ -330,8 +396,8 @@
     ]
   },
   {
-    "objectID": "1.1_Using_containers.html#run-a-command-inside-the-container",
-    "href": "1.1_Using_containers.html#run-a-command-inside-the-container",
+    "objectID": "1.1_Using_containers.html#run-a-command-inside-the-container-1",
+    "href": "1.1_Using_containers.html#run-a-command-inside-the-container-1",
     "title": "Using a container: FastQC",
     "section": "2. Run a command inside the container",
     "text": "2. Run a command inside the container\n\ndocker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 fastqc --version\n# FastQC v0.13.0\n\nEach part of that command does a job:\n\ndocker run starts a new container from the image\n--rm deletes the container again when the command finishes (the image stays)\nquay.io/... is the image to use\nfastqc --version is the command to run inside the container\n\nNow check that the container really is a separate system from your computer:\n\ndocker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 cat /etc/os-release\ndocker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls /",
@@ -363,8 +429,8 @@
     ]
   },
   {
-    "objectID": "1.1_Using_containers.html#look-at-the-output",
-    "href": "1.1_Using_containers.html#look-at-the-output",
+    "objectID": "1.1_Using_containers.html#look-at-the-output-1",
+    "href": "1.1_Using_containers.html#look-at-the-output-1",
     "title": "Using a container: FastQC",
     "section": "5. Look at the output",
     "text": "5. Look at the output\n\nls results\n# &lt;sample&gt;_fastqc.html   &lt;sample&gt;_fastqc.zip\n\nOpen the .html file in your web browser. The output is on your own disk because results is inside the folder you bound into the container. Anything written outside a bound folder is lost when the container is removed.\n\n\nRun FastQC again without the -v option. What happens, and why?\nChange the image to staphb/fastqc:0.13.0 and run fastqc --version. Do the two images give the same FastQC? Run cat /etc/os-release in each. Are they built on the same operating system?\nOpen the reports for SRR12478185_1 and SRR12478185_2 (sample L3_Cd_0_rep1). Which modules pass, warn or fail? Is read 2 worse than read 1, and if so where along the read?",
@@ -379,72 +445,6 @@
     "title": "Using a container: FastQC",
     "section": "Reading FastQC output for RNA-seq",
     "text": "Reading FastQC output for RNA-seq\nFastQC was designed with genomic DNA in mind, so some “fail” flags are normal for bulk RNA-seq and do not mean the library is bad:\n\nPer base sequence content often fails over the first 10 to 15 bases. Random hexamer priming during library preparation is not truly random, so the start of each read is biased.\nSequence duplication levels are usually high. A few very highly expressed genes produce many identical reads.\nOverrepresented sequences may include adapter sequence or ribosomal RNA, and the Adapter content plot rising towards the 3’ end of reads tells you adapters will need trimming.\n\nWhat you see here decides how you trim the reads in the next step of the pathway.",
-    "crumbs": [
-      "Introdcution to Containers",
-      "Using a container: FastQC"
-    ]
-  },
-  {
-    "objectID": "1.1_Using_containers.html#start-an-interactive-job-and-load-apptainer",
-    "href": "1.1_Using_containers.html#start-an-interactive-job-and-load-apptainer",
-    "title": "Using a container: FastQC",
-    "section": "1. Start an interactive job and load Apptainer",
-    "text": "1. Start an interactive job and load Apptainer\nLog in to the student cluster, gomphus-login.bios.cf.ac.uk, and always work in your own folder on scratch, /mnt/scratch/${USER} (${USER} is your username). Do not run containers on the login node.\n\n# interactive session on the epyc partition: 4 cores, 4 GB memory\n# (epyc has 6 nodes, each with 256 cores and 1 TB of memory, shared by everyone)\nsrun -c 4 --mem=4G -p epyc --pty bash\n\n# see which versions are installed, then load one\nmodule avail apptainer\nmodule load Apptainer/1.5.1-GCCcore-14.3.0\napptainer --version\n\nApptainer/1.5.1-GCCcore-14.3.0 is the version installed on the Biosciences HPC (December 2026). Module names are case sensitive. If module avail shows a newer one, use that.",
-    "crumbs": [
-      "Introdcution to Containers",
-      "Using a container: FastQC"
-    ]
-  },
-  {
-    "objectID": "1.1_Using_containers.html#find-the-course-fastqc-image",
-    "href": "1.1_Using_containers.html#find-the-course-fastqc-image",
-    "title": "Using a container: FastQC",
-    "section": "2. Find the course FastQC image",
-    "text": "2. Find the course FastQC image\nFor this course we have already pulled the FastQC image and converted it to an Apptainer .sif file, so everyone uses exactly the same one:\n\nls -lh /mnt/clusters/hawker/data/classdata/BIT163/*.sif\n# fastqc_0.13.0.sif  ... (other course containers)\n\nSIF=/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif\n\nA .sif file is a single, read only file that holds the whole container. Because it is just a file, it can be shared from one folder and used by the whole class. The version is in the file name, so you always know which FastQC you ran.\nThis image was made from the same BioContainers image you used with Docker in Part A, with one command:\n\n# for reference only: you do not need to run this today\napptainer pull fastqc_0.13.0.sif docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0\n\nThe docker:// prefix tells Apptainer to fetch a Docker image and convert it. How to pull and convert images yourself, and where to do it on the HPC, is covered in 2.0 Docker Hub.",
-    "crumbs": [
-      "Introdcution to Containers",
-      "Using a container: FastQC"
-    ]
-  },
-  {
-    "objectID": "1.1_Using_containers.html#run-a-command-inside-the-container-1",
-    "href": "1.1_Using_containers.html#run-a-command-inside-the-container-1",
-    "title": "Using a container: FastQC",
-    "section": "3. Run a command inside the container",
-    "text": "3. Run a command inside the container\nApptainer has three ways to start a container:\n\n\n\n\n\n\n\nCommand\nWhat it does\n\n\n\n\napptainer exec image.sif &lt;command&gt;\nruns one command inside the container, then stops\n\n\napptainer shell image.sif\nopens an interactive shell inside the container\n\n\napptainer run image.sif\nruns the image’s built in default command (its runscript)\n\n\n\n\nSIF=/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif\n\napptainer exec --contain $SIF fastqc --version\n# FastQC v0.13.0\n\napptainer exec --contain $SIF cat /etc/os-release\n\nAlways use --contain. Without it Apptainer automatically mounts your home folder into the container, so a faulty or malicious image could change or delete your files. The Biosciences HPC team treat --contain as essential.",
-    "crumbs": [
-      "Introdcution to Containers",
-      "Using a container: FastQC"
-    ]
-  },
-  {
-    "objectID": "1.1_Using_containers.html#bind-your-data-and-run-fastqc",
-    "href": "1.1_Using_containers.html#bind-your-data-and-run-fastqc",
-    "title": "Using a container: FastQC",
-    "section": "4. Bind your data and run FastQC",
-    "text": "4. Bind your data and run FastQC\nAs with Docker, the container only sees folders you bind into it. In Apptainer the option is -B (or --bind). Using -B $PWD binds the current folder to the same path inside the container, and --pwd $PWD starts the command there.\n\ncd /mnt/scratch/${USER}/rnaseq_qc\nmkdir -p results\n\napptainer exec --contain -B $PWD --pwd $PWD $SIF \\\n  fastqc -t 4 -o results data/*.fastq.gz\n\nYou can also bind to a different path inside the container, for example -B /mnt/scratch/${USER}/rnaseq_qc:/work --pwd /work.\nWhen you have finished, leave the interactive job:\n\nexit",
-    "crumbs": [
-      "Introdcution to Containers",
-      "Using a container: FastQC"
-    ]
-  },
-  {
-    "objectID": "1.1_Using_containers.html#look-at-the-output-1",
-    "href": "1.1_Using_containers.html#look-at-the-output-1",
-    "title": "Using a container: FastQC",
-    "section": "5. Look at the output",
-    "text": "5. Look at the output\n\nls /mnt/scratch/${USER}/rnaseq_qc/results\n\nThe HPC has no web browser, so copy the HTML reports to your own computer, for example with WinSCP or MobaXterm on Windows, or scp from a terminal on your computer:\n\n# run this on YOUR computer, not on the HPC\n# you need to be on the university network or VPN\nscp '&lt;username&gt;@gomphus-login.bios.cf.ac.uk:/mnt/scratch/&lt;username&gt;/rnaseq_qc/results/*.html' .",
-    "crumbs": [
-      "Introdcution to Containers",
-      "Using a container: FastQC"
-    ]
-  },
-  {
-    "objectID": "1.1_Using_containers.html#running-the-container-in-a-batch-job",
-    "href": "1.1_Using_containers.html#running-the-container-in-a-batch-job",
-    "title": "Using a container: FastQC",
-    "section": "6. Running the container in a batch job",
-    "text": "6. Running the container in a batch job\nFor real data you would run FastQC as a Slurm batch job rather than interactively. Save this as fastqc.sh:\n\n#!/bin/bash\n#SBATCH --job-name=fastqc\n#SBATCH --partition=epyc\n#SBATCH --nodes=1\n#SBATCH --cpus-per-task=4\n#SBATCH --mem=4G\n#SBATCH --output=%x_%J.out\n#SBATCH --error=%x_%J.err\n\nmodule load Apptainer/1.5.1-GCCcore-14.3.0\n\nSIF=/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif\nWORKDIR=/mnt/scratch/${USER}/rnaseq_qc\n\ncd $WORKDIR\nmkdir -p results\n\napptainer exec --contain -B $WORKDIR --pwd $WORKDIR $SIF \\\n  fastqc -t $SLURM_CPUS_PER_TASK -o results data/*.fastq.gz\n\nSubmit it and check on it:\n\nsbatch fastqc.sh\nsqueue -u ${USER}\n\n\n\nRun apptainer exec --contain $SIF ls $PWD without -B $PWD. What do you see, and why?\nTry apptainer shell --contain -B $PWD --pwd $PWD $SIF. Run fastqc --version, whoami and touch /test.txt inside the container. Compare whoami with what Docker gives you. Why does touch /test.txt fail?\nEdit fastqc.sh to run on all the course RNA-seq samples, submit it, and copy the reports to your computer.\nCompare the reports across all six samples. Do any samples stand out? Do the dose 0 and dose 20 samples look different, or do the replicates vary as much as the doses? Based on the adapter content and per base quality plots, what would you want the trimming step to do?",
     "crumbs": [
       "Introdcution to Containers",
       "Using a container: FastQC"
