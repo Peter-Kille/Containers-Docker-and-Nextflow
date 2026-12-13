@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Prof.&nbsp;Peter Kille">
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-13">
 
 <title>RStudio in a container</title>
 <style>
@@ -173,7 +173,7 @@ background: darkred;
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">December 6, 2026</p>
+        <p class="date">December 13, 2026</p>
       </div>
     </div>
     
@@ -232,7 +232,7 @@ background: darkred;
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./2.2_galaxy_singularity_depot.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Trimming and mapping with containers</span></a>
+ <span class="menu-text">Mapping, quantification and QC with containers</span></a>
   </div>
 </li>
       </ul>
@@ -319,9 +319,9 @@ background: darkred;
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> /mnt/scratch/<span class="va">${USER}</span>/RStudio</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/RStudio</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> /mnt/clusters/hawker/data/classdata/RStudio/rstudio-server-461.job .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> /mnt/clusters/sponsa/data/classdata/RStudio/rstudio-server-461.job .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>You do not need to copy the container image itself. The job script uses the shared copy at <code>/mnt/clusters/hawker/data/classdata/RStudio/rstudio-461.sif</code>.</p>
+<p>You do not need to copy the container image itself. The job script uses the shared copy at <code>/mnt/clusters/sponsa/data/classdata/RStudio/rstudio-461.sif</code>.</p>
 </section>
 <section id="step-2-make-sure-you-have-a-local-terminal-on-your-own-computer" class="level2">
 <h2 class="anchored" data-anchor-id="step-2-make-sure-you-have-a-local-terminal-on-your-own-computer">Step 2: Make sure you have a local terminal on your own computer</h2>
@@ -400,7 +400,7 @@ background: darkred;
 <p>Then close the tunnel in your local terminal with <code>Ctrl+C</code>.</p>
 <div class="greeting message" style="color: red;">
 <ul>
-<li>In RStudio, run <code>R.version.string</code> and <code>sessionInfo()</code>. Then, on gomphus, run <code>module load Apptainer/1.5.1-GCCcore-14.3.0</code> and <code>apptainer exec --contain /mnt/clusters/hawker/data/classdata/RStudio/rstudio-461.sif R --version</code>. Why do they agree?</li>
+<li>In RStudio, run <code>R.version.string</code> and <code>sessionInfo()</code>. Then, on gomphus, run <code>module load Apptainer/1.5.1-GCCcore-14.3.0</code> and <code>apptainer exec --contain /mnt/clusters/sponsa/data/classdata/RStudio/rstudio-461.sif R --version</code>. Why do they agree?</li>
 <li>In the RStudio <em>Files</em> pane, which folders can you see? Compare them with the <code>--bind</code> list in the job script. What would you need to change to see your own folder in <code>/mnt/scratch/${USER}</code>? (Hint: look for <code>BIND_SCRATCH</code> in the script.)</li>
 <li>Why does the job script create a new random password every time it starts?</li>
 </ul>

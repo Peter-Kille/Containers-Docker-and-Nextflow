@@ -22,7 +22,7 @@ knitr::opts_chunk$set(eval = FALSE)
 So far you have run each step of a bulk RNA-seq analysis by hand, one container at a time:
 
 1. **Quality control** with FastQC (session 1.1)
-2. **Trimming** adapters and low quality bases, then **mapping** reads to a reference genome (section 2)
+2. **Trimming** adapters and low quality bases, **mapping** reads to a reference genome with STAR, **quantifying** expression with RSEM and checking the alignments with Picard and RustQC (section 2)
 
 That works for two samples. It does not work well for forty samples, or when you need to rerun everything six months later with exactly the same software. You would have to keep track of which container ran which step, on which files, with which options, and restart by hand whenever a job failed.
 
@@ -92,8 +92,9 @@ Here is how the steps you ran by hand map onto the pipeline (defaults for 3.28.0
 | Mapping (section 2) | Alignment to the genome | STAR | `--aligner hisat2` (no quantification) |
 | (not done by hand) | Strandedness check | Salmon on a subsample | set `strandedness` to `auto` in the samplesheet |
 | (not done by hand) | rRNA and contaminant removal | SortMeRNA, BBSplit | `--remove_ribo_rna` |
-| (not done by hand) | Gene and transcript quantification | Salmon (using STAR alignments) | `--aligner star_rsem` |
-| (not done by hand) | Alignment QC | RSeQC, Qualimap, dupRadar, Preseq, Picard | `--skip_qc` |
+| Quantification with RSEM (section 2) | Gene and transcript quantification | Salmon (using STAR alignments) | `--aligner star_rsem` (STAR then RSEM, as you did by hand) |
+| Picard MarkDuplicates (section 2) | Duplicate marking | Picard MarkDuplicates | `--skip_markduplicates` |
+| RustQC (section 2) | Alignment QC | RSeQC, Qualimap, dupRadar, Preseq, samtools | `--use_rustqc` (experimental: RustQC replaces these tools), `--skip_qc` |
 | Looking at each report | One combined report | MultiQC | |
 
 The default route is called **`star_salmon`**: STAR aligns reads to the genome, then Salmon quantifies them against the transcriptome.
@@ -344,7 +345,7 @@ nextflow run /mnt/scratch/${USER}/nf-core-rnaseq_3.28.0/3_28_0/ \
 The test profile still needs to fetch its small test dataset from GitHub, so it is not fully offline.
 
 ::: callout-tip
-**For instructors:** download the pipeline once into the class data area, for example `/mnt/clusters/hawker/data/classdata/BIT163/nf-core-rnaseq_3.28.0`, and have students run it from there. Every student then uses identical containers, nobody waits for downloads during the session, and it works even if the compute nodes cannot reach the internet.
+**For instructors:** download the pipeline once into the class data area, for example `/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/nf-core-rnaseq_3.28.0`, and have students run it from there. Every student then uses identical containers, nobody waits for downloads during the session, and it works even if the compute nodes cannot reach the internet.
 :::
 
 # Running on the course data
@@ -369,7 +370,7 @@ The example experiment asks how the nematode *Caenorhabditis elegans* responds t
 The experimental design is described in a metadata file next to the reads:
 
 ```{bash}
-cd /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing
+cd /mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing
 cat C_elegansL3_Cd_metadata.txt     # one row per sample: Sample_ID, SRA run, Stage, Chemical, Dose, Replicate
 ls -lh Ce_rawreads                  # SRRxxxxxxxx_1.fastq.gz and SRRxxxxxxxx_2.fastq.gz for each sample
 ```
@@ -387,19 +388,19 @@ We use the `Sample_ID` as the sample name, rather than the SRA run accession. Th
 
 ```{bash}
 sample,fastq_1,fastq_2,strandedness
-L3_Cd_0_rep1,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_2.fastq.gz,auto
-L3_Cd_0_rep2,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478186_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478186_2.fastq.gz,auto
-L3_Cd_0_rep3,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478187_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478187_2.fastq.gz,auto
-L3_Cd_20_rep1,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478191_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478191_2.fastq.gz,auto
-L3_Cd_20_rep2,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478192_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478192_2.fastq.gz,auto
-L3_Cd_20_rep3,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478193_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478193_2.fastq.gz,auto
+L3_Cd_0_rep1,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_1.fastq.gz,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_2.fastq.gz,auto
+L3_Cd_0_rep2,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478186_1.fastq.gz,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478186_2.fastq.gz,auto
+L3_Cd_0_rep3,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478187_1.fastq.gz,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478187_2.fastq.gz,auto
+L3_Cd_20_rep1,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478191_1.fastq.gz,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478191_2.fastq.gz,auto
+L3_Cd_20_rep2,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478192_1.fastq.gz,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478192_2.fastq.gz,auto
+L3_Cd_20_rep3,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478193_1.fastq.gz,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478193_2.fastq.gz,auto
 ```
 
 Save this as `samplesheet.csv` in `/mnt/scratch/${USER}/rnaseq_nf`. You can type it in an editor such as `nano`, or build it straight from the metadata file, which avoids typing mistakes:
 
 ```{bash}
 cd /mnt/scratch/${USER}/rnaseq_nf
-RNASEQ_DATA=/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing
+RNASEQ_DATA=/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing
 READS=${RNASEQ_DATA}/Ce_rawreads
 
 echo "sample,fastq_1,fastq_2,strandedness" > samplesheet.csv
@@ -418,7 +419,7 @@ Check the result: six samples, two different files on every line.
 The class data area already holds the *C. elegans* reference genome (WormBase WBcel235) and its Ensembl release 112 gene annotation:
 
 ```{bash}
-REFS=/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star
+REFS=/mnt/clusters/sponsa/data/classdata/REFS/Celegens_genome_star
 ls -lh ${REFS}
 # Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa   genome sequence (FASTA)
 # Caenorhabditis_elegans.WBcel235.112.gtf              gene annotation (GTF)
@@ -441,10 +442,12 @@ Instead of a long command line, put the pipeline parameters in a YAML file. This
 ```{bash}
 input: '/mnt/scratch/<username>/rnaseq_nf/samplesheet.csv'
 outdir: '/mnt/scratch/<username>/rnaseq_nf/results'
-fasta: '/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa'
-gtf: '/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.112.gtf'
+fasta: '/mnt/clusters/sponsa/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa'
+gtf: '/mnt/clusters/sponsa/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.112.gtf'
 save_reference: true
 # aligner: 'star_salmon'   # the default
+# aligner: 'star_rsem'     # uncomment to quantify with RSEM, as you did in section 2
+# use_rustqc: true         # uncomment to use RustQC for alignment QC, as in section 2 (experimental)
 # trimmer: 'fastp'         # uncomment to use fastp instead of Trim Galore!
 ```
 

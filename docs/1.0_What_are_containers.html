@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Prof.&nbsp;Peter Kille">
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-13">
 
 <title>What are containers?</title>
 <style>
@@ -173,7 +173,7 @@ background: darkred;
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">December 6, 2026</p>
+        <p class="date">December 13, 2026</p>
       </div>
     </div>
     
@@ -232,7 +232,7 @@ background: darkred;
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./2.2_galaxy_singularity_depot.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Trimming and mapping with containers</span></a>
+ <span class="menu-text">Mapping, quantification and QC with containers</span></a>
   </div>
 </li>
       </ul>
@@ -626,7 +626,7 @@ background: darkred;
 <li><strong>Apptainer integrates by default.</strong> It automatically binds several host locations into the container, including <strong>your home directory, your current working directory and <code>/tmp</code></strong>. Your scripts and data are therefore simply “there”, which is convenient but means a container can read and change files in your home directory.</li>
 </ul>
 <p>You add further directories with <code>-B</code> (<code>--bind</code>), using the same <code>host:container</code> syntax as Docker’s <code>-v</code>. For example, to make the course’s <em>C. elegans</em> RNA-seq reads (the raw reads from Session 5) visible inside the container as <code>/data</code>, read-only:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">READS</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">READS</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">${READS}</span>:/data:ro ubuntu_latest.sif ls <span class="at">-lh</span> /data</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">${READS}</span>:/data:ro ubuntu_latest.sif bash <span class="at">-c</span> <span class="st">"zcat /data/SRR12478185_1.fastq.gz | head -4"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Adding <code>:ro</code> makes the bind read-only, which protects shared data from being changed by mistake.</p>
@@ -831,7 +831,7 @@ background: darkred;
 <span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/containers/ubuntu_latest.sif</span>
 <span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="co">#    If the pull fails or is slow, use the ready-made class copy instead:</span></span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="co">#    SIF=/mnt/clusters/hawker/data/classdata/BIT163/ubuntu_latest.sif</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="co">#    SIF=/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/ubuntu_latest.sif</span></span>
 <span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> <span class="va">${SIF}</span>            <span class="co"># a single file: this is the whole container image</span></span>
 <span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
@@ -870,7 +870,7 @@ background: darkred;
 <li>Run <code>apptainer shell ${SIF}</code> (without <code>--contain</code>) and type <code>ls ~</code>. Exit, then repeat with <code>--contain</code>. What changed, and why does the HPC team recommend <code>--contain</code>?</li>
 <li>Try <code>touch /test.txt</code> inside the container. Why does it fail?</li>
 <li>Use <code>apptainer inspect ${SIF}</code> and <code>apptainer inspect -r ${SIF}</code> to see the image’s labels and the command it runs by default.</li>
-<li>Bind the course reads into the container with <code>-B /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads:/data:ro</code> and use <code>ls /data</code> and <code>zcat /data/SRR12478185_1.fastq.gz | head -8</code> to look at the first two reads. Then try to <code>touch /data/test.txt</code>. Why does it fail?</li>
+<li>Bind the course reads into the container with <code>-B /mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads:/data:ro</code> and use <code>ls /data</code> and <code>zcat /data/SRR12478185_1.fastq.gz | head -8</code> to look at the first two reads. Then try to <code>touch /data/test.txt</code>. Why does it fail?</li>
 </ol>
 </div>
 </section>

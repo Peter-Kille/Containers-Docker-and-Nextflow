@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Prof.&nbsp;Peter Kille">
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-13">
 
 <title>Extension: becoming a Nextflow developer</title>
 <style>
@@ -173,7 +173,7 @@ background: darkred;
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">December 6, 2026</p>
+        <p class="date">December 13, 2026</p>
       </div>
     </div>
     
@@ -232,7 +232,7 @@ background: darkred;
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./2.2_galaxy_singularity_depot.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Trimming and mapping with containers</span></a>
+ <span class="menu-text">Mapping, quantification and QC with containers</span></a>
   </div>
 </li>
       </ul>
@@ -395,7 +395,7 @@ background: darkred;
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">//</span> ce_fastp.nf: run the MRC-CLIMB fastp module on one C. elegans sample</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">include</span> { fastp } from <span class="st">'./modules/fastp.nf'</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">params.reads</span>      = <span class="st">'/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_{1,2}.fastq.gz'</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">params.reads</span>      = <span class="st">'/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_{1,2}.fastq.gz'</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">params.output_dir</span> = <span class="st">'results_fastp'</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="ex">workflow</span> {</span>
@@ -410,7 +410,7 @@ background: darkred;
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run ce_fastp.nf <span class="at">-with-apptainer</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> results_fastp/<span class="pp">*</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><code>SRR12478185</code> is sample <code>L3_Cd_0_rep1</code> (see the metadata table in 3.1). To trim all six samples, change the pattern to <code>'/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*_{1,2}.fastq.gz'</code>.</p>
+<p><code>SRR12478185</code> is sample <code>L3_Cd_0_rep1</code> (see the metadata table in 3.1). To trim all six samples, change the pattern to <code>'/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*_{1,2}.fastq.gz'</code>.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -444,7 +444,7 @@ Note
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">//</span> main.nf: FastQC <span class="at">-</span><span class="op">&gt;</span> fastp <span class="at">-</span><span class="op">&gt;</span> MultiQC for paired-end reads</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">params.reads</span>  = <span class="st">"/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*_{1,2}.fastq.gz"</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">params.reads</span>  = <span class="st">"/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*_{1,2}.fastq.gz"</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="ex">params.outdir</span> = <span class="st">"results"</span></span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="ex">process</span> FASTQC {</span>
@@ -522,7 +522,7 @@ Note
 <p>The FastQC image is the one you used by hand in 1.1. The fastp and MultiQC images are the same ones nf-core/rnaseq 3.28.0 uses.</p>
 <p>A <code>container</code> can also be a <code>.sif</code> file that is already on disk. The class data area holds ready made images, so you could write:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>    <span class="ex">container</span> <span class="st">'/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>    <span class="ex">container</span> <span class="st">'/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/fastqc_0.13.0.sif'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Nextflow then uses that file directly instead of downloading anything. This is quicker and works without internet access, but the pipeline now only runs where that path exists. A registry name works anywhere.</p>
 <p>Run it on the course data, using the Slurm settings from 3.1:</p>
@@ -532,14 +532,14 @@ Note
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">-c</span> ../rnaseq_nf/gomphus.config <span class="dt">\</span></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">--outdir</span> results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>By default <code>params.reads</code> points at the six <em>C. elegans</em> cadmium samples from 3.1, so you do not need <code>--reads</code>. To try the pipeline quickly on a single sample first, add <code>--reads '/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_{1,2}.fastq.gz'</code>. Keep the single quotes, so that Nextflow, not the shell, expands the wildcard.</p>
+<p>By default <code>params.reads</code> points at the six <em>C. elegans</em> cadmium samples from 3.1, so you do not need <code>--reads</code>. To try the pipeline quickly on a single sample first, add <code>--reads '/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_{1,2}.fastq.gz'</code>. Keep the single quotes, so that Nextflow, not the shell, expands the wildcard.</p>
 <p>Then try <code>-resume</code>: run the same command again with <code>-resume</code> added and watch every task report as cached.</p>
 <div class="greeting message" style="color: red;">
 <p>Extend your pipeline.</p>
 <ul>
 <li>Make FastQC also run on the <strong>trimmed</strong> reads (hint: <code>FASTQC</code> can only be called once by name; look up <code>include ... as</code> in the Nextflow documentation, or feed it a mixed channel).</li>
-<li>Add processes that build a HISAT2 index of the <em>C. elegans</em> genome (<code>/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa</code>) and map the trimmed reads to it, as you did by hand in section 2. Use the ready made image <code>/mnt/clusters/hawker/data/classdata/BIT163/hisat2_2.2.3.sif</code>. Hint: build the index once and feed it to every mapping task.</li>
-<li>Your outputs are named by SRA run (<code>SRR12478185</code>…). Use the metadata file <code>/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt</code> to name them by <code>Sample_ID</code> (<code>L3_Cd_0_rep1</code>…) instead. Hint: <code>channel.fromPath(...).splitCsv(header: true, sep: '\t')</code>, then <code>join</code> with the reads channel.</li>
+<li>Add processes that build a STAR index of the <em>C. elegans</em> genome (<code>/mnt/clusters/sponsa/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa</code>, with the GTF <code>Caenorhabditis_elegans.WBcel235.112.gtf</code> from the same folder) and map the trimmed reads to it, as you did by hand in section 2. Use the ready made image <code>/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/star_2.7.11b--h5814d7d_9.sif</code>, and give the mapping process at least 32 GB of memory with the <code>memory</code> directive. Hint: build the index once and feed it to every mapping task.</li>
+<li>Your outputs are named by SRA run (<code>SRR12478185</code>…). Use the metadata file <code>/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt</code> to name them by <code>Sample_ID</code> (<code>L3_Cd_0_rep1</code>…) instead. Hint: <code>channel.fromPath(...).splitCsv(header: true, sep: '\t')</code>, then <code>join</code> with the reads channel.</li>
 <li>Add <code>-with-report report.html -with-timeline timeline.html</code> to your command. Which process used the most memory?</li>
 </ul>
 </div>

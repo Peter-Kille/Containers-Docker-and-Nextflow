@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Prof.&nbsp;Peter Kille">
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-13">
 
 <title>Nextflow and nf-core: running nf-core/rnaseq</title>
 <style>
@@ -173,7 +173,7 @@ background: darkred;
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">December 6, 2026</p>
+        <p class="date">December 13, 2026</p>
       </div>
     </div>
     
@@ -232,7 +232,7 @@ background: darkred;
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./2.2_galaxy_singularity_depot.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Trimming and mapping with containers</span></a>
+ <span class="menu-text">Mapping, quantification and QC with containers</span></a>
   </div>
 </li>
       </ul>
@@ -318,7 +318,7 @@ background: darkred;
 <p>So far you have run each step of a bulk RNA-seq analysis by hand, one container at a time:</p>
 <ol type="1">
 <li><strong>Quality control</strong> with FastQC (session 1.1)</li>
-<li><strong>Trimming</strong> adapters and low quality bases, then <strong>mapping</strong> reads to a reference genome (section 2)</li>
+<li><strong>Trimming</strong> adapters and low quality bases, <strong>mapping</strong> reads to a reference genome with STAR, <strong>quantifying</strong> expression with RSEM and checking the alignments with Picard and RustQC (section 2)</li>
 </ol>
 <p>That works for two samples. It does not work well for forty samples, or when you need to rerun everything six months later with exactly the same software. You would have to keep track of which container ran which step, on which files, with which options, and restart by hand whenever a job failed.</p>
 <p>A <strong>workflow manager</strong> does that bookkeeping for you. In this session you will use <strong>Nextflow</strong>, and a community pipeline written in Nextflow, <strong>nf-core/rnaseq</strong>, to run QC, trimming, mapping and quantification in one go, with every step in its own container.</p>
@@ -480,18 +480,24 @@ Tip
 <td><code>--remove_ribo_rna</code></td>
 </tr>
 <tr class="odd">
-<td>(not done by hand)</td>
+<td>Quantification with RSEM (section 2)</td>
 <td>Gene and transcript quantification</td>
 <td>Salmon (using STAR alignments)</td>
-<td><code>--aligner star_rsem</code></td>
+<td><code>--aligner star_rsem</code> (STAR then RSEM, as you did by hand)</td>
 </tr>
 <tr class="even">
-<td>(not done by hand)</td>
-<td>Alignment QC</td>
-<td>RSeQC, Qualimap, dupRadar, Preseq, Picard</td>
-<td><code>--skip_qc</code></td>
+<td>Picard MarkDuplicates (section 2)</td>
+<td>Duplicate marking</td>
+<td>Picard MarkDuplicates</td>
+<td><code>--skip_markduplicates</code></td>
 </tr>
 <tr class="odd">
+<td>RustQC (section 2)</td>
+<td>Alignment QC</td>
+<td>RSeQC, Qualimap, dupRadar, Preseq, samtools</td>
+<td><code>--use_rustqc</code> (experimental: RustQC replaces these tools), <code>--skip_qc</code></td>
+</tr>
+<tr class="even">
 <td>Looking at each report</td>
 <td>One combined report</td>
 <td>MultiQC</td>
@@ -807,7 +813,7 @@ Tip
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>For instructors:</strong> download the pipeline once into the class data area, for example <code>/mnt/clusters/hawker/data/classdata/BIT163/nf-core-rnaseq_3.28.0</code>, and have students run it from there. Every student then uses identical containers, nobody waits for downloads during the session, and it works even if the compute nodes cannot reach the internet.</p>
+<p><strong>For instructors:</strong> download the pipeline once into the class data area, for example <code>/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/nf-core-rnaseq_3.28.0</code>, and have students run it from there. Every student then uses identical containers, nobody waits for downloads during the session, and it works even if the compute nodes cannot reach the internet.</p>
 </div>
 </div>
 </section>
@@ -853,7 +859,7 @@ Tip
 <p>The example experiment asks how the nematode <em>Caenorhabditis elegans</em> responds to the toxic metal <strong>cadmium (Cd)</strong>. Worms at the <strong>L3 larval stage</strong> were exposed to cadmium at dose <strong>0</strong> (control) or dose <strong>20</strong>, with <strong>three biological replicates</strong> per dose. RNA was extracted from each replicate and sequenced as paired-end reads on an Illumina HiSeq 2500 (BioProject <a href="https://www.ebi.ac.uk/ena/browser/view/PRJNA658134">PRJNA658134</a>). Comparing the two doses with DESeq2 later shows which genes are switched on or off by cadmium.</p>
 <p>The experimental design is described in a metadata file next to the reads:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> C_elegansL3_Cd_metadata.txt     <span class="co"># one row per sample: Sample_ID, SRA run, Stage, Chemical, Dose, Replicate</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> Ce_rawreads                  <span class="co"># SRRxxxxxxxx_1.fastq.gz and SRRxxxxxxxx_2.fastq.gz for each sample</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -908,17 +914,17 @@ Tip
 <p>We use the <code>Sample_ID</code> as the sample name, rather than the SRA run accession. The MultiQC report and the DESeq2 plots are then much easier to read, and the names match the metadata you will use for differential expression. The full samplesheet is:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sample,fastq_1,fastq_2,strandedness</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_0_rep1,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_2.fastq.gz,auto</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_0_rep2,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478186_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478186_2.fastq.gz,auto</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_0_rep3,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478187_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478187_2.fastq.gz,auto</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_20_rep1,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478191_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478191_2.fastq.gz,auto</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_20_rep2,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478192_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478192_2.fastq.gz,auto</span></span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_20_rep3,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478193_1.fastq.gz,/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478193_2.fastq.gz,auto</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_0_rep1,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_1.fastq.gz,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_2.fastq.gz,auto</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_0_rep2,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478186_1.fastq.gz,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478186_2.fastq.gz,auto</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_0_rep3,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478187_1.fastq.gz,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478187_2.fastq.gz,auto</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_20_rep1,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478191_1.fastq.gz,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478191_2.fastq.gz,auto</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_20_rep2,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478192_1.fastq.gz,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478192_2.fastq.gz,auto</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="ex">L3_Cd_20_rep3,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478193_1.fastq.gz,/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478193_2.fastq.gz,auto</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Save this as <code>samplesheet.csv</code> in <code>/mnt/scratch/${USER}/rnaseq_nf</code>. You can type it in an editor such as <code>nano</code>, or build it straight from the metadata file, which avoids typing mistakes:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/rnaseq_nf</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="va">RNASEQ_DATA</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="va">RNASEQ_DATA</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="va">READS</span><span class="op">=</span><span class="va">${RNASEQ_DATA}</span>/Ce_rawreads</span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"sample,fastq_1,fastq_2,strandedness"</span> <span class="op">&gt;</span> samplesheet.csv</span>
@@ -936,7 +942,7 @@ Tip
 <h2 class="anchored" data-anchor-id="the-reference-genome">2. The reference genome</h2>
 <p>The class data area already holds the <em>C. elegans</em> reference genome (WormBase WBcel235) and its Ensembl release 112 gene annotation:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="va">REFS</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="va">REFS</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/REFS/Celegens_genome_star</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> <span class="va">${REFS}</span></span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa   genome sequence (FASTA)</span></span>
 <span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Caenorhabditis_elegans.WBcel235.112.gtf              gene annotation (GTF)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -975,11 +981,13 @@ Note
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">input:</span> <span class="st">'/mnt/scratch/&lt;username&gt;/rnaseq_nf/samplesheet.csv'</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">outdir:</span> <span class="st">'/mnt/scratch/&lt;username&gt;/rnaseq_nf/results'</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">fasta:</span> <span class="st">'/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa'</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="ex">gtf:</span> <span class="st">'/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.112.gtf'</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">fasta:</span> <span class="st">'/mnt/clusters/sponsa/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa'</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="ex">gtf:</span> <span class="st">'/mnt/clusters/sponsa/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.112.gtf'</span></span>
 <span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="ex">save_reference:</span> true</span>
 <span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="co"># aligner: 'star_salmon'   # the default</span></span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="co"># trimmer: 'fastp'         # uncomment to use fastp instead of Trim Galore!</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="co"># aligner: 'star_rsem'     # uncomment to quantify with RSEM, as you did in section 2</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="co"># use_rustqc: true         # uncomment to use RustQC for alignment QC, as in section 2 (experimental)</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="co"># trimmer: 'fastp'         # uncomment to use fastp instead of Trim Galore!</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Replace <code>&lt;username&gt;</code> with your own username (run <code>echo ${USER}</code> to see it): a YAML file does not expand shell variables such as <code>${USER}</code>.</p>
 <p>The nf-core documentation warns: pass parameters with <code>-params-file</code>, never inside a <code>-c</code> config file.</p>

@@ -1,0 +1,277 @@
+---
+title-block-style: default
+title-block-banner: darkred
+title-block-banner-color: white
+title: "Extension: becoming a Nextflow developer"
+subtitle: "From running pipelines to writing your own"
+author: "Prof. Peter Kille"
+date: today
+affiliation: "Cardiff University"
+---
+
+<body style="background-color:gray99;">
+
+```{r include=FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+![](Images/logo.jpg){width="10%"}
+
+# Why write your own pipeline?
+
+In 3.1 you **ran** a pipeline that other people wrote. nf-core/rnaseq covers standard bulk RNA-seq very well, but sooner or later you will want to chain together tools that no community pipeline joins up, or add a step of your own. This extension gives you a short route from user to developer. It is optional and self paced.
+
+You will:
+
+1. look at how a Nextflow **module** is written, using the small, readable [MRC-CLIMB/modules](https://github.com/MRC-CLIMB/modules) collection
+2. write a three step pipeline of your own (FastQC → fastp → MultiQC), with every step in a container
+3. see the tools the nf-core community uses to build pipelines at scale: **nf-core tools** and **nf-test**
+
+# 1. Learn from a simple module collection: MRC-CLIMB/modules
+
+[MRC-CLIMB/modules](https://github.com/MRC-CLIMB/modules) is a set of Nextflow modules written for the CLIMB-BIG-DATA platform, a UK cloud for microbial bioinformatics. Each module is one short file that wraps one tool, and each is tested automatically on GitHub. Because the modules are small, they are a good place to see how Nextflow pipelines are put together before tackling the much larger nf-core code.
+
+The repository is laid out like this:
+
+| Folder | Contents |
+|---|---|
+| `modules/` | one file per tool: `fastp.nf`, `trimgalore.nf`, `trimmomatic.nf`, `kraken2.nf`, `shovill.nf` and others |
+| `tests/` | a tiny workflow for each module that runs it on test data |
+| `test-datasets/` | small processes that download test data (for example FASTQ files from the ENA) |
+| `test-pipeline/` | an example pipeline joining modules together: download reads → Trim Galore! → Shovill assembly |
+| `.github/workflows/` | GitHub Actions that run the tests whenever a module changes |
+
+Open [`modules/fastp.nf`](https://github.com/MRC-CLIMB/modules/blob/main/modules/fastp.nf) and [`modules/trimgalore.nf`](https://github.com/MRC-CLIMB/modules/blob/main/modules/trimgalore.nf). You will recognise the two trimmers from section 2. Each module is a single Nextflow **process** with the same parts:
+
+| Part | What it does |
+|---|---|
+| `tag` | labels each task with the sample name in the progress display |
+| `cpus`, `memory` | the resources each task asks for (a Slurm request when run on the HPC) |
+| `container` | the exact image the tool runs in, so no software needs installing |
+| `publishDir` | which outputs are copied to the results folder |
+| `input:` / `output:` | what the process takes in and hands on to the next step |
+| `script:` | the command line, as you would type it yourself |
+
+Then open [`test-pipeline/main.nf`](https://github.com/MRC-CLIMB/modules/blob/main/test-pipeline/main.nf). The whole pipeline is a few lines: it `include`s three modules and passes the output of each into the next. That is all a Nextflow workflow is.
+
+## Try it on the HPC
+
+```{bash}
+srun -p epyc -c 2 --mem=8G --time=02:00:00 --pty bash
+module load Apptainer/1.5.1-GCCcore-14.3.0
+module load Nextflow/26.10.7
+
+cd /mnt/scratch/${USER}
+git clone https://github.com/MRC-CLIMB/modules.git climb_modules
+cd climb_modules
+
+```
+
+The repository's own tests download bacterial (*Mycobacterium tuberculosis*) reads. Instead, we will reuse its fastp module on our *C. elegans* cadmium data. This is exactly what modules are for: someone else's process, your data. Save this as `ce_fastp.nf` inside `climb_modules`:
+
+```{bash}
+// ce_fastp.nf: run the MRC-CLIMB fastp module on one C. elegans sample
+include { fastp } from './modules/fastp.nf'
+
+params.reads      = '/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_{1,2}.fastq.gz'
+params.output_dir = 'results_fastp'
+
+workflow {
+    // fromFilePairs gives [ id, [read1, read2] ]; the module wants [ id, read1, read2 ]
+    reads_ch = channel.fromFilePairs(params.reads, checkIfExists: true)
+        .map { id, reads -> tuple(id, reads[0], reads[1]) }
+
+    fastp(reads_ch)
+}
+```
+
+```{bash}
+nextflow run ce_fastp.nf -with-apptainer
+ls results_fastp/*
+```
+
+`SRR12478185` is sample `L3_Cd_0_rep1` (see the metadata table in 3.1). To trim all six samples, change the pattern to `'/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*_{1,2}.fastq.gz'`.
+
+::: callout-note
+This collection was written for an older version of Nextflow. Since version 26.04, Nextflow checks scripts against a stricter version of the language ("strict syntax") by default. Old style code, such as script variables created without `def`, may then stop with an error. If that happens, tell Nextflow to use the old rules for this run:
+
+```{bash}
+NXF_SYNTAX_PARSER=v1 nextflow run ce_fastp.nf -with-apptainer
+```
+
+`nextflow lint modules/fastp.nf` lists exactly what the strict syntax objects to. The line `nextflow.enable.dsl = 2` is also no longer needed, because DSL2 is now the only syntax. Spotting what has changed is a useful exercise, and the current style is described in the [Nextflow documentation](https://docs.seqera.io/nextflow/strict-syntax). [Not yet tested on gomphus.]
+:::
+
+::: {.greeting .message style="color: red;"}
+Explore MRC-CLIMB/modules.
+
+- Which container image and which version of fastp does `modules/fastp.nf` use? How does this compare with fastp in nf-core/rnaseq 3.28.0 (version 1.4.0)?
+- `fastp.nf` publishes to `params.output_dir`, but `trimgalore.nf` and `test-pipeline/nextflow.config` use `params.outputDir`. What would happen if you combined these two modules in one pipeline? How would you fix it?
+- Which fastp quality options does the module hard code in its `script:` block? Why is hard coding options a problem for a module that other people will reuse?
+:::
+
+# 2. Write your own mini RNA-seq QC pipeline
+
+Now write a pipeline that does the first steps of section 2 for every sample at once: FastQC on raw reads, trimming with fastp, then one MultiQC report. Make a new folder and save the following as `main.nf`:
+
+```{bash}
+// main.nf: FastQC -> fastp -> MultiQC for paired-end reads
+
+params.reads  = "/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*_{1,2}.fastq.gz"
+params.outdir = "results"
+
+process FASTQC {
+    tag "$sample"
+    cpus 2
+    memory '4 GB'
+    container 'quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0'
+    publishDir "${params.outdir}/fastqc", mode: 'copy'
+
+    input:
+    tuple val(sample), path(reads)
+
+    output:
+    path "*_fastqc.{zip,html}"
+
+    script:
+    """
+    fastqc --threads ${task.cpus} ${reads}
+    """
+}
+
+process FASTP {
+    tag "$sample"
+    cpus 4
+    memory '8 GB'
+    container 'community.wave.seqera.io/library/fastp:1.4.0--df415eab5e33cb11'
+    publishDir "${params.outdir}/fastp", mode: 'copy', pattern: '*.{json,html}'
+
+    input:
+    tuple val(sample), path(reads)
+
+    output:
+    tuple val(sample), path("${sample}_R{1,2}.trimmed.fastq.gz"), emit: reads
+    path "${sample}.fastp.json", emit: json
+    path "${sample}.fastp.html"
+
+    script:
+    """
+    fastp \\
+        --in1 ${reads[0]} --in2 ${reads[1]} \\
+        --out1 ${sample}_R1.trimmed.fastq.gz --out2 ${sample}_R2.trimmed.fastq.gz \\
+        --detect_adapter_for_pe \\
+        --thread ${task.cpus} \\
+        --json ${sample}.fastp.json --html ${sample}.fastp.html
+    """
+}
+
+process MULTIQC {
+    container 'community.wave.seqera.io/library/multiqc:1.35--c17fb751507e9dfc'
+    publishDir "${params.outdir}/multiqc", mode: 'copy'
+
+    input:
+    path qc_files
+
+    output:
+    path "multiqc_report.html"
+
+    script:
+    """
+    multiqc .
+    """
+}
+
+workflow {
+    // pairs of files, e.g. [ "SRR12478185", [SRR12478185_1.fastq.gz, SRR12478185_2.fastq.gz] ]
+    reads_ch = channel.fromFilePairs(params.reads, checkIfExists: true)
+
+    FASTQC(reads_ch)
+    FASTP(reads_ch)
+
+    // gather every QC file from every sample into one MultiQC run
+    MULTIQC( FASTQC.out.mix(FASTP.out.json).collect() )
+}
+```
+
+The FastQC image is the one you used by hand in 1.1. The fastp and MultiQC images are the same ones nf-core/rnaseq 3.28.0 uses.
+
+A `container` can also be a `.sif` file that is already on disk. The class data area holds ready made images, so you could write:
+
+```{bash}
+    container '/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif'
+```
+
+Nextflow then uses that file directly instead of downloading anything. This is quicker and works without internet access, but the pipeline now only runs where that path exists. A registry name works anywhere.
+
+Run it on the course data, using the Slurm settings from 3.1:
+
+```{bash}
+nextflow run main.nf \
+    -with-apptainer \
+    -c ../rnaseq_nf/gomphus.config \
+    --outdir results
+```
+
+By default `params.reads` points at the six *C. elegans* cadmium samples from 3.1, so you do not need `--reads`. To try the pipeline quickly on a single sample first, add `--reads '/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_{1,2}.fastq.gz'`. Keep the single quotes, so that Nextflow, not the shell, expands the wildcard.
+
+Then try `-resume`: run the same command again with `-resume` added and watch every task report as cached.
+
+::: {.greeting .message style="color: red;"}
+Extend your pipeline.
+
+- Make FastQC also run on the **trimmed** reads (hint: `FASTQC` can only be called once by name; look up `include ... as` in the Nextflow documentation, or feed it a mixed channel).
+- Add processes that build a HISAT2 index of the *C. elegans* genome (`/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa`) and map the trimmed reads to it, as you did by hand in section 2. Use the ready made image `/mnt/clusters/hawker/data/classdata/BIT163/hisat2_2.2.3.sif`. Hint: build the index once and feed it to every mapping task.
+- Your outputs are named by SRA run (`SRR12478185`...). Use the metadata file `/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt` to name them by `Sample_ID` (`L3_Cd_0_rep1`...) instead. Hint: `channel.fromPath(...).splitCsv(header: true, sep: '\t')`, then `join` with the reads channel.
+- Add `-with-report report.html -with-timeline timeline.html` to your command. Which process used the most memory?
+:::
+
+# 3. Developing the nf-core way
+
+When pipelines grow, the nf-core community has tooling that makes them consistent, tested and shareable. A short orientation:
+
+## nf-core tools
+
+[nf-core tools](https://nf-co.re/docs/nf-core-tools) is a command line helper for working with nf-core pipelines and modules. Install it in a Python virtual environment as described in 3.1 (**Optional: install nf-core tools and download the pipeline**), then activate it:
+
+```{bash}
+source /mnt/scratch/${USER}/nf-core/nf-core_env/bin/activate
+
+nf-core pipelines list                  # all nf-core pipelines and their latest releases
+nf-core pipelines create                # start a new pipeline from the nf-core template
+nf-core modules list remote             # browse the 1000+ shared nf-core modules
+nf-core modules install fastp           # add the nf-core fastp module to your pipeline
+nf-core modules create                  # write a new module in the standard layout
+nf-core pipelines lint                  # check your pipeline against nf-core guidelines
+nf-core pipelines download nf-core/rnaseq   # fetch a pipeline and its containers for offline HPC use (see 3.1)
+nf-core pipelines create-params-file nf-core/rnaseq -r 3.28.0   # a commented params file to fill in
+```
+
+Compare an nf-core module, for example [nf-core/modules: fastp](https://github.com/nf-core/modules/tree/master/modules/nf-core/fastp), with the MRC-CLIMB one. Notice how the nf-core version passes sample information as a `meta` map, lets users add options through `ext.args` instead of hard coding them, records the software version, and ships with its own tests and documentation.
+
+## nf-test
+
+[nf-test](https://www.nf-test.com/) is the testing framework nf-core uses. Each module and pipeline has small tests that run it on tiny data and check that the outputs have not changed. This is how a community can update hundreds of modules without breaking pipelines like nf-core/rnaseq.
+
+```{bash}
+curl -fsSL https://get.nf-test.com | bash     # installs the nf-test launcher
+./nf-test init                                 # set up nf-test in your pipeline folder
+./nf-test test tests/                          # run the tests
+```
+
+In MRC-CLIMB/modules the same idea is done more simply: each file in `tests/` runs one module, and GitHub Actions runs it on every change.
+
+## Where to learn more
+
+- **Nextflow training**, free and self paced, from "Hello Nextflow" upwards: <https://training.nextflow.io/>
+- **Nextflow documentation**: <https://www.nextflow.io/docs/latest/>
+- **nf-core developer documentation**: <https://nf-co.re/docs/>
+- **nf-core Slack**, where developers help each other: <https://nf-co.re/join>
+- **MRC-CLIMB/modules**, as a readable starting point: <https://github.com/MRC-CLIMB/modules>
+
+::: {.greeting .message style="color: red;"}
+Use `nf-core modules list remote` (or browse <https://nf-co.re/modules>) to find the nf-core modules for the tools in your mini pipeline (FastQC, fastp, MultiQC, and your aligner).
+
+- Which version of each tool do they use?
+- Open the `tests/` folder of one module. What input data does the test use, and what does it check?
+- Sketch how you would rebuild your mini pipeline from nf-core modules instead of your own processes. What would you gain, and what extra complexity would you take on?
+:::

@@ -229,7 +229,7 @@ This is the difference that most often surprises people who move from one tool t
 You add further directories with `-B` (`--bind`), using the same `host:container` syntax as Docker's `-v`. For example, to make the course's *C. elegans* RNA-seq reads (the raw reads from Session 5) visible inside the container as `/data`, read-only:
 
 ```bash
-READS=/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads
+READS=/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads
 apptainer exec --contain -B ${READS}:/data:ro ubuntu_latest.sif ls -lh /data
 apptainer exec --contain -B ${READS}:/data:ro ubuntu_latest.sif bash -c "zcat /data/SRR12478185_1.fastq.gz | head -4"
 ```
@@ -316,7 +316,7 @@ apptainer pull ubuntu_latest.sif docker://ubuntu:latest
 SIF=/mnt/scratch/${USER}/containers/ubuntu_latest.sif
 
 #    If the pull fails or is slow, use the ready-made class copy instead:
-#    SIF=/mnt/clusters/hawker/data/classdata/BIT163/ubuntu_latest.sif
+#    SIF=/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/ubuntu_latest.sif
 
 ls -lh ${SIF}            # a single file: this is the whole container image
 
@@ -359,7 +359,7 @@ Following the "first look" steps above:
 3. Run `apptainer shell ${SIF}` (without `--contain`) and type `ls ~`. Exit, then repeat with `--contain`. What changed, and why does the HPC team recommend `--contain`?
 4. Try `touch /test.txt` inside the container. Why does it fail?
 5. Use `apptainer inspect ${SIF}` and `apptainer inspect -r ${SIF}` to see the image's labels and the command it runs by default.
-6. Bind the course reads into the container with `-B /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads:/data:ro` and use `ls /data` and `zcat /data/SRR12478185_1.fastq.gz | head -8` to look at the first two reads. Then try to `touch /data/test.txt`. Why does it fail?
+6. Bind the course reads into the container with `-B /mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads:/data:ro` and use `ls /data` and `zcat /data/SRR12478185_1.fastq.gz | head -8` to look at the first two reads. Then try to `touch /data/test.txt`. Why does it fail?
 :::
 
 ## Key points

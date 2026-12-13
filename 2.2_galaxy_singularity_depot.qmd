@@ -2,8 +2,8 @@
 title-block-style: default
 title-block-banner: darkred
 title-block-banner-color: white
-title: "Trimming and mapping with containers"
-subtitle: "fastp, HISAT2, samtools and MultiQC from the Galaxy depot"
+title: "Mapping, quantification and QC with containers"
+subtitle: "fastp, STAR, RSEM, samtools, Picard, RustQC and MultiQC from the Galaxy depot"
 author: "Prof. Peter Kille"
 date: today
 affiliation: "Cardiff University"
@@ -17,21 +17,27 @@ knitr::opts_chunk$set(eval = FALSE)
 
 ![](Images/logo.jpg){width="10%"}
 
-# Trimming and mapping with containers
+# Mapping, quantification and QC with containers
 
 In **1.1** you checked the quality of RNA-seq reads with FastQC. In **2.0** you found, pulled and checked containers for the next steps. Now you will join them into the first part of a bulk RNA-seq analysis, running every tool from its own container:
 
 ```{bash}
-raw FASTQ ──> fastp ──> trimmed FASTQ ──> HISAT2 ──> samtools ──> sorted, indexed BAM
-               │                            │           │
-               └──────── logs ──────────────┴───────────┴──> MultiQC report
+raw FASTQ ──> fastp ──> trimmed FASTQ ──> STAR ──┬──> genome BAM ──> samtools sort ──> Picard MarkDuplicates ──> RustQC
+               │                            │    │                                         │                     │
+               │                            │    └──> transcriptome BAM ──> RSEM ──> gene and transcript counts  │
+               │                            │                                │                 │                 │
+               └──────── logs ──────────────┴────────────────────────────────┴─────────────────┴─────────────────┴──> MultiQC report
 ```
+
+This is the same route that nf-core/rnaseq takes with `--aligner star_rsem --use_rustqc`, which you will run in section 3.
 
 By the end of this practical you should be able to:
 
 - trim paired end RNA-seq reads with fastp
-- build a HISAT2 index and map reads to a reference genome
+- build a STAR index and map reads to a reference genome
 - pass data from one container to another through a pipe
+- quantify gene and transcript expression with RSEM
+- mark duplicates with Picard and run alignment QC with RustQC
 - collect the results of every step into one MultiQC report
 - run the whole thing as a Slurm batch job
 
@@ -41,24 +47,29 @@ You will also see why this quickly becomes tedious, which is the reason for the 
 
 You should already have these in `$SCRATCH/containers` from 2.0. If not, download them now with `search_singularity.sh` (see 2.0) or with `curl`.
 
-Prebuilt copies of some course containers are also kept in the class folder `/mnt/clusters/hawker/data/classdata/BIT163`, including FastQC and HISAT2. You can use these instead of pulling your own:
+Prebuilt copies of the course containers are also kept in the class folder `/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers`. You can use these instead of pulling your own:
 
 ```{bash}
-ls /mnt/clusters/hawker/data/classdata/BIT163/*.sif
+ls /mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/*.sif
 ```
 
 The table lists the tags you would pull yourself:
 
-| Tool | `.sif` file | Galaxy depot / quay.io tag |
-|---|---|---|
-| fastp | `fastp_1.4.0.sif` | `fastp:1.4.0--h43da1c4_0` |
-| HISAT2 | `hisat2_2.2.3--h8471819_1.sif` | `hisat2:2.2.3--h8471819_1` |
-| samtools | `samtools_1.25--h9dcdb79_0.sif` | `samtools:1.25--h9dcdb79_0` |
-| MultiQC | `multiqc_1.35--pyhdfd78af_2.sif` | `multiqc:1.35--pyhdfd78af_2` |
+| Tool | Step | `.sif` file | Source tag |
+|---|---|---|---|
+| fastp | trimming | `fastp_1.4.0.sif` | Galaxy depot / quay.io `fastp:1.4.0--h43da1c4_0` |
+| STAR | mapping | `star_2.7.11b--h5814d7d_9.sif` | Galaxy depot / quay.io `star:2.7.11b--h5814d7d_9` |
+| samtools | sorting and indexing | `samtools_1.25--h9dcdb79_0.sif` | Galaxy depot / quay.io `samtools:1.25--h9dcdb79_0` |
+| RSEM | quantification | `rsem_1.3.3--pl5321h077b44d_12.sif` | Galaxy depot / quay.io `rsem:1.3.3--pl5321h077b44d_12` |
+| Picard | duplicate marking | `picard_3.5.0--hdfd78af_1.sif` | Galaxy depot / quay.io `picard:3.5.0--hdfd78af_1` |
+| RustQC | alignment QC | `rustqc_0.2.1.sif` | Seqera Containers `community.wave.seqera.io/library/rustqc:0.2.1--00df1502b490e005` (see 2.0 for why not the depot copy) |
+| MultiQC | reporting | `multiqc_1.35--pyhdfd78af_2.sif` | Galaxy depot / quay.io `multiqc:1.35--pyhdfd78af_2` |
 
-These were the newest tags on quay.io on 5 December 2026. If you have different versions, change the file names below.
+These were the newest tags on 13 December 2026. If you have different versions, change the file names below.
 
 ## Set up
+
+STAR needs more memory than the other tools, so ask for 8 cores and 32 GB.
 
 ```{bash}
 # log in first, from your own computer: ssh <username>@gomphus-login.bios.cf.ac.uk
@@ -66,16 +77,19 @@ These were the newest tags on quay.io on 5 December 2026. If you have different 
 PARTITION=epyc
 SCRATCH=/mnt/scratch/${USER}
 
-srun -c 4 --mem=16G -p $PARTITION --pty bash
+srun -c 8 --mem=32G -p $PARTITION --pty bash
 module load Apptainer/1.5.1-GCCcore-14.3.0
 
 # short names for the containers
 C=$SCRATCH/containers
+# or use the prebuilt course copies instead of your own downloads:
+# C=/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers
 FASTP=$C/fastp_1.4.0.sif
-HISAT2=$C/hisat2_2.2.3--h8471819_1.sif
-# or use the prebuilt course copy instead of your own download:
-# HISAT2=/mnt/clusters/hawker/data/classdata/BIT163/hisat2_2.2.3.sif
+STAR=$C/star_2.7.11b--h5814d7d_9.sif
 SAMTOOLS=$C/samtools_1.25--h9dcdb79_0.sif
+RSEM=$C/rsem_1.3.3--pl5321h077b44d_12.sif
+PICARD=$C/picard_3.5.0--hdfd78af_1.sif
+RUSTQC=$C/rustqc_0.2.1.sif
 MULTIQC=$C/multiqc_1.35--pyhdfd78af_2.sif
 
 # a shortcut for "run this command in a container, with the current folder bound"
@@ -86,14 +100,14 @@ The `run` function saves typing: `run $FASTP fastp --version` is the same as `ap
 
 ## Example data
 
-The example data are paired end RNA-seq reads from *Caenorhabditis elegans*, mapped to the WBcel235 reference genome (Ensembl release 112). The *C. elegans* genome is only about 100 Mb, so building an index and mapping take minutes rather than hours. The reads and genome are in the shared class folders, which are read only, so you copy them into your own scratch folder and build the index there.
+The example data are paired end RNA-seq reads from *Caenorhabditis elegans*, mapped to the WBcel235 reference genome with the Ensembl release 112 gene annotation. The *C. elegans* genome is only about 100 Mb, so building an index and mapping take minutes rather than hours. The reads and genome are in the shared class folders, which are read only, so you copy them into your own scratch folder and build the indexes there.
 
 ```{bash}
 mkdir -p $SCRATCH/rnaseq_demo && cd $SCRATCH/rnaseq_demo
-mkdir -p data ref trimmed aligned qc
+mkdir -p data ref trimmed aligned quant qc tmp
 
-READS=/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads
-REFS=/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star
+READS=/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads
+REFS=/mnt/clusters/sponsa/data/classdata/REFS/Celegens_genome_star
 
 ls $READS
 cp $READS/* data/
@@ -107,7 +121,7 @@ ls data ref
 
 There are six samples (SRR12478185, SRR12478186, SRR12478187, SRR12478191, SRR12478192 and SRR12478193). Each has two files, `<sample>_1.fastq.gz` (read 1) and `<sample>_2.fastq.gz` (read 2), because the reads are paired end.
 
-The samples are *C. elegans* L3 larvae exposed to cadmium (Cd) at dose 0 (controls SRR12478185 to 87, `L3_Cd_0_rep1` to `rep3`) or dose 20 (SRR12478191 to 93, `L3_Cd_20_rep1` to `rep3`), with three replicates each. The full sample table is in `/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt`.
+The samples are *C. elegans* L3 larvae exposed to cadmium (Cd) at dose 0 (controls SRR12478185 to 87, `L3_Cd_0_rep1` to `rep3`) or dose 20 (SRR12478191 to 93, `L3_Cd_20_rep1` to `rep3`), with three replicates each. The full sample table is in `/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt`.
 
 # Step 1: Trim reads with fastp
 
@@ -123,7 +137,7 @@ run $FASTP fastp \
   -i data/${S}_1.fastq.gz -I data/${S}_2.fastq.gz \
   -o trimmed/${S}_1.fastq.gz -O trimmed/${S}_2.fastq.gz \
   --detect_adapter_for_pe \
-  -w 4 \
+  -w 8 \
   -j qc/${S}.fastp.json -h qc/${S}.fastp.html
 ```
 
@@ -132,7 +146,7 @@ run $FASTP fastp \
 | `-i`, `-I` | input read 1 and read 2 |
 | `-o`, `-O` | trimmed output read 1 and read 2 |
 | `--detect_adapter_for_pe` | look for adapters in paired end reads by sequence as well as by read overlap |
-| `-w 4` | use 4 threads |
+| `-w 8` | use 8 threads |
 | `-j`, `-h` | JSON report (read by MultiQC) and HTML report (for you) |
 
 fastp prints a summary to the screen. Copy `qc/${S}.fastp.html` to your computer (as in 1.1) and open it.
@@ -145,67 +159,197 @@ Trim Galore (`quay.io/biocontainers/trim-galore`) is a widely used alternative, 
 - Run FastQC from 1.1 on the trimmed reads. Compare the "Adapter Content" and "Per base sequence quality" modules with the report on the raw reads.
 :::
 
-# Step 2: Build a HISAT2 index
+# Step 2: Build the STAR and RSEM indexes
 
-Before mapping, HISAT2 needs an **index** of the reference genome: a compressed structure that lets it find where each read matches quickly. You build it once per genome and reuse it.
+Before mapping, STAR needs an **index** of the reference genome: a structure that lets it find where each read matches quickly. Giving STAR the gene annotation as well lets it build a database of known splice junctions, which improves mapping across introns. You build the index once per genome and reuse it.
 
 ```{bash}
 cd $SCRATCH/rnaseq_demo
-mkdir -p ref/hisat2_index
+mkdir -p ref/star_index
 
-run $HISAT2 hisat2-build -p 4 ref/genome.fa ref/hisat2_index/genome
+run $STAR STAR --runMode genomeGenerate \
+  --runThreadN 8 \
+  --genomeDir ref/star_index \
+  --genomeFastaFiles ref/genome.fa \
+  --sjdbGTFfile ref/genes.gtf \
+  --sjdbOverhang 100 \
+  --genomeSAindexNbases 12 \
+  --outFileNamePrefix ref/star_index/
 
-ls ref/hisat2_index
-# genome.1.ht2  genome.2.ht2  ...  genome.8.ht2
+ls ref/star_index
+# Genome  SA  SAindex  chrName.txt  sjdbList.out.tab  ...
 ```
 
-`ref/hisat2_index/genome` is the index **prefix** you give to HISAT2 in the next step. For *C. elegans* this takes a few minutes. For a whole mammalian genome it takes hours and a lot of memory, which is why groups usually build an index once and share it.
+| Option | Meaning |
+|---|---|
+| `--sjdbGTFfile` | gene annotation used to build the splice junction database |
+| `--sjdbOverhang 100` | read length minus 1. 100 works well for most read lengths |
+| `--genomeSAindexNbases 12` | must be smaller for small genomes: about log2(genome length)/2 - 1, which is 12 for the 100 Mb *C. elegans* genome (the default 14 is for human) |
 
-# Step 3: Map reads and sort the alignments
+RSEM quantifies expression against the **transcripts**, not the genome, so it needs its own reference. `rsem-prepare-reference` extracts every transcript sequence from the genome using the GTF:
 
-HISAT2 writes alignments in SAM format, a large text file. samtools sorts them by position and saves them as a compressed BAM file. Rather than write the SAM file to disk, we **pipe** HISAT2's output straight into samtools.
+```{bash}
+mkdir -p ref/rsem
+run $RSEM rsem-prepare-reference -p 8 --gtf ref/genes.gtf ref/genome.fa ref/rsem/genome
 
-The two tools are in different containers. That is not a problem: each `apptainer exec` is an ordinary command, and the pipe `|` joins them outside the containers.
+ls ref/rsem
+# genome.grp  genome.idx.fa  genome.seq  genome.ti  genome.transcripts.fa  ...
+```
+
+For *C. elegans* each of these takes a few minutes. For a mammalian genome the STAR index needs about 32 GB of memory and an hour or more, which is why groups usually build an index once and share it.
+
+::: {.greeting .message style="color: red;"}
+- How big is `ref/star_index` compared with `ref/genome.fa` (`du -sh`)? Why does an index take more space than the genome?
+- How many transcripts are in `ref/rsem/genome.transcripts.fa`? (`grep -c '>'`)
+- A STAR index must be used with the same version of STAR that built it. Why is a versioned container helpful here?
+:::
+
+# Step 3: Map reads with STAR and sort the alignments
+
+STAR writes two sets of alignments here:
+
+- alignments to the **genome**, used for viewing in a genome browser and for QC. STAR sends these straight to the screen (`--outStd BAM_Unsorted`), and we **pipe** them into samtools to sort them by position.
+- alignments to the **transcriptome** (`--quantMode TranscriptomeSAM`), written to a file, which RSEM uses to count reads per gene.
+
+STAR and samtools are in different containers. That is not a problem: each `apptainer exec` is an ordinary command, and the pipe `|` joins them outside the containers.
 
 ```{bash}
 cd $SCRATCH/rnaseq_demo
 # S is still set to the first sample from Step 1
 
-run $HISAT2 hisat2 -p 4 \
-  -x ref/hisat2_index/genome \
-  -1 trimmed/${S}_1.fastq.gz -2 trimmed/${S}_2.fastq.gz \
-  2> qc/${S}.hisat2.log \
-| run $SAMTOOLS samtools sort -@ 4 -o aligned/${S}.sorted.bam -
+run $STAR STAR --runThreadN 8 \
+  --genomeDir ref/star_index \
+  --readFilesIn trimmed/${S}_1.fastq.gz trimmed/${S}_2.fastq.gz \
+  --readFilesCommand zcat \
+  --outFileNamePrefix aligned/${S}_ \
+  --outSAMtype BAM Unsorted \
+  --outStd BAM_Unsorted \
+  --quantMode TranscriptomeSAM \
+| run $SAMTOOLS samtools sort -@ 8 -o aligned/${S}.sorted.bam -
 
 run $SAMTOOLS samtools index aligned/${S}.sorted.bam
+ls aligned
 ```
 
-- `-x` is the index prefix, `-1` and `-2` are the trimmed reads.
-- HISAT2 writes its alignment summary to the screen's error stream, so `2> qc/${S}.hisat2.log` saves it for MultiQC.
+| Option | Meaning |
+|---|---|
+| `--readFilesIn` | trimmed read 1 and read 2 |
+| `--readFilesCommand zcat` | the reads are gzipped, so unzip them as they are read |
+| `--outFileNamePrefix` | start of every output file name |
+| `--outSAMtype BAM Unsorted` and `--outStd BAM_Unsorted` | write the genome alignments as BAM to the pipe |
+| `--quantMode TranscriptomeSAM` | also write `aligned/${S}_Aligned.toTranscriptome.out.bam` for RSEM |
+
 - The `-` at the end of `samtools sort` means "read from the pipe".
 - `samtools index` makes a `.bai` file so other tools, and genome browsers such as IGV, can jump to any region.
+- STAR writes its alignment summary to `aligned/${S}_Log.final.out`, which MultiQC reads.
 
 Look at the results:
 
 ```{bash}
-cat qc/${S}.hisat2.log
-run $SAMTOOLS samtools flagstat aligned/${S}.sorted.bam > qc/${S}.flagstat.txt
-cat qc/${S}.flagstat.txt
+cat aligned/${S}_Log.final.out
 
 # the first few alignments
 run $SAMTOOLS samtools view aligned/${S}.sorted.bam | head
 ```
 
 ::: {.greeting .message style="color: red;"}
-- What is the overall alignment rate? What fraction of pairs aligned concordantly exactly once?
+- What percentage of reads are uniquely mapped? What percentage mapped to multiple loci?
 - Why might a read align to more than one place?
-- Find a read in the `samtools view` output whose CIGAR string (column 6) contains `N`. What does the `N` mean, and why do RNA-seq reads need a **splice aware** aligner such as HISAT2 or STAR?
-- Why is it better to pipe into `samtools sort` than to write a SAM file first? (Compare the size of a BAM file with what the SAM would be: `run $SAMTOOLS samtools view aligned/${S}.sorted.bam | wc -c`.)
+- Find a read in the `samtools view` output whose CIGAR string (column 6) contains `N`. What does the `N` mean, and why do RNA-seq reads need a **splice aware** aligner such as STAR?
+- Why is it better to pipe into `samtools sort` than to write an unsorted file first?
 :::
 
-# Step 4: Process all samples
+# Step 4: Quantify expression with RSEM
 
-So far we have run one sample. A loop repeats both steps for every sample in `data/`:
+RSEM counts how many reads come from each transcript and gene. A read that matches several transcripts of the same gene (or several genes) is shared out between them using a statistical model, rather than thrown away.
+
+```{bash}
+cd $SCRATCH/rnaseq_demo
+
+run $RSEM rsem-calculate-expression -p 8 \
+  --paired-end \
+  --alignments \
+  --strandedness none \
+  --no-bam-output \
+  aligned/${S}_Aligned.toTranscriptome.out.bam \
+  ref/rsem/genome \
+  quant/${S}
+
+ls quant
+# SRR12478185.genes.results  SRR12478185.isoforms.results  SRR12478185.stat/
+head quant/${S}.genes.results
+```
+
+| Option | Meaning |
+|---|---|
+| `--alignments` | the input is a BAM file of alignments (from STAR), not raw reads |
+| `--strandedness none` | how the library was made. You will check this with RustQC in Step 5 |
+| `--no-bam-output` | do not write another BAM file, to save space |
+| `ref/rsem/genome` | the RSEM reference from Step 2 |
+| `quant/${S}` | start of every output file name |
+
+`genes.results` has one row per gene. `expected_count` is the estimated number of reads, which is what DESeq2 or edgeR need. `TPM` (transcripts per million) is corrected for gene length and sequencing depth, for plotting and comparing genes.
+
+::: {.greeting .message style="color: red;"}
+- Why can `expected_count` contain values that are not whole numbers?
+- Find the metallothionein genes *mtl-1* (WBGene00003473) and *mtl-2* (WBGene00003474), which respond to cadmium. What are their TPM values in this control sample? Predict what you will see in the dose 20 samples.
+- Salmon, the default quantifier in nf-core/rnaseq, also estimates expression from reads matching several transcripts. Find out how it differs from RSEM.
+:::
+
+# Step 5: Alignment QC with Picard and RustQC
+
+Before trusting the counts, check the alignments themselves.
+
+## Mark duplicates with Picard
+
+**Picard MarkDuplicates** finds read pairs that start and end at exactly the same place, which may be PCR copies of the same molecule. It **marks** them in the BAM file rather than removing them, and writes a metrics file that MultiQC reads.
+
+```{bash}
+cd $SCRATCH/rnaseq_demo
+
+run $PICARD picard -Xmx8g MarkDuplicates \
+  --INPUT aligned/${S}.sorted.bam \
+  --OUTPUT aligned/${S}.markdup.bam \
+  --METRICS_FILE qc/${S}.markdup.metrics.txt \
+  --TMP_DIR tmp
+
+run $SAMTOOLS samtools index aligned/${S}.markdup.bam
+grep -A 2 '^LIBRARY' qc/${S}.markdup.metrics.txt
+```
+
+- `-Xmx8g` lets Picard's Java use up to 8 GB of memory.
+- `--TMP_DIR tmp` keeps Picard's temporary files in your bound working folder. With `--contain` the container's own `/tmp` is small.
+
+In RNA-seq we normally keep duplicates. A highly expressed gene produces many identical fragments by chance, so a high duplicate rate can be real biology rather than a PCR problem. Marking them lets QC tools tell the difference.
+
+## Alignment QC with RustQC
+
+**RustQC** (<https://github.com/seqeralabs/RustQC>) re-implements a whole set of RNA-seq QC tools in one fast program: RSeQC (strandedness, read distribution, gene body coverage, junctions and more), Qualimap, dupRadar, featureCounts, Preseq and samtools stats/flagstat/idxstats. It runs them all in one pass over a **duplicate marked** BAM file, which is why Picard comes first. Its outputs are in the same formats as the original tools, so MultiQC reads them.
+
+```{bash}
+cd $SCRATCH/rnaseq_demo
+
+run $RUSTQC rustqc rna aligned/${S}.markdup.bam \
+  --gtf ref/genes.gtf \
+  --paired \
+  --threads 8 \
+  --outdir qc/rustqc/${S}
+
+ls qc/rustqc/${S}
+```
+
+RustQC is new (version 0.2.1, released April 2026) and is offered as an experimental option in nf-core/rnaseq 3.28.0 (`--use_rustqc`). Older pipelines run each of the original tools separately, which takes many hours on a large dataset.
+
+::: {.greeting .message style="color: red;"}
+- What percentage of read pairs did Picard mark as duplicates?
+- Find the `infer_experiment` result in `qc/rustqc/${S}`. Is the library unstranded, forward or reverse stranded? If it is stranded, which `--strandedness` value should you give RSEM in Step 4, and what would change in the counts?
+- What fraction of reads fall in exons, introns and intergenic regions (`read_distribution`)? What would a high intronic fraction suggest?
+- Look at the gene body coverage. Is coverage even from the 5' to the 3' end of genes? What would a strong 3' bias tell you about RNA quality?
+:::
+
+# Step 6: Process all samples
+
+So far we have run one sample. A loop repeats Steps 1, 3, 4 and 5 for every sample in `data/` (the indexes from Step 2 are reused):
 
 ```{bash}
 cd $SCRATCH/rnaseq_demo
@@ -217,26 +361,44 @@ for R1 in data/*_1.fastq.gz; do
   run $FASTP fastp \
     -i data/${S}_1.fastq.gz -I data/${S}_2.fastq.gz \
     -o trimmed/${S}_1.fastq.gz -O trimmed/${S}_2.fastq.gz \
-    --detect_adapter_for_pe -w 4 \
+    --detect_adapter_for_pe -w 8 \
     -j qc/${S}.fastp.json -h qc/${S}.fastp.html
 
-  run $HISAT2 hisat2 -p 4 -x ref/hisat2_index/genome \
-    -1 trimmed/${S}_1.fastq.gz -2 trimmed/${S}_2.fastq.gz \
-    2> qc/${S}.hisat2.log \
-  | run $SAMTOOLS samtools sort -@ 4 -o aligned/${S}.sorted.bam -
+  run $STAR STAR --runThreadN 8 --genomeDir ref/star_index \
+    --readFilesIn trimmed/${S}_1.fastq.gz trimmed/${S}_2.fastq.gz \
+    --readFilesCommand zcat --outFileNamePrefix aligned/${S}_ \
+    --outSAMtype BAM Unsorted --outStd BAM_Unsorted \
+    --quantMode TranscriptomeSAM \
+  | run $SAMTOOLS samtools sort -@ 8 -o aligned/${S}.sorted.bam -
 
-  run $SAMTOOLS samtools index aligned/${S}.sorted.bam
-  run $SAMTOOLS samtools flagstat aligned/${S}.sorted.bam > qc/${S}.flagstat.txt
+  run $RSEM rsem-calculate-expression -p 8 --paired-end --alignments \
+    --strandedness none --no-bam-output \
+    aligned/${S}_Aligned.toTranscriptome.out.bam ref/rsem/genome quant/${S}
+
+  run $PICARD picard -Xmx8g MarkDuplicates \
+    --INPUT aligned/${S}.sorted.bam --OUTPUT aligned/${S}.markdup.bam \
+    --METRICS_FILE qc/${S}.markdup.metrics.txt --TMP_DIR tmp
+  run $SAMTOOLS samtools index aligned/${S}.markdup.bam
+
+  run $RUSTQC rustqc rna aligned/${S}.markdup.bam \
+    --gtf ref/genes.gtf --paired --threads 8 --outdir qc/rustqc/${S}
 done
 ```
 
-# Step 5: One report with MultiQC
+RSEM includes a small script that joins the `expected_count` column of every sample into one table, ready for DESeq2 or edgeR:
 
-MultiQC searches a folder for the logs of tools it recognises, including fastp, HISAT2, samtools and FastQC, and builds one interactive HTML report.
+```{bash}
+run $RSEM rsem-generate-data-matrix quant/*.genes.results > quant/gene_counts.tsv
+head quant/gene_counts.tsv
+```
+
+# Step 7: One report with MultiQC
+
+MultiQC searches folders for the logs of tools it recognises, including fastp, STAR, RSEM, Picard, samtools, RSeQC, Qualimap, featureCounts and FastQC, and builds one interactive HTML report.
 
 ```{bash}
 cd $SCRATCH/rnaseq_demo
-run $MULTIQC multiqc qc -o qc/multiqc
+run $MULTIQC multiqc qc aligned quant -o qc/multiqc
 
 ls qc/multiqc
 # multiqc_report.html  multiqc_data/
@@ -245,22 +407,23 @@ ls qc/multiqc
 Copy `qc/multiqc/multiqc_report.html` to your computer and open it.
 
 ::: {.greeting .message style="color: red;"}
-- Which sample has the lowest alignment rate? Is it also the one that lost most reads in trimming?
+- Which sample has the lowest percentage of uniquely mapped reads in STAR? Is it also the one that lost most reads in trimming?
+- Do the duplicate rates (Picard) differ between the dose 0 and dose 20 samples?
 - Add your FastQC reports from 1.1 to the `qc` folder and run MultiQC again. What changes?
 - MultiQC adds a "Software versions" section only if the tools report them. How would **you** record which container versions produced this report?
 :::
 
 # Running it as a batch job
 
-Interactive jobs are good for learning, but real data should run as a batch job. Save this as `trim_map.sh` in `$SCRATCH/rnaseq_demo`:
+Interactive jobs are good for learning, but real data should run as a batch job. Save this as `star_rsem_qc.sh` in `$SCRATCH/rnaseq_demo`:
 
 ```{bash}
 #!/bin/bash
-#SBATCH --job-name=trim_map
+#SBATCH --job-name=star_rsem_qc
 #SBATCH --partition=epyc
 #SBATCH --nodes=1
-#SBATCH --cpus-per-task=4
-#SBATCH --mem=16G
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
 #SBATCH --output=%x_%J.out
 #SBATCH --error=%x_%J.err
 
@@ -270,27 +433,37 @@ set -euo pipefail
 SCRATCH=/mnt/scratch/${USER}
 WORKDIR=$SCRATCH/rnaseq_demo
 C=$SCRATCH/containers
+# or use the prebuilt course copies instead of your own downloads:
+# C=/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers
 FASTP=$C/fastp_1.4.0.sif
-HISAT2=$C/hisat2_2.2.3--h8471819_1.sif
-# or use the prebuilt course copy instead of your own download:
-# HISAT2=/mnt/clusters/hawker/data/classdata/BIT163/hisat2_2.2.3.sif
+STAR=$C/star_2.7.11b--h5814d7d_9.sif
 SAMTOOLS=$C/samtools_1.25--h9dcdb79_0.sif
+RSEM=$C/rsem_1.3.3--pl5321h077b44d_12.sif
+PICARD=$C/picard_3.5.0--hdfd78af_1.sif
+RUSTQC=$C/rustqc_0.2.1.sif
 MULTIQC=$C/multiqc_1.35--pyhdfd78af_2.sif
 T=$SLURM_CPUS_PER_TASK
 
 run () { apptainer exec --contain -B $WORKDIR --pwd $WORKDIR "$@"; }
 
 cd $WORKDIR
-mkdir -p trimmed aligned qc
+mkdir -p trimmed aligned quant qc tmp
 
 # record the job script and the containers used, for reproducibility
 cat $0
-sha256sum $FASTP $HISAT2 $SAMTOOLS $MULTIQC
+sha256sum $FASTP $STAR $SAMTOOLS $RSEM $PICARD $RUSTQC $MULTIQC
 
-# build the index once
-if [ ! -f ref/hisat2_index/genome.1.ht2 ]; then
-  mkdir -p ref/hisat2_index
-  run $HISAT2 hisat2-build -p $T ref/genome.fa ref/hisat2_index/genome
+# build the indexes once
+if [ ! -f ref/star_index/SA ]; then
+  mkdir -p ref/star_index
+  run $STAR STAR --runMode genomeGenerate --runThreadN $T \
+    --genomeDir ref/star_index --genomeFastaFiles ref/genome.fa \
+    --sjdbGTFfile ref/genes.gtf --sjdbOverhang 100 \
+    --genomeSAindexNbases 12 --outFileNamePrefix ref/star_index/
+fi
+if [ ! -f ref/rsem/genome.grp ]; then
+  mkdir -p ref/rsem
+  run $RSEM rsem-prepare-reference -p $T --gtf ref/genes.gtf ref/genome.fa ref/rsem/genome
 fi
 
 for R1 in data/*_1.fastq.gz; do
@@ -303,43 +476,55 @@ for R1 in data/*_1.fastq.gz; do
     --detect_adapter_for_pe -w $T \
     -j qc/${S}.fastp.json -h qc/${S}.fastp.html
 
-  run $HISAT2 hisat2 -p $T -x ref/hisat2_index/genome \
-    -1 trimmed/${S}_1.fastq.gz -2 trimmed/${S}_2.fastq.gz \
-    2> qc/${S}.hisat2.log \
+  run $STAR STAR --runThreadN $T --genomeDir ref/star_index \
+    --readFilesIn trimmed/${S}_1.fastq.gz trimmed/${S}_2.fastq.gz \
+    --readFilesCommand zcat --outFileNamePrefix aligned/${S}_ \
+    --outSAMtype BAM Unsorted --outStd BAM_Unsorted \
+    --quantMode TranscriptomeSAM \
   | run $SAMTOOLS samtools sort -@ $T -o aligned/${S}.sorted.bam -
 
-  run $SAMTOOLS samtools index aligned/${S}.sorted.bam
-  run $SAMTOOLS samtools flagstat aligned/${S}.sorted.bam > qc/${S}.flagstat.txt
+  run $RSEM rsem-calculate-expression -p $T --paired-end --alignments \
+    --strandedness none --no-bam-output \
+    aligned/${S}_Aligned.toTranscriptome.out.bam ref/rsem/genome quant/${S}
+
+  run $PICARD picard -Xmx8g MarkDuplicates \
+    --INPUT aligned/${S}.sorted.bam --OUTPUT aligned/${S}.markdup.bam \
+    --METRICS_FILE qc/${S}.markdup.metrics.txt --TMP_DIR tmp
+  run $SAMTOOLS samtools index aligned/${S}.markdup.bam
+
+  run $RUSTQC rustqc rna aligned/${S}.markdup.bam \
+    --gtf ref/genes.gtf --paired --threads $T --outdir qc/rustqc/${S}
 done
 
-run $MULTIQC multiqc qc -o qc/multiqc -f
+run $RSEM rsem-generate-data-matrix quant/*.genes.results > quant/gene_counts.tsv
+run $MULTIQC multiqc qc aligned quant -o qc/multiqc -f
 ```
 
 `set -euo pipefail` makes the script stop at the first error, including an error in either half of a pipe, rather than carrying on with missing files.
 
 ```{bash}
-sbatch trim_map.sh
+sbatch star_rsem_qc.sh
 squeue -u $USER
 ```
 
 ::: {.greeting .message style="color: red;"}
 - Submit the batch job and check the `.out` and `.err` files when it finishes.
-- **Extension:** STAR is the other common splice aware aligner, and the default in nf-core/rnaseq. Find a STAR container, and estimate how much memory STAR would need to index the *C. elegans* genome, compared with a human genome. Try mapping SRR12478185 with STAR and compare the alignment rate with HISAT2.
-- **Extension:** salmon (`quay.io/biocontainers/salmon`) estimates gene expression directly from reads, without a full alignment. Find out how it differs from mapping with HISAT2.
+- **Extension:** HISAT2 (`quay.io/biocontainers/hisat2`) is another splice aware aligner that needs far less memory than STAR. Map SRR12478185 with HISAT2 and compare the alignment rate with STAR. Why can RSEM not use HISAT2's genome alignments directly?
+- **Extension:** RSEM can run STAR itself (`rsem-prepare-reference --star` and `rsem-calculate-expression --star`). This needs STAR and RSEM in the **same** container. Find a combined image (search the Galaxy depot for `mulled-v2`, or look at the `rsem_star` image nf-core/rnaseq uses on Seqera Containers). What are the advantages and disadvantages compared with the two separate containers you used?
 :::
 
 # What a workflow manager would do for you
 
 You have now run a small, containerised RNA-seq analysis by hand. Think about what you had to manage yourself:
 
-- downloading and keeping track of four containers and their versions
+- downloading and keeping track of seven containers and their versions
 - binding the right folders into each container
 - the order of the steps, and passing files from one step to the next
 - rerunning only the steps that failed, or that a new sample needs
 - running samples in parallel rather than one after another
 - recording versions and settings for your methods section
 
-Workflow managers such as **Nextflow** do all of this. In section 3 you will run **nf-core/rnaseq**, which performs FastQC, trimming (Trim Galore or fastp), mapping (STAR, or HISAT2), quantification (salmon), and much more, pulling each tool's container for you automatically. (nf-core/rnaseq 3.28.0 takes its containers from Seqera Containers, which are built from the same Bioconda packages as the BioContainers images you used here.)
+Workflow managers such as **Nextflow** do all of this. In section 3 you will run **nf-core/rnaseq**, which performs FastQC, trimming (Trim Galore or fastp), mapping with STAR, quantification (Salmon, or RSEM with `--aligner star_rsem`), duplicate marking with Picard, alignment QC (or RustQC with `--use_rustqc`), MultiQC and much more, pulling each tool's container for you automatically. (nf-core/rnaseq 3.28.0 takes its containers from Seqera Containers, which are built from the same Bioconda packages as the BioContainers images you used here.)
 
 ## Key points
 

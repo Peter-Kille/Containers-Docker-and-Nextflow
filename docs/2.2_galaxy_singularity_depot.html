@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Prof.&nbsp;Peter Kille">
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-13">
 
-<title>Trimming and mapping with containers</title>
+<title>Mapping, quantification and QC with containers</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -142,7 +142,7 @@ background: darkred;
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">Docker hub and galaxy singularity depot</a></li><li class="breadcrumb-item"><a href="./2.2_galaxy_singularity_depot.html">Trimming and mapping with containers</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">Docker hub and galaxy singularity depot</a></li><li class="breadcrumb-item"><a href="./2.2_galaxy_singularity_depot.html">Mapping, quantification and QC with containers</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -154,9 +154,9 @@ background: darkred;
 <!-- content -->
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
-    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">Docker hub and galaxy singularity depot</a></li><li class="breadcrumb-item"><a href="./2.2_galaxy_singularity_depot.html">Trimming and mapping with containers</a></li></ol></nav>
-      <h1 class="title">Trimming and mapping with containers</h1>
-            <p class="subtitle lead">fastp, HISAT2, samtools and MultiQC from the Galaxy depot</p>
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">Docker hub and galaxy singularity depot</a></li><li class="breadcrumb-item"><a href="./2.2_galaxy_singularity_depot.html">Mapping, quantification and QC with containers</a></li></ol></nav>
+      <h1 class="title">Mapping, quantification and QC with containers</h1>
+            <p class="subtitle lead">fastp, STAR, RSEM, samtools, Picard, RustQC and MultiQC from the Galaxy depot</p>
                       </div>
   </div>
     
@@ -173,7 +173,7 @@ background: darkred;
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">December 6, 2026</p>
+        <p class="date">December 13, 2026</p>
       </div>
     </div>
     
@@ -232,7 +232,7 @@ background: darkred;
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./2.2_galaxy_singularity_depot.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Trimming and mapping with containers</span></a>
+ <span class="menu-text">Mapping, quantification and QC with containers</span></a>
   </div>
 </li>
       </ul>
@@ -267,17 +267,23 @@ background: darkred;
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#trimming-and-mapping-with-containers" id="toc-trimming-and-mapping-with-containers" class="nav-link active" data-scroll-target="#trimming-and-mapping-with-containers">Trimming and mapping with containers</a>
+  <li><a href="#mapping-quantification-and-qc-with-containers" id="toc-mapping-quantification-and-qc-with-containers" class="nav-link active" data-scroll-target="#mapping-quantification-and-qc-with-containers">Mapping, quantification and QC with containers</a>
   <ul class="collapse">
   <li><a href="#the-containers" id="toc-the-containers" class="nav-link" data-scroll-target="#the-containers">The containers</a></li>
   <li><a href="#set-up" id="toc-set-up" class="nav-link" data-scroll-target="#set-up">Set up</a></li>
   <li><a href="#example-data" id="toc-example-data" class="nav-link" data-scroll-target="#example-data">Example data</a></li>
   </ul></li>
   <li><a href="#step-1-trim-reads-with-fastp" id="toc-step-1-trim-reads-with-fastp" class="nav-link" data-scroll-target="#step-1-trim-reads-with-fastp">Step 1: Trim reads with fastp</a></li>
-  <li><a href="#step-2-build-a-hisat2-index" id="toc-step-2-build-a-hisat2-index" class="nav-link" data-scroll-target="#step-2-build-a-hisat2-index">Step 2: Build a HISAT2 index</a></li>
-  <li><a href="#step-3-map-reads-and-sort-the-alignments" id="toc-step-3-map-reads-and-sort-the-alignments" class="nav-link" data-scroll-target="#step-3-map-reads-and-sort-the-alignments">Step 3: Map reads and sort the alignments</a></li>
-  <li><a href="#step-4-process-all-samples" id="toc-step-4-process-all-samples" class="nav-link" data-scroll-target="#step-4-process-all-samples">Step 4: Process all samples</a></li>
-  <li><a href="#step-5-one-report-with-multiqc" id="toc-step-5-one-report-with-multiqc" class="nav-link" data-scroll-target="#step-5-one-report-with-multiqc">Step 5: One report with MultiQC</a></li>
+  <li><a href="#step-2-build-the-star-and-rsem-indexes" id="toc-step-2-build-the-star-and-rsem-indexes" class="nav-link" data-scroll-target="#step-2-build-the-star-and-rsem-indexes">Step 2: Build the STAR and RSEM indexes</a></li>
+  <li><a href="#step-3-map-reads-with-star-and-sort-the-alignments" id="toc-step-3-map-reads-with-star-and-sort-the-alignments" class="nav-link" data-scroll-target="#step-3-map-reads-with-star-and-sort-the-alignments">Step 3: Map reads with STAR and sort the alignments</a></li>
+  <li><a href="#step-4-quantify-expression-with-rsem" id="toc-step-4-quantify-expression-with-rsem" class="nav-link" data-scroll-target="#step-4-quantify-expression-with-rsem">Step 4: Quantify expression with RSEM</a></li>
+  <li><a href="#step-5-alignment-qc-with-picard-and-rustqc" id="toc-step-5-alignment-qc-with-picard-and-rustqc" class="nav-link" data-scroll-target="#step-5-alignment-qc-with-picard-and-rustqc">Step 5: Alignment QC with Picard and RustQC</a>
+  <ul class="collapse">
+  <li><a href="#mark-duplicates-with-picard" id="toc-mark-duplicates-with-picard" class="nav-link" data-scroll-target="#mark-duplicates-with-picard">Mark duplicates with Picard</a></li>
+  <li><a href="#alignment-qc-with-rustqc" id="toc-alignment-qc-with-rustqc" class="nav-link" data-scroll-target="#alignment-qc-with-rustqc">Alignment QC with RustQC</a></li>
+  </ul></li>
+  <li><a href="#step-6-process-all-samples" id="toc-step-6-process-all-samples" class="nav-link" data-scroll-target="#step-6-process-all-samples">Step 6: Process all samples</a></li>
+  <li><a href="#step-7-one-report-with-multiqc" id="toc-step-7-one-report-with-multiqc" class="nav-link" data-scroll-target="#step-7-one-report-with-multiqc">Step 7: One report with MultiQC</a></li>
   <li><a href="#running-it-as-a-batch-job" id="toc-running-it-as-a-batch-job" class="nav-link" data-scroll-target="#running-it-as-a-batch-job">Running it as a batch job</a></li>
   <li><a href="#what-a-workflow-manager-would-do-for-you" id="toc-what-a-workflow-manager-would-do-for-you" class="nav-link" data-scroll-target="#what-a-workflow-manager-would-do-for-you">What a workflow manager would do for you</a>
   <ul class="collapse">
@@ -295,19 +301,24 @@ background: darkred;
 
 
 <p><img src="Images/logo.jpg" class="img-fluid" style="width:10.0%"></p>
-<section id="trimming-and-mapping-with-containers" class="level1">
-<h1>Trimming and mapping with containers</h1>
+<section id="mapping-quantification-and-qc-with-containers" class="level1">
+<h1>Mapping, quantification and QC with containers</h1>
 <p>In <strong>1.1</strong> you checked the quality of RNA-seq reads with FastQC. In <strong>2.0</strong> you found, pulled and checked containers for the next steps. Now you will join them into the first part of a bulk RNA-seq analysis, running every tool from its own container:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">raw</span> FASTQ ──<span class="op">&gt;</span> fastp ──<span class="op">&gt;</span> trimmed FASTQ ──<span class="op">&gt;</span> HISAT2 ──<span class="op">&gt;</span> samtools ──<span class="op">&gt;</span> sorted, indexed BAM</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>               <span class="ex">│</span>                            │           │</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>               <span class="ex">└────────</span> logs ──────────────┴───────────┴──<span class="op">&gt;</span> MultiQC report</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">raw</span> FASTQ ──<span class="op">&gt;</span> fastp ──<span class="op">&gt;</span> trimmed FASTQ ──<span class="op">&gt;</span> STAR ──┬──<span class="op">&gt;</span> genome BAM ──<span class="op">&gt;</span> samtools sort ──<span class="op">&gt;</span> Picard MarkDuplicates ──<span class="op">&gt;</span> RustQC</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>               <span class="ex">│</span>                            │    │                                         │                     │</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>               <span class="ex">│</span>                            │    └──<span class="op">&gt;</span> transcriptome BAM ──<span class="op">&gt;</span> RSEM ──<span class="op">&gt;</span> gene and transcript counts  │</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>               <span class="ex">│</span>                            │                                │                 │                 │</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>               <span class="ex">└────────</span> logs ──────────────┴────────────────────────────────┴─────────────────┴─────────────────┴──<span class="op">&gt;</span> MultiQC report</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<p>This is the same route that nf-core/rnaseq takes with <code>--aligner star_rsem --use_rustqc</code>, which you will run in section 3.</p>
 <p>By the end of this practical you should be able to:</p>
 <ul>
 <li>trim paired end RNA-seq reads with fastp</li>
-<li>build a HISAT2 index and map reads to a reference genome</li>
+<li>build a STAR index and map reads to a reference genome</li>
 <li>pass data from one container to another through a pipe</li>
+<li>quantify gene and transcript expression with RSEM</li>
+<li>mark duplicates with Picard and run alignment QC with RustQC</li>
 <li>collect the results of every step into one MultiQC report</li>
 <li>run the whole thing as a Slurm batch job</li>
 </ul>
@@ -315,83 +326,111 @@ background: darkred;
 <section id="the-containers" class="level2">
 <h2 class="anchored" data-anchor-id="the-containers">The containers</h2>
 <p>You should already have these in <code>$SCRATCH/containers</code> from 2.0. If not, download them now with <code>search_singularity.sh</code> (see 2.0) or with <code>curl</code>.</p>
-<p>Prebuilt copies of some course containers are also kept in the class folder <code>/mnt/clusters/hawker/data/classdata/BIT163</code>, including FastQC and HISAT2. You can use these instead of pulling your own:</p>
+<p>Prebuilt copies of the course containers are also kept in the class folder <code>/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers</code>. You can use these instead of pulling your own:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> /mnt/clusters/hawker/data/classdata/BIT163/<span class="pp">*</span>.sif</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> /mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/<span class="pp">*</span>.sif</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The table lists the tags you would pull yourself:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
 </colgroup>
 <thead>
 <tr class="header">
 <th>Tool</th>
+<th>Step</th>
 <th><code>.sif</code> file</th>
-<th>Galaxy depot / quay.io tag</th>
+<th>Source tag</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>fastp</td>
+<td>trimming</td>
 <td><code>fastp_1.4.0.sif</code></td>
-<td><code>fastp:1.4.0--h43da1c4_0</code></td>
+<td>Galaxy depot / quay.io <code>fastp:1.4.0--h43da1c4_0</code></td>
 </tr>
 <tr class="even">
-<td>HISAT2</td>
-<td><code>hisat2_2.2.3--h8471819_1.sif</code></td>
-<td><code>hisat2:2.2.3--h8471819_1</code></td>
+<td>STAR</td>
+<td>mapping</td>
+<td><code>star_2.7.11b--h5814d7d_9.sif</code></td>
+<td>Galaxy depot / quay.io <code>star:2.7.11b--h5814d7d_9</code></td>
 </tr>
 <tr class="odd">
 <td>samtools</td>
+<td>sorting and indexing</td>
 <td><code>samtools_1.25--h9dcdb79_0.sif</code></td>
-<td><code>samtools:1.25--h9dcdb79_0</code></td>
+<td>Galaxy depot / quay.io <code>samtools:1.25--h9dcdb79_0</code></td>
 </tr>
 <tr class="even">
+<td>RSEM</td>
+<td>quantification</td>
+<td><code>rsem_1.3.3--pl5321h077b44d_12.sif</code></td>
+<td>Galaxy depot / quay.io <code>rsem:1.3.3--pl5321h077b44d_12</code></td>
+</tr>
+<tr class="odd">
+<td>Picard</td>
+<td>duplicate marking</td>
+<td><code>picard_3.5.0--hdfd78af_1.sif</code></td>
+<td>Galaxy depot / quay.io <code>picard:3.5.0--hdfd78af_1</code></td>
+</tr>
+<tr class="even">
+<td>RustQC</td>
+<td>alignment QC</td>
+<td><code>rustqc_0.2.1.sif</code></td>
+<td>Seqera Containers <code>community.wave.seqera.io/library/rustqc:0.2.1--00df1502b490e005</code> (see 2.0 for why not the depot copy)</td>
+</tr>
+<tr class="odd">
 <td>MultiQC</td>
+<td>reporting</td>
 <td><code>multiqc_1.35--pyhdfd78af_2.sif</code></td>
-<td><code>multiqc:1.35--pyhdfd78af_2</code></td>
+<td>Galaxy depot / quay.io <code>multiqc:1.35--pyhdfd78af_2</code></td>
 </tr>
 </tbody>
 </table>
-<p>These were the newest tags on quay.io on 5 December 2026. If you have different versions, change the file names below.</p>
+<p>These were the newest tags on 13 December 2026. If you have different versions, change the file names below.</p>
 </section>
 <section id="set-up" class="level2">
 <h2 class="anchored" data-anchor-id="set-up">Set up</h2>
+<p>STAR needs more memory than the other tools, so ask for 8 cores and 32 GB.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># log in first, from your own computer: ssh &lt;username&gt;@gomphus-login.bios.cf.ac.uk</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># always work in your own folder on scratch</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="va">PARTITION</span><span class="op">=</span>epyc</span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="va">SCRATCH</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-c</span> 4 <span class="at">--mem</span><span class="op">=</span>16G <span class="at">-p</span> <span class="va">$PARTITION</span> <span class="at">--pty</span> bash</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-c</span> 8 <span class="at">--mem</span><span class="op">=</span>32G <span class="at">-p</span> <span class="va">$PARTITION</span> <span class="at">--pty</span> bash</span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># short names for the containers</span></span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="va">C</span><span class="op">=</span><span class="va">$SCRATCH</span>/containers</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="va">FASTP</span><span class="op">=</span><span class="va">$C</span>/fastp_1.4.0.sif</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="va">HISAT2</span><span class="op">=</span><span class="va">$C</span>/hisat2_2.2.3--h8471819_1.sif</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co"># or use the prebuilt course copy instead of your own download:</span></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co"># HISAT2=/mnt/clusters/hawker/data/classdata/BIT163/hisat2_2.2.3.sif</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co"># or use the prebuilt course copies instead of your own downloads:</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># C=/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="va">FASTP</span><span class="op">=</span><span class="va">$C</span>/fastp_1.4.0.sif</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="va">STAR</span><span class="op">=</span><span class="va">$C</span>/star_2.7.11b--h5814d7d_9.sif</span>
 <span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="va">SAMTOOLS</span><span class="op">=</span><span class="va">$C</span>/samtools_1.25--h9dcdb79_0.sif</span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="va">MULTIQC</span><span class="op">=</span><span class="va">$C</span>/multiqc_1.35--pyhdfd78af_2.sif</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="co"># a shortcut for "run this command in a container, with the current folder bound"</span></span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="fu">run ()</span> <span class="kw">{</span> <span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$PWD</span> <span class="at">--pwd</span> <span class="va">$PWD</span> <span class="st">"</span><span class="va">$@</span><span class="st">"</span><span class="kw">;</span> <span class="kw">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="va">RSEM</span><span class="op">=</span><span class="va">$C</span>/rsem_1.3.3--pl5321h077b44d_12.sif</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="va">PICARD</span><span class="op">=</span><span class="va">$C</span>/picard_3.5.0--hdfd78af_1.sif</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="va">RUSTQC</span><span class="op">=</span><span class="va">$C</span>/rustqc_0.2.1.sif</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="va">MULTIQC</span><span class="op">=</span><span class="va">$C</span>/multiqc_1.35--pyhdfd78af_2.sif</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="co"># a shortcut for "run this command in a container, with the current folder bound"</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="fu">run ()</span> <span class="kw">{</span> <span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$PWD</span> <span class="at">--pwd</span> <span class="va">$PWD</span> <span class="st">"</span><span class="va">$@</span><span class="st">"</span><span class="kw">;</span> <span class="kw">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The <code>run</code> function saves typing: <code>run $FASTP fastp --version</code> is the same as <code>apptainer exec --contain -B $PWD --pwd $PWD $FASTP fastp --version</code>. It only lasts for this login session.</p>
 </section>
 <section id="example-data" class="level2">
 <h2 class="anchored" data-anchor-id="example-data">Example data</h2>
-<p>The example data are paired end RNA-seq reads from <em>Caenorhabditis elegans</em>, mapped to the WBcel235 reference genome (Ensembl release 112). The <em>C. elegans</em> genome is only about 100 Mb, so building an index and mapping take minutes rather than hours. The reads and genome are in the shared class folders, which are read only, so you copy them into your own scratch folder and build the index there.</p>
+<p>The example data are paired end RNA-seq reads from <em>Caenorhabditis elegans</em>, mapped to the WBcel235 reference genome with the Ensembl release 112 gene annotation. The <em>C. elegans</em> genome is only about 100 Mb, so building an index and mapping take minutes rather than hours. The reads and genome are in the shared class folders, which are read only, so you copy them into your own scratch folder and build the indexes there.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$SCRATCH</span>/rnaseq_demo <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> <span class="va">$SCRATCH</span>/rnaseq_demo</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> data ref trimmed aligned qc</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> data ref trimmed aligned quant qc tmp</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="va">READS</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="va">REFS</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="va">READS</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="va">REFS</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/REFS/Celegens_genome_star</span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="va">$READS</span></span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="va">$READS</span>/<span class="pp">*</span> data/</span>
@@ -403,7 +442,7 @@ background: darkred;
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> data ref</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>There are six samples (SRR12478185, SRR12478186, SRR12478187, SRR12478191, SRR12478192 and SRR12478193). Each has two files, <code>&lt;sample&gt;_1.fastq.gz</code> (read 1) and <code>&lt;sample&gt;_2.fastq.gz</code> (read 2), because the reads are paired end.</p>
-<p>The samples are <em>C. elegans</em> L3 larvae exposed to cadmium (Cd) at dose 0 (controls SRR12478185 to 87, <code>L3_Cd_0_rep1</code> to <code>rep3</code>) or dose 20 (SRR12478191 to 93, <code>L3_Cd_20_rep1</code> to <code>rep3</code>), with three replicates each. The full sample table is in <code>/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt</code>.</p>
+<p>The samples are <em>C. elegans</em> L3 larvae exposed to cadmium (Cd) at dose 0 (controls SRR12478185 to 87, <code>L3_Cd_0_rep1</code> to <code>rep3</code>) or dose 20 (SRR12478191 to 93, <code>L3_Cd_20_rep1</code> to <code>rep3</code>), with three replicates each. The full sample table is in <code>/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt</code>.</p>
 </section>
 </section>
 <section id="step-1-trim-reads-with-fastp" class="level1">
@@ -418,7 +457,7 @@ background: darkred;
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-i</span> data/<span class="va">${S}</span>_1.fastq.gz <span class="at">-I</span> data/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> trimmed/<span class="va">${S}</span>_1.fastq.gz <span class="at">-O</span> trimmed/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--detect_adapter_for_pe</span> <span class="dt">\</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">-w</span> 4 <span class="dt">\</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">-w</span> 8 <span class="dt">\</span></span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">-j</span> qc/<span class="va">${S}</span>.fastp.json <span class="at">-h</span> qc/<span class="va">${S}</span>.fastp.html</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <table class="caption-top table">
@@ -446,8 +485,8 @@ background: darkred;
 <td>look for adapters in paired end reads by sequence as well as by read overlap</td>
 </tr>
 <tr class="even">
-<td><code>-w 4</code></td>
-<td>use 4 threads</td>
+<td><code>-w 8</code></td>
+<td>use 8 threads</td>
 </tr>
 <tr class="odd">
 <td><code>-j</code>, <code>-h</code></td>
@@ -465,100 +504,316 @@ background: darkred;
 </ul>
 </div>
 </section>
-<section id="step-2-build-a-hisat2-index" class="level1">
-<h1>Step 2: Build a HISAT2 index</h1>
-<p>Before mapping, HISAT2 needs an <strong>index</strong> of the reference genome: a compressed structure that lets it find where each read matches quickly. You build it once per genome and reuse it.</p>
+<section id="step-2-build-the-star-and-rsem-indexes" class="level1">
+<h1>Step 2: Build the STAR and RSEM indexes</h1>
+<p>Before mapping, STAR needs an <strong>index</strong> of the reference genome: a structure that lets it find where each read matches quickly. Giving STAR the gene annotation as well lets it build a database of known splice junctions, which improves mapping across introns. You build the index once per genome and reuse it.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/rnaseq_demo</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ref/hisat2_index</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ref/star_index</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$HISAT2</span> hisat2-build <span class="at">-p</span> 4 ref/genome.fa ref/hisat2_index/genome</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> ref/hisat2_index</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co"># genome.1.ht2  genome.2.ht2  ...  genome.8.ht2</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$STAR</span> STAR <span class="at">--runMode</span> genomeGenerate <span class="dt">\</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--runThreadN</span> 8 <span class="dt">\</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--genomeDir</span> ref/star_index <span class="dt">\</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--genomeFastaFiles</span> ref/genome.fa <span class="dt">\</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">--sjdbGTFfile</span> ref/genes.gtf <span class="dt">\</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">--sjdbOverhang</span> 100 <span class="dt">\</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">--genomeSAindexNbases</span> 12 <span class="dt">\</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">--outFileNamePrefix</span> ref/star_index/</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> ref/star_index</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Genome  SA  SAindex  chrName.txt  sjdbList.out.tab  ...</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><code>ref/hisat2_index/genome</code> is the index <strong>prefix</strong> you give to HISAT2 in the next step. For <em>C. elegans</em> this takes a few minutes. For a whole mammalian genome it takes hours and a lot of memory, which is why groups usually build an index once and share it.</p>
-</section>
-<section id="step-3-map-reads-and-sort-the-alignments" class="level1">
-<h1>Step 3: Map reads and sort the alignments</h1>
-<p>HISAT2 writes alignments in SAM format, a large text file. samtools sorts them by position and saves them as a compressed BAM file. Rather than write the SAM file to disk, we <strong>pipe</strong> HISAT2’s output straight into samtools.</p>
-<p>The two tools are in different containers. That is not a problem: each <code>apptainer exec</code> is an ordinary command, and the pipe <code>|</code> joins them outside the containers.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>--sjdbGTFfile</code></td>
+<td>gene annotation used to build the splice junction database</td>
+</tr>
+<tr class="even">
+<td><code>--sjdbOverhang 100</code></td>
+<td>read length minus 1. 100 works well for most read lengths</td>
+</tr>
+<tr class="odd">
+<td><code>--genomeSAindexNbases 12</code></td>
+<td>must be smaller for small genomes: about log2(genome length)/2 - 1, which is 12 for the 100 Mb <em>C. elegans</em> genome (the default 14 is for human)</td>
+</tr>
+</tbody>
+</table>
+<p>RSEM quantifies expression against the <strong>transcripts</strong>, not the genome, so it needs its own reference. <code>rsem-prepare-reference</code> extracts every transcript sequence from the genome using the GTF:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/rnaseq_demo</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># S is still set to the first sample from Step 1</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ref/rsem</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$RSEM</span> rsem-prepare-reference <span class="at">-p</span> 8 <span class="at">--gtf</span> ref/genes.gtf ref/genome.fa ref/rsem/genome</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$HISAT2</span> hisat2 <span class="at">-p</span> 4 <span class="dt">\</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-x</span> ref/hisat2_index/genome <span class="dt">\</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-1</span> trimmed/<span class="va">${S}</span>_1.fastq.gz <span class="at">-2</span> trimmed/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="dv">2</span><span class="op">&gt;</span> qc/<span class="va">${S}</span>.hisat2.log <span class="dt">\</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="kw">|</span> <span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools sort <span class="at">-@</span> 4 <span class="at">-o</span> aligned/<span class="va">${S}</span>.sorted.bam <span class="at">-</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools index aligned/<span class="va">${S}</span>.sorted.bam</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> ref/rsem</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"># genome.grp  genome.idx.fa  genome.seq  genome.ti  genome.transcripts.fa  ...</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<p>For <em>C. elegans</em> each of these takes a few minutes. For a mammalian genome the STAR index needs about 32 GB of memory and an hour or more, which is why groups usually build an index once and share it.</p>
+<div class="greeting message" style="color: red;">
 <ul>
-<li><code>-x</code> is the index prefix, <code>-1</code> and <code>-2</code> are the trimmed reads.</li>
-<li>HISAT2 writes its alignment summary to the screen’s error stream, so <code>2&gt; qc/${S}.hisat2.log</code> saves it for MultiQC.</li>
+<li>How big is <code>ref/star_index</code> compared with <code>ref/genome.fa</code> (<code>du -sh</code>)? Why does an index take more space than the genome?</li>
+<li>How many transcripts are in <code>ref/rsem/genome.transcripts.fa</code>? (<code>grep -c '&gt;'</code>)</li>
+<li>A STAR index must be used with the same version of STAR that built it. Why is a versioned container helpful here?</li>
+</ul>
+</div>
+</section>
+<section id="step-3-map-reads-with-star-and-sort-the-alignments" class="level1">
+<h1>Step 3: Map reads with STAR and sort the alignments</h1>
+<p>STAR writes two sets of alignments here:</p>
+<ul>
+<li>alignments to the <strong>genome</strong>, used for viewing in a genome browser and for QC. STAR sends these straight to the screen (<code>--outStd BAM_Unsorted</code>), and we <strong>pipe</strong> them into samtools to sort them by position.</li>
+<li>alignments to the <strong>transcriptome</strong> (<code>--quantMode TranscriptomeSAM</code>), written to a file, which RSEM uses to count reads per gene.</li>
+</ul>
+<p>STAR and samtools are in different containers. That is not a problem: each <code>apptainer exec</code> is an ordinary command, and the pipe <code>|</code> joins them outside the containers.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/rnaseq_demo</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># S is still set to the first sample from Step 1</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$STAR</span> STAR <span class="at">--runThreadN</span> 8 <span class="dt">\</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--genomeDir</span> ref/star_index <span class="dt">\</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--readFilesIn</span> trimmed/<span class="va">${S}</span>_1.fastq.gz trimmed/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--readFilesCommand</span> zcat <span class="dt">\</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">--outFileNamePrefix</span> aligned/<span class="va">${S}</span>_ <span class="dt">\</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">--outSAMtype</span> BAM Unsorted <span class="dt">\</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">--outStd</span> BAM_Unsorted <span class="dt">\</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">--quantMode</span> TranscriptomeSAM <span class="dt">\</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="kw">|</span> <span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools sort <span class="at">-@</span> 8 <span class="at">-o</span> aligned/<span class="va">${S}</span>.sorted.bam <span class="at">-</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools index aligned/<span class="va">${S}</span>.sorted.bam</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> aligned</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>--readFilesIn</code></td>
+<td>trimmed read 1 and read 2</td>
+</tr>
+<tr class="even">
+<td><code>--readFilesCommand zcat</code></td>
+<td>the reads are gzipped, so unzip them as they are read</td>
+</tr>
+<tr class="odd">
+<td><code>--outFileNamePrefix</code></td>
+<td>start of every output file name</td>
+</tr>
+<tr class="even">
+<td><code>--outSAMtype BAM Unsorted</code> and <code>--outStd BAM_Unsorted</code></td>
+<td>write the genome alignments as BAM to the pipe</td>
+</tr>
+<tr class="odd">
+<td><code>--quantMode TranscriptomeSAM</code></td>
+<td>also write <code>aligned/${S}_Aligned.toTranscriptome.out.bam</code> for RSEM</td>
+</tr>
+</tbody>
+</table>
+<ul>
 <li>The <code>-</code> at the end of <code>samtools sort</code> means “read from the pipe”.</li>
 <li><code>samtools index</code> makes a <code>.bai</code> file so other tools, and genome browsers such as IGV, can jump to any region.</li>
+<li>STAR writes its alignment summary to <code>aligned/${S}_Log.final.out</code>, which MultiQC reads.</li>
 </ul>
 <p>Look at the results:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> qc/<span class="va">${S}</span>.hisat2.log</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools flagstat aligned/<span class="va">${S}</span>.sorted.bam <span class="op">&gt;</span> qc/<span class="va">${S}</span>.flagstat.txt</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> qc/<span class="va">${S}</span>.flagstat.txt</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co"># the first few alignments</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools view aligned/<span class="va">${S}</span>.sorted.bam <span class="kw">|</span> <span class="fu">head</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> aligned/<span class="va">${S}</span>_Log.final.out</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"># the first few alignments</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools view aligned/<span class="va">${S}</span>.sorted.bam <span class="kw">|</span> <span class="fu">head</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="greeting message" style="color: red;">
 <ul>
-<li>What is the overall alignment rate? What fraction of pairs aligned concordantly exactly once?</li>
+<li>What percentage of reads are uniquely mapped? What percentage mapped to multiple loci?</li>
 <li>Why might a read align to more than one place?</li>
-<li>Find a read in the <code>samtools view</code> output whose CIGAR string (column 6) contains <code>N</code>. What does the <code>N</code> mean, and why do RNA-seq reads need a <strong>splice aware</strong> aligner such as HISAT2 or STAR?</li>
-<li>Why is it better to pipe into <code>samtools sort</code> than to write a SAM file first? (Compare the size of a BAM file with what the SAM would be: <code>run $SAMTOOLS samtools view aligned/${S}.sorted.bam | wc -c</code>.)</li>
+<li>Find a read in the <code>samtools view</code> output whose CIGAR string (column 6) contains <code>N</code>. What does the <code>N</code> mean, and why do RNA-seq reads need a <strong>splice aware</strong> aligner such as STAR?</li>
+<li>Why is it better to pipe into <code>samtools sort</code> than to write an unsorted file first?</li>
 </ul>
 </div>
 </section>
-<section id="step-4-process-all-samples" class="level1">
-<h1>Step 4: Process all samples</h1>
-<p>So far we have run one sample. A loop repeats both steps for every sample in <code>data/</code>:</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/rnaseq_demo</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> R1 <span class="kw">in</span> data/<span class="pp">*</span>_1.fastq.gz<span class="kw">;</span> <span class="cf">do</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="va">S</span><span class="op">=</span><span class="va">$(</span><span class="fu">basename</span> <span class="va">$R1</span> _1.fastq.gz<span class="va">)</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"=== </span><span class="va">$S</span><span class="st"> ==="</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$FASTP</span> fastp <span class="dt">\</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">-i</span> data/<span class="va">${S}</span>_1.fastq.gz <span class="at">-I</span> data/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">-o</span> trimmed/<span class="va">${S}</span>_1.fastq.gz <span class="at">-O</span> trimmed/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">--detect_adapter_for_pe</span> <span class="at">-w</span> 4 <span class="dt">\</span></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">-j</span> qc/<span class="va">${S}</span>.fastp.json <span class="at">-h</span> qc/<span class="va">${S}</span>.fastp.html</span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$HISAT2</span> hisat2 <span class="at">-p</span> 4 <span class="at">-x</span> ref/hisat2_index/genome <span class="dt">\</span></span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">-1</span> trimmed/<span class="va">${S}</span>_1.fastq.gz <span class="at">-2</span> trimmed/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="dv">2</span><span class="op">&gt;</span> qc/<span class="va">${S}</span>.hisat2.log <span class="dt">\</span></span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  <span class="kw">|</span> <span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools sort <span class="at">-@</span> 4 <span class="at">-o</span> aligned/<span class="va">${S}</span>.sorted.bam <span class="at">-</span></span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools index aligned/<span class="va">${S}</span>.sorted.bam</span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools flagstat aligned/<span class="va">${S}</span>.sorted.bam <span class="op">&gt;</span> qc/<span class="va">${S}</span>.flagstat.txt</span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
-<section id="step-5-one-report-with-multiqc" class="level1">
-<h1>Step 5: One report with MultiQC</h1>
-<p>MultiQC searches a folder for the logs of tools it recognises, including fastp, HISAT2, samtools and FastQC, and builds one interactive HTML report.</p>
+<section id="step-4-quantify-expression-with-rsem" class="level1">
+<h1>Step 4: Quantify expression with RSEM</h1>
+<p>RSEM counts how many reads come from each transcript and gene. A read that matches several transcripts of the same gene (or several genes) is shared out between them using a statistical model, rather than thrown away.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/rnaseq_demo</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$MULTIQC</span> multiqc qc <span class="at">-o</span> qc/multiqc</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> qc/multiqc</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># multiqc_report.html  multiqc_data/</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$RSEM</span> rsem-calculate-expression <span class="at">-p</span> 8 <span class="dt">\</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--paired-end</span> <span class="dt">\</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--alignments</span> <span class="dt">\</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--strandedness</span> none <span class="dt">\</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--no-bam-output</span> <span class="dt">\</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  aligned/<span class="va">${S}</span>_Aligned.toTranscriptome.out.bam <span class="dt">\</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  ref/rsem/genome <span class="dt">\</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  quant/<span class="va">${S}</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> quant</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="co"># SRR12478185.genes.results  SRR12478185.isoforms.results  SRR12478185.stat/</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> quant/<span class="va">${S}</span>.genes.results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>--alignments</code></td>
+<td>the input is a BAM file of alignments (from STAR), not raw reads</td>
+</tr>
+<tr class="even">
+<td><code>--strandedness none</code></td>
+<td>how the library was made. You will check this with RustQC in Step 5</td>
+</tr>
+<tr class="odd">
+<td><code>--no-bam-output</code></td>
+<td>do not write another BAM file, to save space</td>
+</tr>
+<tr class="even">
+<td><code>ref/rsem/genome</code></td>
+<td>the RSEM reference from Step 2</td>
+</tr>
+<tr class="odd">
+<td><code>quant/${S}</code></td>
+<td>start of every output file name</td>
+</tr>
+</tbody>
+</table>
+<p><code>genes.results</code> has one row per gene. <code>expected_count</code> is the estimated number of reads, which is what DESeq2 or edgeR need. <code>TPM</code> (transcripts per million) is corrected for gene length and sequencing depth, for plotting and comparing genes.</p>
+<div class="greeting message" style="color: red;">
+<ul>
+<li>Why can <code>expected_count</code> contain values that are not whole numbers?</li>
+<li>Find the metallothionein genes <em>mtl-1</em> (WBGene00003473) and <em>mtl-2</em> (WBGene00003474), which respond to cadmium. What are their TPM values in this control sample? Predict what you will see in the dose 20 samples.</li>
+<li>Salmon, the default quantifier in nf-core/rnaseq, also estimates expression from reads matching several transcripts. Find out how it differs from RSEM.</li>
+</ul>
+</div>
+</section>
+<section id="step-5-alignment-qc-with-picard-and-rustqc" class="level1">
+<h1>Step 5: Alignment QC with Picard and RustQC</h1>
+<p>Before trusting the counts, check the alignments themselves.</p>
+<section id="mark-duplicates-with-picard" class="level2">
+<h2 class="anchored" data-anchor-id="mark-duplicates-with-picard">Mark duplicates with Picard</h2>
+<p><strong>Picard MarkDuplicates</strong> finds read pairs that start and end at exactly the same place, which may be PCR copies of the same molecule. It <strong>marks</strong> them in the BAM file rather than removing them, and writes a metrics file that MultiQC reads.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/rnaseq_demo</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$PICARD</span> picard <span class="at">-Xmx8g</span> MarkDuplicates <span class="dt">\</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--INPUT</span> aligned/<span class="va">${S}</span>.sorted.bam <span class="dt">\</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--OUTPUT</span> aligned/<span class="va">${S}</span>.markdup.bam <span class="dt">\</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--METRICS_FILE</span> qc/<span class="va">${S}</span>.markdup.metrics.txt <span class="dt">\</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--TMP_DIR</span> tmp</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools index aligned/<span class="va">${S}</span>.markdup.bam</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-A</span> 2 <span class="st">'^LIBRARY'</span> qc/<span class="va">${S}</span>.markdup.metrics.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li><code>-Xmx8g</code> lets Picard’s Java use up to 8 GB of memory.</li>
+<li><code>--TMP_DIR tmp</code> keeps Picard’s temporary files in your bound working folder. With <code>--contain</code> the container’s own <code>/tmp</code> is small.</li>
+</ul>
+<p>In RNA-seq we normally keep duplicates. A highly expressed gene produces many identical fragments by chance, so a high duplicate rate can be real biology rather than a PCR problem. Marking them lets QC tools tell the difference.</p>
+</section>
+<section id="alignment-qc-with-rustqc" class="level2">
+<h2 class="anchored" data-anchor-id="alignment-qc-with-rustqc">Alignment QC with RustQC</h2>
+<p><strong>RustQC</strong> (<a href="https://github.com/seqeralabs/RustQC" class="uri">https://github.com/seqeralabs/RustQC</a>) re-implements a whole set of RNA-seq QC tools in one fast program: RSeQC (strandedness, read distribution, gene body coverage, junctions and more), Qualimap, dupRadar, featureCounts, Preseq and samtools stats/flagstat/idxstats. It runs them all in one pass over a <strong>duplicate marked</strong> BAM file, which is why Picard comes first. Its outputs are in the same formats as the original tools, so MultiQC reads them.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/rnaseq_demo</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$RUSTQC</span> rustqc rna aligned/<span class="va">${S}</span>.markdup.bam <span class="dt">\</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--gtf</span> ref/genes.gtf <span class="dt">\</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--paired</span> <span class="dt">\</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--threads</span> 8 <span class="dt">\</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--outdir</span> qc/rustqc/<span class="va">${S}</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> qc/rustqc/<span class="va">${S}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>RustQC is new (version 0.2.1, released April 2026) and is offered as an experimental option in nf-core/rnaseq 3.28.0 (<code>--use_rustqc</code>). Older pipelines run each of the original tools separately, which takes many hours on a large dataset.</p>
+<div class="greeting message" style="color: red;">
+<ul>
+<li>What percentage of read pairs did Picard mark as duplicates?</li>
+<li>Find the <code>infer_experiment</code> result in <code>qc/rustqc/${S}</code>. Is the library unstranded, forward or reverse stranded? If it is stranded, which <code>--strandedness</code> value should you give RSEM in Step 4, and what would change in the counts?</li>
+<li>What fraction of reads fall in exons, introns and intergenic regions (<code>read_distribution</code>)? What would a high intronic fraction suggest?</li>
+<li>Look at the gene body coverage. Is coverage even from the 5’ to the 3’ end of genes? What would a strong 3’ bias tell you about RNA quality?</li>
+</ul>
+</div>
+</section>
+</section>
+<section id="step-6-process-all-samples" class="level1">
+<h1>Step 6: Process all samples</h1>
+<p>So far we have run one sample. A loop repeats Steps 1, 3, 4 and 5 for every sample in <code>data/</code> (the indexes from Step 2 are reused):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/rnaseq_demo</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> R1 <span class="kw">in</span> data/<span class="pp">*</span>_1.fastq.gz<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="va">S</span><span class="op">=</span><span class="va">$(</span><span class="fu">basename</span> <span class="va">$R1</span> _1.fastq.gz<span class="va">)</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"=== </span><span class="va">$S</span><span class="st"> ==="</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$FASTP</span> fastp <span class="dt">\</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">-i</span> data/<span class="va">${S}</span>_1.fastq.gz <span class="at">-I</span> data/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">-o</span> trimmed/<span class="va">${S}</span>_1.fastq.gz <span class="at">-O</span> trimmed/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">--detect_adapter_for_pe</span> <span class="at">-w</span> 8 <span class="dt">\</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">-j</span> qc/<span class="va">${S}</span>.fastp.json <span class="at">-h</span> qc/<span class="va">${S}</span>.fastp.html</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$STAR</span> STAR <span class="at">--runThreadN</span> 8 <span class="at">--genomeDir</span> ref/star_index <span class="dt">\</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">--readFilesIn</span> trimmed/<span class="va">${S}</span>_1.fastq.gz trimmed/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">--readFilesCommand</span> zcat <span class="at">--outFileNamePrefix</span> aligned/<span class="va">${S}</span>_ <span class="dt">\</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">--outSAMtype</span> BAM Unsorted <span class="at">--outStd</span> BAM_Unsorted <span class="dt">\</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">--quantMode</span> TranscriptomeSAM <span class="dt">\</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>  <span class="kw">|</span> <span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools sort <span class="at">-@</span> 8 <span class="at">-o</span> aligned/<span class="va">${S}</span>.sorted.bam <span class="at">-</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$RSEM</span> rsem-calculate-expression <span class="at">-p</span> 8 <span class="at">--paired-end</span> <span class="at">--alignments</span> <span class="dt">\</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">--strandedness</span> none <span class="at">--no-bam-output</span> <span class="dt">\</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>    aligned/<span class="va">${S}</span>_Aligned.toTranscriptome.out.bam ref/rsem/genome quant/<span class="va">${S}</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$PICARD</span> picard <span class="at">-Xmx8g</span> MarkDuplicates <span class="dt">\</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">--INPUT</span> aligned/<span class="va">${S}</span>.sorted.bam <span class="at">--OUTPUT</span> aligned/<span class="va">${S}</span>.markdup.bam <span class="dt">\</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">--METRICS_FILE</span> qc/<span class="va">${S}</span>.markdup.metrics.txt <span class="at">--TMP_DIR</span> tmp</span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools index aligned/<span class="va">${S}</span>.markdup.bam</span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$RUSTQC</span> rustqc rna aligned/<span class="va">${S}</span>.markdup.bam <span class="dt">\</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">--gtf</span> ref/genes.gtf <span class="at">--paired</span> <span class="at">--threads</span> 8 <span class="at">--outdir</span> qc/rustqc/<span class="va">${S}</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>RSEM includes a small script that joins the <code>expected_count</code> column of every sample into one table, ready for DESeq2 or edgeR:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$RSEM</span> rsem-generate-data-matrix quant/<span class="pp">*</span>.genes.results <span class="op">&gt;</span> quant/gene_counts.tsv</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> quant/gene_counts.tsv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="step-7-one-report-with-multiqc" class="level1">
+<h1>Step 7: One report with MultiQC</h1>
+<p>MultiQC searches folders for the logs of tools it recognises, including fastp, STAR, RSEM, Picard, samtools, RSeQC, Qualimap, featureCounts and FastQC, and builds one interactive HTML report.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/rnaseq_demo</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$MULTIQC</span> multiqc qc aligned quant <span class="at">-o</span> qc/multiqc</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> qc/multiqc</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co"># multiqc_report.html  multiqc_data/</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Copy <code>qc/multiqc/multiqc_report.html</code> to your computer and open it.</p>
 <div class="greeting message" style="color: red;">
 <ul>
-<li>Which sample has the lowest alignment rate? Is it also the one that lost most reads in trimming?</li>
+<li>Which sample has the lowest percentage of uniquely mapped reads in STAR? Is it also the one that lost most reads in trimming?</li>
+<li>Do the duplicate rates (Picard) differ between the dose 0 and dose 20 samples?</li>
 <li>Add your FastQC reports from 1.1 to the <code>qc</code> folder and run MultiQC again. What changes?</li>
 <li>MultiQC adds a “Software versions” section only if the tools report them. How would <strong>you</strong> record which container versions produced this report?</li>
 </ul>
@@ -566,77 +821,99 @@ background: darkred;
 </section>
 <section id="running-it-as-a-batch-job" class="level1">
 <h1>Running it as a batch job</h1>
-<p>Interactive jobs are good for learning, but real data should run as a batch job. Save this as <code>trim_map.sh</code> in <code>$SCRATCH/rnaseq_demo</code>:</p>
+<p>Interactive jobs are good for learning, but real data should run as a batch job. Save this as <code>star_rsem_qc.sh</code> in <code>$SCRATCH/rnaseq_demo</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=trim_map</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --partition=epyc</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --nodes=1</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=4</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=16G</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=%x_%J.out</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --error=%x_%J.err</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="va">SCRATCH</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span></span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="va">WORKDIR</span><span class="op">=</span><span class="va">$SCRATCH</span>/rnaseq_demo</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="va">C</span><span class="op">=</span><span class="va">$SCRATCH</span>/containers</span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="va">FASTP</span><span class="op">=</span><span class="va">$C</span>/fastp_1.4.0.sif</span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="va">HISAT2</span><span class="op">=</span><span class="va">$C</span>/hisat2_2.2.3--h8471819_1.sif</span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="co"># or use the prebuilt course copy instead of your own download:</span></span>
-<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="co"># HISAT2=/mnt/clusters/hawker/data/classdata/BIT163/hisat2_2.2.3.sif</span></span>
-<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="va">SAMTOOLS</span><span class="op">=</span><span class="va">$C</span>/samtools_1.25--h9dcdb79_0.sif</span>
-<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="va">MULTIQC</span><span class="op">=</span><span class="va">$C</span>/multiqc_1.35--pyhdfd78af_2.sif</span>
-<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="va">T</span><span class="op">=</span><span class="va">$SLURM_CPUS_PER_TASK</span></span>
-<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a><span class="fu">run ()</span> <span class="kw">{</span> <span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$WORKDIR</span> <span class="at">--pwd</span> <span class="va">$WORKDIR</span> <span class="st">"</span><span class="va">$@</span><span class="st">"</span><span class="kw">;</span> <span class="kw">}</span></span>
-<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$WORKDIR</span></span>
-<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> trimmed aligned qc</span>
-<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a><span class="co"># record the job script and the containers used, for reproducibility</span></span>
-<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="va">$0</span></span>
-<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a><span class="fu">sha256sum</span> <span class="va">$FASTP</span> <span class="va">$HISAT2</span> <span class="va">$SAMTOOLS</span> <span class="va">$MULTIQC</span></span>
-<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a><span class="co"># build the index once</span></span>
-<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">[</span> <span class="ot">!</span> <span class="ot">-f</span> ref/hisat2_index/genome.1.ht2 <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
-<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mkdir</span> <span class="at">-p</span> ref/hisat2_index</span>
-<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$HISAT2</span> hisat2-build <span class="at">-p</span> <span class="va">$T</span> ref/genome.fa ref/hisat2_index/genome</span>
-<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span>
-<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> R1 <span class="kw">in</span> data/<span class="pp">*</span>_1.fastq.gz<span class="kw">;</span> <span class="cf">do</span></span>
-<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>  <span class="va">S</span><span class="op">=</span><span class="va">$(</span><span class="fu">basename</span> <span class="va">$R1</span> _1.fastq.gz<span class="va">)</span></span>
-<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"=== </span><span class="va">$S</span><span class="st"> ==="</span></span>
-<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$FASTP</span> fastp <span class="dt">\</span></span>
-<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>    <span class="at">-i</span> data/<span class="va">${S}</span>_1.fastq.gz <span class="at">-I</span> data/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
-<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>    <span class="at">-o</span> trimmed/<span class="va">${S}</span>_1.fastq.gz <span class="at">-O</span> trimmed/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
-<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a>    <span class="at">--detect_adapter_for_pe</span> <span class="at">-w</span> <span class="va">$T</span> <span class="dt">\</span></span>
-<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>    <span class="at">-j</span> qc/<span class="va">${S}</span>.fastp.json <span class="at">-h</span> qc/<span class="va">${S}</span>.fastp.html</span>
-<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$HISAT2</span> hisat2 <span class="at">-p</span> <span class="va">$T</span> <span class="at">-x</span> ref/hisat2_index/genome <span class="dt">\</span></span>
-<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a>    <span class="at">-1</span> trimmed/<span class="va">${S}</span>_1.fastq.gz <span class="at">-2</span> trimmed/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
-<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a>    <span class="dv">2</span><span class="op">&gt;</span> qc/<span class="va">${S}</span>.hisat2.log <span class="dt">\</span></span>
-<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a>  <span class="kw">|</span> <span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools sort <span class="at">-@</span> <span class="va">$T</span> <span class="at">-o</span> aligned/<span class="va">${S}</span>.sorted.bam <span class="at">-</span></span>
-<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools index aligned/<span class="va">${S}</span>.sorted.bam</span>
-<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools flagstat aligned/<span class="va">${S}</span>.sorted.bam <span class="op">&gt;</span> qc/<span class="va">${S}</span>.flagstat.txt</span>
-<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
-<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$MULTIQC</span> multiqc qc <span class="at">-o</span> qc/multiqc <span class="at">-f</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=star_rsem_qc</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --partition=epyc</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --nodes=1</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=8</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=32G</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=%x_%J.out</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --error=%x_%J.err</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="va">SCRATCH</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="va">WORKDIR</span><span class="op">=</span><span class="va">$SCRATCH</span>/rnaseq_demo</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="va">C</span><span class="op">=</span><span class="va">$SCRATCH</span>/containers</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="co"># or use the prebuilt course copies instead of your own downloads:</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a><span class="co"># C=/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a><span class="va">FASTP</span><span class="op">=</span><span class="va">$C</span>/fastp_1.4.0.sif</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a><span class="va">STAR</span><span class="op">=</span><span class="va">$C</span>/star_2.7.11b--h5814d7d_9.sif</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a><span class="va">SAMTOOLS</span><span class="op">=</span><span class="va">$C</span>/samtools_1.25--h9dcdb79_0.sif</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a><span class="va">RSEM</span><span class="op">=</span><span class="va">$C</span>/rsem_1.3.3--pl5321h077b44d_12.sif</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a><span class="va">PICARD</span><span class="op">=</span><span class="va">$C</span>/picard_3.5.0--hdfd78af_1.sif</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a><span class="va">RUSTQC</span><span class="op">=</span><span class="va">$C</span>/rustqc_0.2.1.sif</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a><span class="va">MULTIQC</span><span class="op">=</span><span class="va">$C</span>/multiqc_1.35--pyhdfd78af_2.sif</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a><span class="va">T</span><span class="op">=</span><span class="va">$SLURM_CPUS_PER_TASK</span></span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a><span class="fu">run ()</span> <span class="kw">{</span> <span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$WORKDIR</span> <span class="at">--pwd</span> <span class="va">$WORKDIR</span> <span class="st">"</span><span class="va">$@</span><span class="st">"</span><span class="kw">;</span> <span class="kw">}</span></span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$WORKDIR</span></span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> trimmed aligned quant qc tmp</span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a><span class="co"># record the job script and the containers used, for reproducibility</span></span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="va">$0</span></span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a><span class="fu">sha256sum</span> <span class="va">$FASTP</span> <span class="va">$STAR</span> <span class="va">$SAMTOOLS</span> <span class="va">$RSEM</span> <span class="va">$PICARD</span> <span class="va">$RUSTQC</span> <span class="va">$MULTIQC</span></span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a><span class="co"># build the indexes once</span></span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">[</span> <span class="ot">!</span> <span class="ot">-f</span> ref/star_index/SA <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mkdir</span> <span class="at">-p</span> ref/star_index</span>
+<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$STAR</span> STAR <span class="at">--runMode</span> genomeGenerate <span class="at">--runThreadN</span> <span class="va">$T</span> <span class="dt">\</span></span>
+<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">--genomeDir</span> ref/star_index <span class="at">--genomeFastaFiles</span> ref/genome.fa <span class="dt">\</span></span>
+<span id="cb16-41"><a href="#cb16-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">--sjdbGTFfile</span> ref/genes.gtf <span class="at">--sjdbOverhang</span> 100 <span class="dt">\</span></span>
+<span id="cb16-42"><a href="#cb16-42" aria-hidden="true" tabindex="-1"></a>    <span class="at">--genomeSAindexNbases</span> 12 <span class="at">--outFileNamePrefix</span> ref/star_index/</span>
+<span id="cb16-43"><a href="#cb16-43" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span>
+<span id="cb16-44"><a href="#cb16-44" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">[</span> <span class="ot">!</span> <span class="ot">-f</span> ref/rsem/genome.grp <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb16-45"><a href="#cb16-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mkdir</span> <span class="at">-p</span> ref/rsem</span>
+<span id="cb16-46"><a href="#cb16-46" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$RSEM</span> rsem-prepare-reference <span class="at">-p</span> <span class="va">$T</span> <span class="at">--gtf</span> ref/genes.gtf ref/genome.fa ref/rsem/genome</span>
+<span id="cb16-47"><a href="#cb16-47" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span>
+<span id="cb16-48"><a href="#cb16-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-49"><a href="#cb16-49" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> R1 <span class="kw">in</span> data/<span class="pp">*</span>_1.fastq.gz<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb16-50"><a href="#cb16-50" aria-hidden="true" tabindex="-1"></a>  <span class="va">S</span><span class="op">=</span><span class="va">$(</span><span class="fu">basename</span> <span class="va">$R1</span> _1.fastq.gz<span class="va">)</span></span>
+<span id="cb16-51"><a href="#cb16-51" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"=== </span><span class="va">$S</span><span class="st"> ==="</span></span>
+<span id="cb16-52"><a href="#cb16-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-53"><a href="#cb16-53" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$FASTP</span> fastp <span class="dt">\</span></span>
+<span id="cb16-54"><a href="#cb16-54" aria-hidden="true" tabindex="-1"></a>    <span class="at">-i</span> data/<span class="va">${S}</span>_1.fastq.gz <span class="at">-I</span> data/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
+<span id="cb16-55"><a href="#cb16-55" aria-hidden="true" tabindex="-1"></a>    <span class="at">-o</span> trimmed/<span class="va">${S}</span>_1.fastq.gz <span class="at">-O</span> trimmed/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
+<span id="cb16-56"><a href="#cb16-56" aria-hidden="true" tabindex="-1"></a>    <span class="at">--detect_adapter_for_pe</span> <span class="at">-w</span> <span class="va">$T</span> <span class="dt">\</span></span>
+<span id="cb16-57"><a href="#cb16-57" aria-hidden="true" tabindex="-1"></a>    <span class="at">-j</span> qc/<span class="va">${S}</span>.fastp.json <span class="at">-h</span> qc/<span class="va">${S}</span>.fastp.html</span>
+<span id="cb16-58"><a href="#cb16-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-59"><a href="#cb16-59" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$STAR</span> STAR <span class="at">--runThreadN</span> <span class="va">$T</span> <span class="at">--genomeDir</span> ref/star_index <span class="dt">\</span></span>
+<span id="cb16-60"><a href="#cb16-60" aria-hidden="true" tabindex="-1"></a>    <span class="at">--readFilesIn</span> trimmed/<span class="va">${S}</span>_1.fastq.gz trimmed/<span class="va">${S}</span>_2.fastq.gz <span class="dt">\</span></span>
+<span id="cb16-61"><a href="#cb16-61" aria-hidden="true" tabindex="-1"></a>    <span class="at">--readFilesCommand</span> zcat <span class="at">--outFileNamePrefix</span> aligned/<span class="va">${S}</span>_ <span class="dt">\</span></span>
+<span id="cb16-62"><a href="#cb16-62" aria-hidden="true" tabindex="-1"></a>    <span class="at">--outSAMtype</span> BAM Unsorted <span class="at">--outStd</span> BAM_Unsorted <span class="dt">\</span></span>
+<span id="cb16-63"><a href="#cb16-63" aria-hidden="true" tabindex="-1"></a>    <span class="at">--quantMode</span> TranscriptomeSAM <span class="dt">\</span></span>
+<span id="cb16-64"><a href="#cb16-64" aria-hidden="true" tabindex="-1"></a>  <span class="kw">|</span> <span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools sort <span class="at">-@</span> <span class="va">$T</span> <span class="at">-o</span> aligned/<span class="va">${S}</span>.sorted.bam <span class="at">-</span></span>
+<span id="cb16-65"><a href="#cb16-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-66"><a href="#cb16-66" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$RSEM</span> rsem-calculate-expression <span class="at">-p</span> <span class="va">$T</span> <span class="at">--paired-end</span> <span class="at">--alignments</span> <span class="dt">\</span></span>
+<span id="cb16-67"><a href="#cb16-67" aria-hidden="true" tabindex="-1"></a>    <span class="at">--strandedness</span> none <span class="at">--no-bam-output</span> <span class="dt">\</span></span>
+<span id="cb16-68"><a href="#cb16-68" aria-hidden="true" tabindex="-1"></a>    aligned/<span class="va">${S}</span>_Aligned.toTranscriptome.out.bam ref/rsem/genome quant/<span class="va">${S}</span></span>
+<span id="cb16-69"><a href="#cb16-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-70"><a href="#cb16-70" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$PICARD</span> picard <span class="at">-Xmx8g</span> MarkDuplicates <span class="dt">\</span></span>
+<span id="cb16-71"><a href="#cb16-71" aria-hidden="true" tabindex="-1"></a>    <span class="at">--INPUT</span> aligned/<span class="va">${S}</span>.sorted.bam <span class="at">--OUTPUT</span> aligned/<span class="va">${S}</span>.markdup.bam <span class="dt">\</span></span>
+<span id="cb16-72"><a href="#cb16-72" aria-hidden="true" tabindex="-1"></a>    <span class="at">--METRICS_FILE</span> qc/<span class="va">${S}</span>.markdup.metrics.txt <span class="at">--TMP_DIR</span> tmp</span>
+<span id="cb16-73"><a href="#cb16-73" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$SAMTOOLS</span> samtools index aligned/<span class="va">${S}</span>.markdup.bam</span>
+<span id="cb16-74"><a href="#cb16-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-75"><a href="#cb16-75" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run</span> <span class="va">$RUSTQC</span> rustqc rna aligned/<span class="va">${S}</span>.markdup.bam <span class="dt">\</span></span>
+<span id="cb16-76"><a href="#cb16-76" aria-hidden="true" tabindex="-1"></a>    <span class="at">--gtf</span> ref/genes.gtf <span class="at">--paired</span> <span class="at">--threads</span> <span class="va">$T</span> <span class="at">--outdir</span> qc/rustqc/<span class="va">${S}</span></span>
+<span id="cb16-77"><a href="#cb16-77" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
+<span id="cb16-78"><a href="#cb16-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-79"><a href="#cb16-79" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$RSEM</span> rsem-generate-data-matrix quant/<span class="pp">*</span>.genes.results <span class="op">&gt;</span> quant/gene_counts.tsv</span>
+<span id="cb16-80"><a href="#cb16-80" aria-hidden="true" tabindex="-1"></a><span class="ex">run</span> <span class="va">$MULTIQC</span> multiqc qc aligned quant <span class="at">-o</span> qc/multiqc <span class="at">-f</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>set -euo pipefail</code> makes the script stop at the first error, including an error in either half of a pipe, rather than carrying on with missing files.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> trim_map.sh</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">$USER</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> star_rsem_qc.sh</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">$USER</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="greeting message" style="color: red;">
 <ul>
 <li>Submit the batch job and check the <code>.out</code> and <code>.err</code> files when it finishes.</li>
-<li><strong>Extension:</strong> STAR is the other common splice aware aligner, and the default in nf-core/rnaseq. Find a STAR container, and estimate how much memory STAR would need to index the <em>C. elegans</em> genome, compared with a human genome. Try mapping SRR12478185 with STAR and compare the alignment rate with HISAT2.</li>
-<li><strong>Extension:</strong> salmon (<code>quay.io/biocontainers/salmon</code>) estimates gene expression directly from reads, without a full alignment. Find out how it differs from mapping with HISAT2.</li>
+<li><strong>Extension:</strong> HISAT2 (<code>quay.io/biocontainers/hisat2</code>) is another splice aware aligner that needs far less memory than STAR. Map SRR12478185 with HISAT2 and compare the alignment rate with STAR. Why can RSEM not use HISAT2’s genome alignments directly?</li>
+<li><strong>Extension:</strong> RSEM can run STAR itself (<code>rsem-prepare-reference --star</code> and <code>rsem-calculate-expression --star</code>). This needs STAR and RSEM in the <strong>same</strong> container. Find a combined image (search the Galaxy depot for <code>mulled-v2</code>, or look at the <code>rsem_star</code> image nf-core/rnaseq uses on Seqera Containers). What are the advantages and disadvantages compared with the two separate containers you used?</li>
 </ul>
 </div>
 </section>
@@ -644,14 +921,14 @@ background: darkred;
 <h1>What a workflow manager would do for you</h1>
 <p>You have now run a small, containerised RNA-seq analysis by hand. Think about what you had to manage yourself:</p>
 <ul>
-<li>downloading and keeping track of four containers and their versions</li>
+<li>downloading and keeping track of seven containers and their versions</li>
 <li>binding the right folders into each container</li>
 <li>the order of the steps, and passing files from one step to the next</li>
 <li>rerunning only the steps that failed, or that a new sample needs</li>
 <li>running samples in parallel rather than one after another</li>
 <li>recording versions and settings for your methods section</li>
 </ul>
-<p>Workflow managers such as <strong>Nextflow</strong> do all of this. In section 3 you will run <strong>nf-core/rnaseq</strong>, which performs FastQC, trimming (Trim Galore or fastp), mapping (STAR, or HISAT2), quantification (salmon), and much more, pulling each tool’s container for you automatically. (nf-core/rnaseq 3.28.0 takes its containers from Seqera Containers, which are built from the same Bioconda packages as the BioContainers images you used here.)</p>
+<p>Workflow managers such as <strong>Nextflow</strong> do all of this. In section 3 you will run <strong>nf-core/rnaseq</strong>, which performs FastQC, trimming (Trim Galore or fastp), mapping with STAR, quantification (Salmon, or RSEM with <code>--aligner star_rsem</code>), duplicate marking with Picard, alignment QC (or RustQC with <code>--use_rustqc</code>), MultiQC and much more, pulling each tool’s container for you automatically. (nf-core/rnaseq 3.28.0 takes its containers from Seqera Containers, which are built from the same Bioconda packages as the BioContainers images you used here.)</p>
 <section id="key-points" class="level2">
 <h2 class="anchored" data-anchor-id="key-points">Key points</h2>
 <ul>

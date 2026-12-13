@@ -19,7 +19,7 @@ knitr::opts_chunk$set(eval = FALSE)
 
 # Finding, pulling and converting containers
 
-In **1.1** you ran one container, FastQC, that we chose for you. In a real RNA-seq project you have to choose the containers yourself. After quality control the next steps are **trimming** (removing adapters and poor quality bases) and **mapping** (aligning reads to a reference genome). This page shows you how to find trustworthy containers for those tools, pull them, convert them to Apptainer `.sif` files on the HPC, and check them before you use them. In **2.2** you will use these containers to trim and map RNA-seq reads.
+In **1.1** you ran one container, FastQC, that we chose for you. In a real RNA-seq project you have to choose the containers yourself. After quality control the next steps are **trimming** (removing adapters and poor quality bases), **mapping** (aligning reads to a reference genome), **quantification** (counting reads per gene) and **alignment QC** (checking the mapped reads). This page shows you how to find trustworthy containers for those tools, pull them, convert them to Apptainer `.sif` files on the HPC, and check them before you use them. In **2.2** you will use these containers to trim, map and quantify RNA-seq reads and check the alignments.
 
 By the end of this page you should be able to:
 
@@ -36,8 +36,11 @@ The tools we will need for the rest of the RNA-seq pathway are:
 |---|---|---|
 | QC | FastQC | quality report for raw reads (done in 1.1) |
 | Trimming | fastp | adapter and quality trimming, with its own QC report |
-| Mapping | HISAT2 | splice aware alignment of RNA-seq reads to a genome |
+| Mapping | STAR | splice aware alignment of RNA-seq reads to a genome |
 | BAM handling | samtools | sort, index and summarise alignments |
+| Quantification | RSEM | estimates read counts and TPM for each gene and transcript |
+| Alignment QC | Picard | marks duplicate reads and reports the duplicate rate |
+| Alignment QC | RustQC | strandedness, read distribution, gene body coverage and more, in one pass |
 | Reporting | MultiQC | collects the logs of all the above into one report |
 
 # Where containers come from
@@ -77,7 +80,7 @@ quay.io/biocontainers/fastp:1.4.0--h43da1c4_0
 The build part (`h43da1c4_0`) changes when the package is rebuilt, for example against newer libraries, even if the tool version stays the same. Recording the full tag, build included, tells someone else exactly which image you used.
 
 ::: {.greeting .message style="color: red;"}
-Search for containers for **fastp**, **HISAT2**, **samtools** and **MultiQC**:
+Search for containers for **fastp**, **STAR**, **samtools**, **RSEM**, **Picard**, **RustQC** and **MultiQC**:
 
 - on Docker Hub (<https://hub.docker.com/>)
 - on quay.io (for example <https://quay.io/repository/biocontainers/fastp?tab=tags>)
@@ -86,16 +89,19 @@ Search for containers for **fastp**, **HISAT2**, **samtools** and **MultiQC**:
 For each tool, record the newest version and the full tag. Which source would you choose, and why?
 
 - How would you judge whether a container is valid and safe to use?
-- Can you find a single image that contains **both** HISAT2 and samtools? (Hint: search the Galaxy depot or quay.io for `mulled-v2`, or try Seqera containers.) What are the advantages and disadvantages of one image per tool compared with one image for several tools?
+- Can you find a single image that contains **both** STAR and RSEM? (Hint: search the Galaxy depot or quay.io for `mulled-v2`, or try Seqera containers.) What are the advantages and disadvantages of one image per tool compared with one image for several tools?
 :::
 
-These tags were the newest on quay.io on 5 December 2026, and are the ones used in this course:
+These tags were the newest on quay.io and the Galaxy depot on 13 December 2026, and are the ones used in this course:
 
 | Tool | BioContainers image |
 |---|---|
 | fastp | `quay.io/biocontainers/fastp:1.4.0--h43da1c4_0` |
-| HISAT2 | `quay.io/biocontainers/hisat2:2.2.3--h8471819_1` |
+| STAR | `quay.io/biocontainers/star:2.7.11b--h5814d7d_9` |
 | samtools | `quay.io/biocontainers/samtools:1.25--h9dcdb79_0` |
+| RSEM | `quay.io/biocontainers/rsem:1.3.3--pl5321h077b44d_12` |
+| Picard | `quay.io/biocontainers/picard:3.5.0--hdfd78af_1` |
+| RustQC | `community.wave.seqera.io/library/rustqc:0.2.1--00df1502b490e005` (Seqera Containers, see below) |
 | MultiQC | `quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2` |
 | FastQC (from 1.1) | `quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0` |
 
@@ -168,9 +174,8 @@ You can download a file directly:
 
 ```{bash}
 cd $SCRATCH/containers
-# [Peter: confirm this tag is in the depot; it should mirror the quay.io tag]
-curl -L -o hisat2_2.2.3--h8471819_1.sif \
-  https://depot.galaxyproject.org/singularity/hisat2:2.2.3--h8471819_1
+curl -L -o star_2.7.11b--h5814d7d_9.sif \
+  https://depot.galaxyproject.org/singularity/star:2.7.11b--h5814d7d_9
 ```
 
 The depot list holds well over 100,000 files, which is hard to browse. The `search_singularity.sh` script in <https://github.com/Peter-Kille/galaxy_singularity_depot> searches it for you, lists the versions of a tool newest first, downloads your choice, and checks the download.
@@ -193,12 +198,12 @@ Because Windows does not allow `:` in file names, the script saves `samtools:1.2
 ./search_singularity.sh -c $SCRATCH/containers/samtools_1.25--h9dcdb79_0.sif
 ```
 
-For this course, prebuilt copies of some containers (for example `fastqc_0.13.0.sif`) are already in the class folder `/mnt/clusters/hawker/data/classdata/BIT163`. Pulling or downloading your own copy is still the skill to learn, because you will not have a class folder in your own research.
+For this course, prebuilt copies of some containers (for example `fastqc_0.13.0.sif`) are already in the class folder `/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers`. Pulling or downloading your own copy is still the skill to learn, because you will not have a class folder in your own research.
 
 Downloading needs only `curl` or `wget`, so the script also runs on your own computer (Linux, macOS, WSL or Git Bash). You only need Apptainer to **run** the image.
 
 ::: {.greeting .message style="color: red;"}
-- Pull the fastp image with `apptainer pull`, and download the HISAT2, samtools and MultiQC images from the Galaxy depot with `search_singularity.sh`. Store all four in `$SCRATCH/containers`.
+- Pull the fastp image with `apptainer pull`, and download the STAR, samtools, RSEM, Picard and MultiQC images from the Galaxy depot with `search_singularity.sh`. Store them all in `$SCRATCH/containers`.
 - Time the two approaches (put `time` in front of each command). Which is faster, and why?
 - Compare the size of `fastp_1.4.0.sif` you converted yourself with the depot copy of the same tag (`ls -lh`). Are they identical? Why might they differ?
 :::
@@ -237,8 +242,10 @@ Apptainer> exit
 You can run single checks without opening a shell, using `exec`:
 
 ```{bash}
-apptainer exec --contain hisat2_2.2.3--h8471819_1.sif hisat2 --version
+apptainer exec --contain star_2.7.11b--h5814d7d_9.sif STAR --version
 apptainer exec --contain samtools_1.25--h9dcdb79_0.sif samtools --version
+apptainer exec --contain rsem_1.3.3--pl5321h077b44d_12.sif rsem-calculate-expression --version
+apptainer exec --contain picard_3.5.0--hdfd78af_1.sif picard MarkDuplicates --version
 apptainer exec --contain multiqc_1.35--pyhdfd78af_2.sif multiqc --version
 ```
 
@@ -251,9 +258,40 @@ To remind yourself of the three ways to start a container:
 | `apptainer run image.sif` | runs the image's runscript (check it first with `inspect -r`) |
 
 ::: {.greeting .message style="color: red;"}
-- Inspect all four images with `apptainer inspect -r` and `apptainer inspect`. Which have a runscript that does something other than open a shell? What do the labels tell you?
+- Inspect all your images with `apptainer inspect -r` and `apptainer inspect`. Which have a runscript that does something other than open a shell? What do the labels tell you?
 - Check that the tool version inside each container matches its tag.
-- Are all four images built on the same operating system? Does it matter?
+- Are all the images built on the same operating system? Does it matter?
+:::
+
+## When a container does not work: RustQC
+
+RustQC (<https://github.com/seqeralabs/RustQC>) is a new, very fast RNA-seq QC tool. The Galaxy depot has an image for it, `rustqc:0.2.1--h9ee0642_0`. Download it and test it before you use it:
+
+```{bash}
+cd $SCRATCH/containers
+curl -L -o rustqc_0.2.1--h9ee0642_0.sif \
+  https://depot.galaxyproject.org/singularity/rustqc:0.2.1--h9ee0642_0
+apptainer exec --contain rustqc_0.2.1--h9ee0642_0.sif rustqc --version
+apptainer exec --contain rustqc_0.2.1--h9ee0642_0.sif cat /etc/os-release
+```
+
+When we checked this image in December 2026, the `rustqc` program inside it had been built for a newer Linux than the image itself: it needs version 2.39 of the system C library (glibc), but the image is based on Debian 12, which has glibc 2.36. You should therefore expect an error like ``version `GLIBC_2.39' not found``. The image downloads and inspects perfectly well, and the tag looks right, but it cannot do its job. This is exactly why you test a container before you trust it with your data.
+
+The fix is to choose a different source for the same version. nf-core/rnaseq uses an image from Seqera Containers, which works:
+
+```{bash}
+cd /tmp/$USER/apptainer/working
+apptainer pull rustqc_0.2.1.sif docker://community.wave.seqera.io/library/rustqc:0.2.1--00df1502b490e005
+apptainer exec --contain rustqc_0.2.1.sif rustqc --version
+cp rustqc_0.2.1.sif $SCRATCH/containers/
+```
+
+The developers also publish their own image, `ghcr.io/seqeralabs/rustqc:v0.2.1`, on the GitHub Container Registry.
+
+::: {.greeting .message style="color: red;"}
+- Run `rustqc --version` in the depot image. What error do you get? Does it go away if you leave out `--contain`? Why not?
+- Compare `/etc/os-release` in the depot image and the Seqera Containers image.
+- Where would you report a broken image, so that it is fixed for everyone? (Hint: BioContainers images are built from Bioconda recipes on GitHub.)
 :::
 
 # Binding your data into a container
@@ -263,7 +301,7 @@ With `--contain` the container sees almost nothing of the HPC's file system. To 
 We will use the course dataset: paired end RNA-seq reads from *C. elegans* L3 larvae exposed to cadmium, which you will trim and map in 2.2. Copy one sample into a test folder:
 
 ```{bash}
-READS=/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads
+READS=/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads
 FASTP=$SCRATCH/containers/fastp_1.4.0.sif
 
 mkdir -p $SCRATCH/bind_test && cd $SCRATCH/bind_test

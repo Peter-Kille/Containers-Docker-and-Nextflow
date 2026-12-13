@@ -29,8 +29,9 @@ Through this module we will containerise the steps of a bulk RNA-seq analysis, o
 |------------------------|------------------------|------------------------|
 | 1\. Quality control of raw reads | FastQC | **this session (1.1)** |
 | 2\. Adapter and quality trimming | Trim Galore, fastp | section 2 |
-| 3\. Mapping and quantification | STAR, HISAT2, Salmon | section 2 |
-| 4\. The whole workflow as one pipeline | nf-core/rnaseq 3.28.0 (<https://nf-co.re/rnaseq/3.28.0/>) | section 3 |
+| 3\. Mapping and quantification | STAR, RSEM (alternatives: HISAT2, Salmon) | section 2 |
+| 4\. Alignment QC and reporting | Picard, RustQC, MultiQC | section 2 |
+| 5\. The whole workflow as one pipeline | nf-core/rnaseq 3.28.0 (<https://nf-co.re/rnaseq/3.28.0/>) | section 3 |
 
 We start with the first step, **FastQC**, which reads the raw RNA-seq FASTQ files and writes a quality report as an HTML page. One tool, one input, one output, so you can concentrate on how the container works. It is also exactly what nf-core/rnaseq runs first: the pipeline pulls a FastQC container and runs it for you, using the same ideas you will practise here.
 
@@ -51,7 +52,7 @@ You do not need to build anything. FastQC is already packaged by several groups:
 |------------------------|------------------------|------------------------|
 | BioContainers (quay.io) | `quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0` | Built automatically from Bioconda. Our default for this course. |
 | StaPH-B (Docker Hub) | `staphb/fastqc:0.13.0` | Well maintained public health bioinformatics images. |
-| Galaxy depot | `https://depot.galaxyproject.org/singularity/fastqc:0.13.0--hdfd78af_0` | The BioContainers image ready made as an Apptainer/Singularity `.sif` file. See **2.2**. |
+| Galaxy depot | `https://depot.galaxyproject.org/singularity/fastqc:0.13.0--hdfd78af_0` | The BioContainers image ready made as an Apptainer/Singularity `.sif` file. See **2.0**. |
 
 These tags were checked on 5 December 2026, when FastQC 0.13.0 was the newest release.
 
@@ -75,19 +76,19 @@ Go to <https://quay.io/repository/biocontainers/fastqc?tab=tags> and <https://hu
 
 ## Example data
 
-We use the module's *C. elegans* bulk RNA-seq dataset (the same raw reads you met in Session 5), and we will keep using it for every example in this course, through trimming, mapping and nf-core/rnaseq. It compares L3 larvae exposed to cadmium (Cd) at dose 0 (control) and dose 20, with three biological replicates of each. They are in `/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads`. The prebuilt containers for this course are in `/mnt/clusters/hawker/data/classdata/BIT163`.
+We use the module's *C. elegans* bulk RNA-seq dataset (the same raw reads you met in Session 5), and we will keep using it for every example in this course, through trimming, mapping and nf-core/rnaseq. It compares L3 larvae exposed to cadmium (Cd) at dose 0 (control) and dose 20, with three biological replicates of each. They are in `/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads`. The prebuilt containers for this course are in `/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers`.
 
 There are six samples, sequenced paired-end, so each sample has two files: `_1` holds read 1 and `_2` holds read 2 of each pair. First look at what is there:
 
 ```{bash}
-ls /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads
+ls /mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads
 # SRR12478185_1.fastq.gz  SRR12478186_1.fastq.gz  SRR12478187_1.fastq.gz
 # SRR12478185_2.fastq.gz  SRR12478186_2.fastq.gz  SRR12478187_2.fastq.gz
 # SRR12478191_1.fastq.gz  SRR12478192_1.fastq.gz  SRR12478193_1.fastq.gz
 # SRR12478191_2.fastq.gz  SRR12478192_2.fastq.gz  SRR12478193_2.fastq.gz
 ```
 
-The files are named by their SRA run accession. The metadata file, `/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt`, links each run to its sample:
+The files are named by their SRA run accession. The metadata file, `/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt`, links each run to its sample:
 
 | SRA run     | Sample        | Cd dose | Replicate |
 |-------------|---------------|---------|-----------|
@@ -99,14 +100,14 @@ The files are named by their SRA run accession. The metadata file, `/mnt/cluster
 | SRR12478193 | L3_Cd_20_rep3 | 20      | rep3      |
 
 ```{bash}
-cat /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt
+cat /mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt
 ```
 
 Then copy the reads into your own scratch space:
 
 ```{bash}
 mkdir -p /mnt/scratch/${USER}/rnaseq_qc/data
-cp /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*.fastq.gz /mnt/scratch/${USER}/rnaseq_qc/data/
+cp /mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*.fastq.gz /mnt/scratch/${USER}/rnaseq_qc/data/
 ls /mnt/scratch/${USER}/rnaseq_qc/data
 ```
 
@@ -140,10 +141,10 @@ Apptainer/1.5.1-GCCcore-14.3.0 is the version installed on the Biosciences HPC (
 For this course we have already pulled the FastQC image and converted it to an Apptainer `.sif` file, so everyone uses exactly the same one:
 
 ```{bash}
-ls -lh /mnt/clusters/hawker/data/classdata/BIT163/*.sif
+ls -lh /mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/*.sif
 # fastqc_0.13.0.sif  ... (other course containers)
 
-SIF=/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif
+SIF=/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/fastqc_0.13.0.sif
 ```
 
 A `.sif` file is a single, read only file that holds the whole container. Because it is just a file, it can be shared from one folder and used by the whole class. The version is in the file name, so you always know which FastQC you ran.
@@ -168,7 +169,7 @@ Apptainer has three ways to start a container:
 | `apptainer run image.sif` | runs the image's built in default command (its *runscript*) |
 
 ```{bash}
-SIF=/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif
+SIF=/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/fastqc_0.13.0.sif
 
 apptainer exec --contain $SIF fastqc --version
 # FastQC v0.13.0
@@ -258,7 +259,7 @@ Load Apptainer, then set the container image and the folders in one place, so th
 module load Apptainer/1.5.1-GCCcore-14.3.0
 
 # the container image
-SIF=/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif
+SIF=/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/fastqc_0.13.0.sif
 
 # working folder: holds data/ and results/, and is the default folder inside the container
 WORKDIR=/mnt/scratch/${USER}/rnaseq_qc
@@ -269,7 +270,7 @@ mkdir -p ${OUTDIR}
 export BINDS="${WORKDIR}:${WORKDIR}"
 ```
 
-`WORKDIR` is bound into the container at the same path, so inside the container it has full read and write access. To bind more folders, add them to `BINDS` separated by commas, for example `"${WORKDIR}:${WORKDIR},/mnt/clusters/hawker/data/classdata:/classdata"`.
+`WORKDIR` is bound into the container at the same path, so inside the container it has full read and write access. To bind more folders, add them to `BINDS` separated by commas, for example `"${WORKDIR}:${WORKDIR},/mnt/clusters/sponsa/data/classdata:/classdata"`.
 
 ### Part 3: the execution script (between the EOF markers)
 
@@ -316,7 +317,7 @@ cat $0
 
 # ---- parameters ----
 module load Apptainer/1.5.1-GCCcore-14.3.0
-SIF=/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif
+SIF=/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/fastqc_0.13.0.sif
 WORKDIR=/mnt/scratch/${USER}/rnaseq_qc
 OUTDIR=${WORKDIR}/results
 mkdir -p ${OUTDIR}

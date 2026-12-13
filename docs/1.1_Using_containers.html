@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Prof.&nbsp;Peter Kille">
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-13">
 
 <title>Using a container: FastQC</title>
 <style>
@@ -173,7 +173,7 @@ background: darkred;
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">December 6, 2026</p>
+        <p class="date">December 13, 2026</p>
       </div>
     </div>
     
@@ -232,7 +232,7 @@ background: darkred;
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./2.2_galaxy_singularity_depot.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Trimming and mapping with containers</span></a>
+ <span class="menu-text">Mapping, quantification and QC with containers</span></a>
   </div>
 </li>
       </ul>
@@ -335,11 +335,16 @@ background: darkred;
 </tr>
 <tr class="odd">
 <td>3. Mapping and quantification</td>
-<td>STAR, HISAT2, Salmon</td>
+<td>STAR, RSEM (alternatives: HISAT2, Salmon)</td>
 <td>section 2</td>
 </tr>
 <tr class="even">
-<td>4. The whole workflow as one pipeline</td>
+<td>4. Alignment QC and reporting</td>
+<td>Picard, RustQC, MultiQC</td>
+<td>section 2</td>
+</tr>
+<tr class="odd">
+<td>5. The whole workflow as one pipeline</td>
 <td>nf-core/rnaseq 3.28.0 (<a href="https://nf-co.re/rnaseq/3.28.0/" class="uri">https://nf-co.re/rnaseq/3.28.0/</a>)</td>
 <td>section 3</td>
 </tr>
@@ -385,7 +390,7 @@ background: darkred;
 <tr class="odd">
 <td>Galaxy depot</td>
 <td><code>https://depot.galaxyproject.org/singularity/fastqc:0.13.0--hdfd78af_0</code></td>
-<td>The BioContainers image ready made as an Apptainer/Singularity <code>.sif</code> file. See <strong>2.2</strong>.</td>
+<td>The BioContainers image ready made as an Apptainer/Singularity <code>.sif</code> file. See <strong>2.0</strong>.</td>
 </tr>
 </tbody>
 </table>
@@ -410,16 +415,16 @@ background: darkred;
 </section>
 <section id="example-data" class="level2">
 <h2 class="anchored" data-anchor-id="example-data">Example data</h2>
-<p>We use the module’s <em>C. elegans</em> bulk RNA-seq dataset (the same raw reads you met in Session 5), and we will keep using it for every example in this course, through trimming, mapping and nf-core/rnaseq. It compares L3 larvae exposed to cadmium (Cd) at dose 0 (control) and dose 20, with three biological replicates of each. They are in <code>/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads</code>. The prebuilt containers for this course are in <code>/mnt/clusters/hawker/data/classdata/BIT163</code>.</p>
+<p>We use the module’s <em>C. elegans</em> bulk RNA-seq dataset (the same raw reads you met in Session 5), and we will keep using it for every example in this course, through trimming, mapping and nf-core/rnaseq. It compares L3 larvae exposed to cadmium (Cd) at dose 0 (control) and dose 20, with three biological replicates of each. They are in <code>/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads</code>. The prebuilt containers for this course are in <code>/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers</code>.</p>
 <p>There are six samples, sequenced paired-end, so each sample has two files: <code>_1</code> holds read 1 and <code>_2</code> holds read 2 of each pair. First look at what is there:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> /mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># SRR12478185_1.fastq.gz  SRR12478186_1.fastq.gz  SRR12478187_1.fastq.gz</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># SRR12478185_2.fastq.gz  SRR12478186_2.fastq.gz  SRR12478187_2.fastq.gz</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># SRR12478191_1.fastq.gz  SRR12478192_1.fastq.gz  SRR12478193_1.fastq.gz</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># SRR12478191_2.fastq.gz  SRR12478192_2.fastq.gz  SRR12478193_2.fastq.gz</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The files are named by their SRA run accession. The metadata file, <code>/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt</code>, links each run to its sample:</p>
+<p>The files are named by their SRA run accession. The metadata file, <code>/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt</code>, links each run to its sample:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -469,12 +474,12 @@ background: darkred;
 </tbody>
 </table>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Then copy the reads into your own scratch space:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> /mnt/scratch/<span class="va">${USER}</span>/rnaseq_qc/data</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> /mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/<span class="pp">*</span>.fastq.gz /mnt/scratch/<span class="va">${USER}</span>/rnaseq_qc/data/</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> /mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/<span class="pp">*</span>.fastq.gz /mnt/scratch/<span class="va">${USER}</span>/rnaseq_qc/data/</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> /mnt/scratch/<span class="va">${USER}</span>/rnaseq_qc/data</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>On your own computer, make a folder called <code>rnaseq_qc</code> with a <code>data</code> subfolder, and copy one sample’s pair of files, <code>SRR12478185_1.fastq.gz</code> and <code>SRR12478185_2.fastq.gz</code>, into it from the HPC (with WinSCP, MobaXterm or <code>scp</code>, as in Part B step 5).</p>
@@ -503,10 +508,10 @@ background: darkred;
 <h2 class="anchored" data-anchor-id="find-the-course-fastqc-image">2. Find the course FastQC image</h2>
 <p>For this course we have already pulled the FastQC image and converted it to an Apptainer <code>.sif</code> file, so everyone uses exactly the same one:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> /mnt/clusters/hawker/data/classdata/BIT163/<span class="pp">*</span>.sif</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> /mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/<span class="pp">*</span>.sif</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># fastqc_0.13.0.sif  ... (other course containers)</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/fastqc_0.13.0.sif</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>A <code>.sif</code> file is a single, read only file that holds the whole container. Because it is just a file, it can be shared from one folder and used by the whole class. The version is in the file name, so you always know which FastQC you ran.</p>
 <p>This image was made from the same BioContainers image you used with Docker in Part A, with one command:</p>
@@ -546,7 +551,7 @@ background: darkred;
 </tbody>
 </table>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/fastqc_0.13.0.sif</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="va">$SIF</span> fastqc <span class="at">--version</span></span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># FastQC v0.13.0</span></span>
@@ -626,7 +631,7 @@ background: darkred;
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># the container image</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/fastqc_0.13.0.sif</span>
 <span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="co"># working folder: holds data/ and results/, and is the default folder inside the container</span></span>
 <span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="va">WORKDIR</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/rnaseq_qc</span>
@@ -636,7 +641,7 @@ background: darkred;
 <span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="co"># folders to bind into the container, as outside:inside pairs separated by commas</span></span>
 <span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">BINDS</span><span class="op">=</span><span class="st">"</span><span class="va">${WORKDIR}</span><span class="st">:</span><span class="va">${WORKDIR}</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><code>WORKDIR</code> is bound into the container at the same path, so inside the container it has full read and write access. To bind more folders, add them to <code>BINDS</code> separated by commas, for example <code>"${WORKDIR}:${WORKDIR},/mnt/clusters/hawker/data/classdata:/classdata"</code>.</p>
+<p><code>WORKDIR</code> is bound into the container at the same path, so inside the container it has full read and write access. To bind more folders, add them to <code>BINDS</code> separated by commas, for example <code>"${WORKDIR}:${WORKDIR},/mnt/clusters/sponsa/data/classdata:/classdata"</code>.</p>
 </section>
 <section id="part-3-the-execution-script-between-the-eof-markers" class="level3">
 <h3 class="anchored" data-anchor-id="part-3-the-execution-script-between-the-eof-markers">Part 3: the execution script (between the EOF markers)</h3>
@@ -679,7 +684,7 @@ background: darkred;
 <span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="co"># ---- parameters ----</span></span>
 <span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
-<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a><span class="va">SIF</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/fastqc_0.13.0.sif</span>
 <span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a><span class="va">WORKDIR</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/rnaseq_qc</span>
 <span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a><span class="va">OUTDIR</span><span class="op">=</span><span class="va">${WORKDIR}</span>/results</span>
 <span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">${OUTDIR}</span></span>

@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Prof.&nbsp;Peter Kille">
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-13">
 
 <title>Finding, pulling and converting containers</title>
 <style>
@@ -173,7 +173,7 @@ background: darkred;
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">December 6, 2026</p>
+        <p class="date">December 13, 2026</p>
       </div>
     </div>
     
@@ -232,7 +232,7 @@ background: darkred;
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./2.2_galaxy_singularity_depot.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Trimming and mapping with containers</span></a>
+ <span class="menu-text">Mapping, quantification and QC with containers</span></a>
   </div>
 </li>
       </ul>
@@ -282,7 +282,10 @@ background: darkred;
   <li><a href="#pull-a-docker-image-and-convert-it" id="toc-pull-a-docker-image-and-convert-it" class="nav-link" data-scroll-target="#pull-a-docker-image-and-convert-it">2. Pull a Docker image and convert it</a></li>
   <li><a href="#download-a-ready-made-.sif-from-the-galaxy-depot" id="toc-download-a-ready-made-.sif-from-the-galaxy-depot" class="nav-link" data-scroll-target="#download-a-ready-made-.sif-from-the-galaxy-depot">3. Download a ready made .sif from the Galaxy depot</a></li>
   </ul></li>
-  <li><a href="#check-a-container-before-you-trust-it" id="toc-check-a-container-before-you-trust-it" class="nav-link" data-scroll-target="#check-a-container-before-you-trust-it">Check a container before you trust it</a></li>
+  <li><a href="#check-a-container-before-you-trust-it" id="toc-check-a-container-before-you-trust-it" class="nav-link" data-scroll-target="#check-a-container-before-you-trust-it">Check a container before you trust it</a>
+  <ul class="collapse">
+  <li><a href="#when-a-container-does-not-work-rustqc" id="toc-when-a-container-does-not-work-rustqc" class="nav-link" data-scroll-target="#when-a-container-does-not-work-rustqc">When a container does not work: RustQC</a></li>
+  </ul></li>
   <li><a href="#binding-your-data-into-a-container" id="toc-binding-your-data-into-a-container" class="nav-link" data-scroll-target="#binding-your-data-into-a-container">Binding your data into a container</a></li>
   <li><a href="#record-what-you-used" id="toc-record-what-you-used" class="nav-link" data-scroll-target="#record-what-you-used">Record what you used</a>
   <ul class="collapse">
@@ -302,7 +305,7 @@ background: darkred;
 <p><img src="Images/logo.jpg" class="img-fluid" style="width:10.0%"></p>
 <section id="finding-pulling-and-converting-containers" class="level1">
 <h1>Finding, pulling and converting containers</h1>
-<p>In <strong>1.1</strong> you ran one container, FastQC, that we chose for you. In a real RNA-seq project you have to choose the containers yourself. After quality control the next steps are <strong>trimming</strong> (removing adapters and poor quality bases) and <strong>mapping</strong> (aligning reads to a reference genome). This page shows you how to find trustworthy containers for those tools, pull them, convert them to Apptainer <code>.sif</code> files on the HPC, and check them before you use them. In <strong>2.2</strong> you will use these containers to trim and map RNA-seq reads.</p>
+<p>In <strong>1.1</strong> you ran one container, FastQC, that we chose for you. In a real RNA-seq project you have to choose the containers yourself. After quality control the next steps are <strong>trimming</strong> (removing adapters and poor quality bases), <strong>mapping</strong> (aligning reads to a reference genome), <strong>quantification</strong> (counting reads per gene) and <strong>alignment QC</strong> (checking the mapped reads). This page shows you how to find trustworthy containers for those tools, pull them, convert them to Apptainer <code>.sif</code> files on the HPC, and check them before you use them. In <strong>2.2</strong> you will use these containers to trim, map and quantify RNA-seq reads and check the alignments.</p>
 <p>By the end of this page you should be able to:</p>
 <ul>
 <li>search the main container registries for a bioinformatics tool</li>
@@ -339,7 +342,7 @@ background: darkred;
 </tr>
 <tr class="odd">
 <td>Mapping</td>
-<td>HISAT2</td>
+<td>STAR</td>
 <td>splice aware alignment of RNA-seq reads to a genome</td>
 </tr>
 <tr class="even">
@@ -348,6 +351,21 @@ background: darkred;
 <td>sort, index and summarise alignments</td>
 </tr>
 <tr class="odd">
+<td>Quantification</td>
+<td>RSEM</td>
+<td>estimates read counts and TPM for each gene and transcript</td>
+</tr>
+<tr class="even">
+<td>Alignment QC</td>
+<td>Picard</td>
+<td>marks duplicate reads and reports the duplicate rate</td>
+</tr>
+<tr class="odd">
+<td>Alignment QC</td>
+<td>RustQC</td>
+<td>strandedness, read distribution, gene body coverage and more, in one pass</td>
+</tr>
+<tr class="even">
 <td>Reporting</td>
 <td>MultiQC</td>
 <td>collects the logs of all the above into one report</td>
@@ -417,7 +435,7 @@ background: darkred;
 </div>
 <p>The build part (<code>h43da1c4_0</code>) changes when the package is rebuilt, for example against newer libraries, even if the tool version stays the same. Recording the full tag, build included, tells someone else exactly which image you used.</p>
 <div class="greeting message" style="color: red;">
-<p>Search for containers for <strong>fastp</strong>, <strong>HISAT2</strong>, <strong>samtools</strong> and <strong>MultiQC</strong>:</p>
+<p>Search for containers for <strong>fastp</strong>, <strong>STAR</strong>, <strong>samtools</strong>, <strong>RSEM</strong>, <strong>Picard</strong>, <strong>RustQC</strong> and <strong>MultiQC</strong>:</p>
 <ul>
 <li>on Docker Hub (<a href="https://hub.docker.com/" class="uri">https://hub.docker.com/</a>)</li>
 <li>on quay.io (for example <a href="https://quay.io/repository/biocontainers/fastp?tab=tags" class="uri">https://quay.io/repository/biocontainers/fastp?tab=tags</a>)</li>
@@ -426,10 +444,10 @@ background: darkred;
 <p>For each tool, record the newest version and the full tag. Which source would you choose, and why?</p>
 <ul>
 <li>How would you judge whether a container is valid and safe to use?</li>
-<li>Can you find a single image that contains <strong>both</strong> HISAT2 and samtools? (Hint: search the Galaxy depot or quay.io for <code>mulled-v2</code>, or try Seqera containers.) What are the advantages and disadvantages of one image per tool compared with one image for several tools?</li>
+<li>Can you find a single image that contains <strong>both</strong> STAR and RSEM? (Hint: search the Galaxy depot or quay.io for <code>mulled-v2</code>, or try Seqera containers.) What are the advantages and disadvantages of one image per tool compared with one image for several tools?</li>
 </ul>
 </div>
-<p>These tags were the newest on quay.io on 5 December 2026, and are the ones used in this course:</p>
+<p>These tags were the newest on quay.io and the Galaxy depot on 13 December 2026, and are the ones used in this course:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -447,18 +465,30 @@ background: darkred;
 <td><code>quay.io/biocontainers/fastp:1.4.0--h43da1c4_0</code></td>
 </tr>
 <tr class="even">
-<td>HISAT2</td>
-<td><code>quay.io/biocontainers/hisat2:2.2.3--h8471819_1</code></td>
+<td>STAR</td>
+<td><code>quay.io/biocontainers/star:2.7.11b--h5814d7d_9</code></td>
 </tr>
 <tr class="odd">
 <td>samtools</td>
 <td><code>quay.io/biocontainers/samtools:1.25--h9dcdb79_0</code></td>
 </tr>
 <tr class="even">
+<td>RSEM</td>
+<td><code>quay.io/biocontainers/rsem:1.3.3--pl5321h077b44d_12</code></td>
+</tr>
+<tr class="odd">
+<td>Picard</td>
+<td><code>quay.io/biocontainers/picard:3.5.0--hdfd78af_1</code></td>
+</tr>
+<tr class="even">
+<td>RustQC</td>
+<td><code>community.wave.seqera.io/library/rustqc:0.2.1--00df1502b490e005</code> (Seqera Containers, see below)</td>
+</tr>
+<tr class="odd">
 <td>MultiQC</td>
 <td><code>quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>FastQC (from 1.1)</td>
 <td><code>quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0</code></td>
 </tr>
@@ -525,9 +555,8 @@ background: darkred;
 <p>You can download a file directly:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/containers</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># [Peter: confirm this tag is in the depot; it should mirror the quay.io tag]</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-L</span> <span class="at">-o</span> hisat2_2.2.3--h8471819_1.sif <span class="dt">\</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  https://depot.galaxyproject.org/singularity/hisat2:2.2.3--h8471819_1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-L</span> <span class="at">-o</span> star_2.7.11b--h5814d7d_9.sif <span class="dt">\</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  https://depot.galaxyproject.org/singularity/star:2.7.11b--h5814d7d_9</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The depot list holds well over 100,000 files, which is hard to browse. The <code>search_singularity.sh</code> script in <a href="https://github.com/Peter-Kille/galaxy_singularity_depot" class="uri">https://github.com/Peter-Kille/galaxy_singularity_depot</a> searches it for you, lists the versions of a tool newest first, downloads your choice, and checks the download.</p>
 <div class="cell">
@@ -545,11 +574,11 @@ background: darkred;
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./search_singularity.sh</span> <span class="at">-c</span> <span class="va">$SCRATCH</span>/containers/samtools_1.25--h9dcdb79_0.sif</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>For this course, prebuilt copies of some containers (for example <code>fastqc_0.13.0.sif</code>) are already in the class folder <code>/mnt/clusters/hawker/data/classdata/BIT163</code>. Pulling or downloading your own copy is still the skill to learn, because you will not have a class folder in your own research.</p>
+<p>For this course, prebuilt copies of some containers (for example <code>fastqc_0.13.0.sif</code>) are already in the class folder <code>/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers</code>. Pulling or downloading your own copy is still the skill to learn, because you will not have a class folder in your own research.</p>
 <p>Downloading needs only <code>curl</code> or <code>wget</code>, so the script also runs on your own computer (Linux, macOS, WSL or Git Bash). You only need Apptainer to <strong>run</strong> the image.</p>
 <div class="greeting message" style="color: red;">
 <ul>
-<li>Pull the fastp image with <code>apptainer pull</code>, and download the HISAT2, samtools and MultiQC images from the Galaxy depot with <code>search_singularity.sh</code>. Store all four in <code>$SCRATCH/containers</code>.</li>
+<li>Pull the fastp image with <code>apptainer pull</code>, and download the STAR, samtools, RSEM, Picard and MultiQC images from the Galaxy depot with <code>search_singularity.sh</code>. Store them all in <code>$SCRATCH/containers</code>.</li>
 <li>Time the two approaches (put <code>time</code> in front of each command). Which is faster, and why?</li>
 <li>Compare the size of <code>fastp_1.4.0.sif</code> you converted yourself with the depot copy of the same tag (<code>ls -lh</code>). Are they identical? Why might they differ?</li>
 </ul>
@@ -582,9 +611,11 @@ background: darkred;
 </div>
 <p>You can run single checks without opening a shell, using <code>exec</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> hisat2_2.2.3--h8471819_1.sif hisat2 <span class="at">--version</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> star_2.7.11b--h5814d7d_9.sif STAR <span class="at">--version</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> samtools_1.25--h9dcdb79_0.sif samtools <span class="at">--version</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> multiqc_1.35--pyhdfd78af_2.sif multiqc <span class="at">--version</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> rsem_1.3.3--pl5321h077b44d_12.sif rsem-calculate-expression <span class="at">--version</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> picard_3.5.0--hdfd78af_1.sif picard MarkDuplicates <span class="at">--version</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> multiqc_1.35--pyhdfd78af_2.sif multiqc <span class="at">--version</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>To remind yourself of the three ways to start a container:</p>
 <table class="caption-top table">
@@ -615,40 +646,67 @@ background: darkred;
 </table>
 <div class="greeting message" style="color: red;">
 <ul>
-<li>Inspect all four images with <code>apptainer inspect -r</code> and <code>apptainer inspect</code>. Which have a runscript that does something other than open a shell? What do the labels tell you?</li>
+<li>Inspect all your images with <code>apptainer inspect -r</code> and <code>apptainer inspect</code>. Which have a runscript that does something other than open a shell? What do the labels tell you?</li>
 <li>Check that the tool version inside each container matches its tag.</li>
-<li>Are all four images built on the same operating system? Does it matter?</li>
+<li>Are all the images built on the same operating system? Does it matter?</li>
 </ul>
 </div>
+<section id="when-a-container-does-not-work-rustqc" class="level2">
+<h2 class="anchored" data-anchor-id="when-a-container-does-not-work-rustqc">When a container does not work: RustQC</h2>
+<p>RustQC (<a href="https://github.com/seqeralabs/RustQC" class="uri">https://github.com/seqeralabs/RustQC</a>) is a new, very fast RNA-seq QC tool. The Galaxy depot has an image for it, <code>rustqc:0.2.1--h9ee0642_0</code>. Download it and test it before you use it:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/containers</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-L</span> <span class="at">-o</span> rustqc_0.2.1--h9ee0642_0.sif <span class="dt">\</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  https://depot.galaxyproject.org/singularity/rustqc:0.2.1--h9ee0642_0</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> rustqc_0.2.1--h9ee0642_0.sif rustqc <span class="at">--version</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> rustqc_0.2.1--h9ee0642_0.sif cat /etc/os-release</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>When we checked this image in December 2026, the <code>rustqc</code> program inside it had been built for a newer Linux than the image itself: it needs version 2.39 of the system C library (glibc), but the image is based on Debian 12, which has glibc 2.36. You should therefore expect an error like <code>version `GLIBC_2.39' not found</code>. The image downloads and inspects perfectly well, and the tag looks right, but it cannot do its job. This is exactly why you test a container before you trust it with your data.</p>
+<p>The fix is to choose a different source for the same version. nf-core/rnaseq uses an image from Seqera Containers, which works:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /tmp/<span class="va">$USER</span>/apptainer/working</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> pull rustqc_0.2.1.sif docker://community.wave.seqera.io/library/rustqc:0.2.1--00df1502b490e005</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> rustqc_0.2.1.sif rustqc <span class="at">--version</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> rustqc_0.2.1.sif <span class="va">$SCRATCH</span>/containers/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The developers also publish their own image, <code>ghcr.io/seqeralabs/rustqc:v0.2.1</code>, on the GitHub Container Registry.</p>
+<div class="greeting message" style="color: red;">
+<ul>
+<li>Run <code>rustqc --version</code> in the depot image. What error do you get? Does it go away if you leave out <code>--contain</code>? Why not?</li>
+<li>Compare <code>/etc/os-release</code> in the depot image and the Seqera Containers image.</li>
+<li>Where would you report a broken image, so that it is fixed for everyone? (Hint: BioContainers images are built from Bioconda recipes on GitHub.)</li>
+</ul>
+</div>
+</section>
 </section>
 <section id="binding-your-data-into-a-container" class="level1">
 <h1>Binding your data into a container</h1>
 <p>With <code>--contain</code> the container sees almost nothing of the HPC’s file system. To work on data you <strong>bind</strong> a folder into it with <code>-B</code> (or <code>--bind</code>). <code>-B $PWD</code> binds the current folder to the same path inside the container, and <code>--pwd $PWD</code> starts the command there.</p>
 <p>We will use the course dataset: paired end RNA-seq reads from <em>C. elegans</em> L3 larvae exposed to cadmium, which you will trim and map in 2.2. Copy one sample into a test folder:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="va">READS</span><span class="op">=</span>/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="va">FASTP</span><span class="op">=</span><span class="va">$SCRATCH</span>/containers/fastp_1.4.0.sif</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$SCRATCH</span>/bind_test <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> <span class="va">$SCRATCH</span>/bind_test</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="va">$READS</span>/SRR12478185_1.fastq.gz <span class="va">$READS</span>/SRR12478185_2.fastq.gz .</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span></span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="co"># without a bind the container cannot see the files</span></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="va">$FASTP</span> ls <span class="va">$PWD</span></span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="co"># with a bind it can</span></span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$PWD</span> <span class="at">--pwd</span> <span class="va">$PWD</span> <span class="va">$FASTP</span> ls <span class="at">-lh</span></span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="co"># so fastp inside the container can read them</span></span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="co"># (here just the first 10,000 read pairs, as a quick test)</span></span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$PWD</span> <span class="at">--pwd</span> <span class="va">$PWD</span> <span class="va">$FASTP</span> <span class="dt">\</span></span>
-<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>  fastp <span class="at">-i</span> SRR12478185_1.fastq.gz <span class="at">-I</span> SRR12478185_2.fastq.gz <span class="dt">\</span></span>
-<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">--reads_to_process</span> 10000 <span class="at">-j</span> test.fastp.json <span class="at">-h</span> test.fastp.html</span>
-<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="va">READS</span><span class="op">=</span>/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="va">FASTP</span><span class="op">=</span><span class="va">$SCRATCH</span>/containers/fastp_1.4.0.sif</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$SCRATCH</span>/bind_test <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> <span class="va">$SCRATCH</span>/bind_test</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="va">$READS</span>/SRR12478185_1.fastq.gz <span class="va">$READS</span>/SRR12478185_2.fastq.gz .</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="co"># without a bind the container cannot see the files</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="va">$FASTP</span> ls <span class="va">$PWD</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="co"># with a bind it can</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$PWD</span> <span class="at">--pwd</span> <span class="va">$PWD</span> <span class="va">$FASTP</span> ls <span class="at">-lh</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="co"># so fastp inside the container can read them</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="co"># (here just the first 10,000 read pairs, as a quick test)</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$PWD</span> <span class="at">--pwd</span> <span class="va">$PWD</span> <span class="va">$FASTP</span> <span class="dt">\</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>  fastp <span class="at">-i</span> SRR12478185_1.fastq.gz <span class="at">-I</span> SRR12478185_2.fastq.gz <span class="dt">\</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">--reads_to_process</span> 10000 <span class="at">-j</span> test.fastp.json <span class="at">-h</span> test.fastp.html</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>You can also bind to a different path inside the container, and add <code>:ro</code> to make a bind <strong>read only</strong>. This lets a container read the shared class folder directly, with no risk of changing it:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$READS</span>:/reads:ro <span class="va">$FASTP</span> ls /reads</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$READS</span>:/reads:ro <span class="va">$FASTP</span> ls /reads</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Several folders can be bound at once, separated by commas: <code>-B /path/one,/path/two:/two</code>. Anything a container writes <strong>outside</strong> a bound folder is lost when it stops, and it cannot write into the image itself, because the <code>.sif</code> is read only.</p>
 </section>
@@ -656,11 +714,11 @@ background: darkred;
 <h1>Record what you used</h1>
 <p>A container freezes a tool at one moment. That is what makes it reproducible, but it also means any bugs or security problems are frozen in with it. Keep a record of every image you use, so you or someone else can get exactly the same image again, or update it deliberately.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/containers</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f <span class="kw">in</span> <span class="pp">*</span>.sif<span class="kw">;</span> <span class="cf">do</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"</span><span class="va">$f</span><span class="st">  </span><span class="va">$(</span><span class="fu">sha256sum</span> <span class="va">$f</span> <span class="kw">|</span> <span class="fu">cut</span> <span class="at">-d</span><span class="st">' '</span> <span class="at">-f1</span><span class="va">)</span><span class="st">"</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span> <span class="op">&gt;</span> containers_used.txt</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> containers_used.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/containers</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f <span class="kw">in</span> <span class="pp">*</span>.sif<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"</span><span class="va">$f</span><span class="st">  </span><span class="va">$(</span><span class="fu">sha256sum</span> <span class="va">$f</span> <span class="kw">|</span> <span class="fu">cut</span> <span class="at">-d</span><span class="st">' '</span> <span class="at">-f1</span><span class="va">)</span><span class="st">"</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span> <span class="op">&gt;</span> containers_used.txt</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> containers_used.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Add the full source tag of each image (for example <code>docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0</code>) to your lab notebook, and put it in the methods section of your thesis or paper. In section 3 you will see that nf-core pipelines do this for you, by writing every container and tool version into their output.</p>
 <section id="key-points" class="level2">

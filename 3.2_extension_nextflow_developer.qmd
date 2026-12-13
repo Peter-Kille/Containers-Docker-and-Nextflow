@@ -73,7 +73,7 @@ The repository's own tests download bacterial (*Mycobacterium tuberculosis*) rea
 // ce_fastp.nf: run the MRC-CLIMB fastp module on one C. elegans sample
 include { fastp } from './modules/fastp.nf'
 
-params.reads      = '/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_{1,2}.fastq.gz'
+params.reads      = '/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_{1,2}.fastq.gz'
 params.output_dir = 'results_fastp'
 
 workflow {
@@ -90,7 +90,7 @@ nextflow run ce_fastp.nf -with-apptainer
 ls results_fastp/*
 ```
 
-`SRR12478185` is sample `L3_Cd_0_rep1` (see the metadata table in 3.1). To trim all six samples, change the pattern to `'/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*_{1,2}.fastq.gz'`.
+`SRR12478185` is sample `L3_Cd_0_rep1` (see the metadata table in 3.1). To trim all six samples, change the pattern to `'/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*_{1,2}.fastq.gz'`.
 
 ::: callout-note
 This collection was written for an older version of Nextflow. Since version 26.04, Nextflow checks scripts against a stricter version of the language ("strict syntax") by default. Old style code, such as script variables created without `def`, may then stop with an error. If that happens, tell Nextflow to use the old rules for this run:
@@ -117,7 +117,7 @@ Now write a pipeline that does the first steps of section 2 for every sample at 
 ```{bash}
 // main.nf: FastQC -> fastp -> MultiQC for paired-end reads
 
-params.reads  = "/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*_{1,2}.fastq.gz"
+params.reads  = "/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*_{1,2}.fastq.gz"
 params.outdir = "results"
 
 process FASTQC {
@@ -198,7 +198,7 @@ The FastQC image is the one you used by hand in 1.1. The fastp and MultiQC image
 A `container` can also be a `.sif` file that is already on disk. The class data area holds ready made images, so you could write:
 
 ```{bash}
-    container '/mnt/clusters/hawker/data/classdata/BIT163/fastqc_0.13.0.sif'
+    container '/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/fastqc_0.13.0.sif'
 ```
 
 Nextflow then uses that file directly instead of downloading anything. This is quicker and works without internet access, but the pipeline now only runs where that path exists. A registry name works anywhere.
@@ -212,7 +212,7 @@ nextflow run main.nf \
     --outdir results
 ```
 
-By default `params.reads` points at the six *C. elegans* cadmium samples from 3.1, so you do not need `--reads`. To try the pipeline quickly on a single sample first, add `--reads '/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_{1,2}.fastq.gz'`. Keep the single quotes, so that Nextflow, not the shell, expands the wildcard.
+By default `params.reads` points at the six *C. elegans* cadmium samples from 3.1, so you do not need `--reads`. To try the pipeline quickly on a single sample first, add `--reads '/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_{1,2}.fastq.gz'`. Keep the single quotes, so that Nextflow, not the shell, expands the wildcard.
 
 Then try `-resume`: run the same command again with `-resume` added and watch every task report as cached.
 
@@ -220,8 +220,8 @@ Then try `-resume`: run the same command again with `-resume` added and watch ev
 Extend your pipeline.
 
 - Make FastQC also run on the **trimmed** reads (hint: `FASTQC` can only be called once by name; look up `include ... as` in the Nextflow documentation, or feed it a mixed channel).
-- Add processes that build a HISAT2 index of the *C. elegans* genome (`/mnt/clusters/hawker/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa`) and map the trimmed reads to it, as you did by hand in section 2. Use the ready made image `/mnt/clusters/hawker/data/classdata/BIT163/hisat2_2.2.3.sif`. Hint: build the index once and feed it to every mapping task.
-- Your outputs are named by SRA run (`SRR12478185`...). Use the metadata file `/mnt/clusters/hawker/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt` to name them by `Sample_ID` (`L3_Cd_0_rep1`...) instead. Hint: `channel.fromPath(...).splitCsv(header: true, sep: '\t')`, then `join` with the reads channel.
+- Add processes that build a STAR index of the *C. elegans* genome (`/mnt/clusters/sponsa/data/classdata/REFS/Celegens_genome_star/Caenorhabditis_elegans.WBcel235.dna_sm.toplevel.fa`, with the GTF `Caenorhabditis_elegans.WBcel235.112.gtf` from the same folder) and map the trimmed reads to it, as you did by hand in section 2. Use the ready made image `/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/star_2.7.11b--h5814d7d_9.sif`, and give the mapping process at least 32 GB of memory with the `memory` directive. Hint: build the index once and feed it to every mapping task.
+- Your outputs are named by SRA run (`SRR12478185`...). Use the metadata file `/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/C_elegansL3_Cd_metadata.txt` to name them by `Sample_ID` (`L3_Cd_0_rep1`...) instead. Hint: `channel.fromPath(...).splitCsv(header: true, sep: '\t')`, then `join` with the reads channel.
 - Add `-with-report report.html -with-timeline timeline.html` to your command. Which process used the most memory?
 :::
 

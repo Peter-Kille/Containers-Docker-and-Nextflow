@@ -48,10 +48,10 @@ ssh <username>@gomphus-login.bios.cf.ac.uk
 
 mkdir -p /mnt/scratch/${USER}/RStudio
 cd /mnt/scratch/${USER}/RStudio
-cp /mnt/clusters/hawker/data/classdata/RStudio/rstudio-server-461.job .
+cp /mnt/clusters/sponsa/data/classdata/RStudio/rstudio-server-461.job .
 ```
 
-You do not need to copy the container image itself. The job script uses the shared copy at `/mnt/clusters/hawker/data/classdata/RStudio/rstudio-461.sif`.
+You do not need to copy the container image itself. The job script uses the shared copy at `/mnt/clusters/sponsa/data/classdata/RStudio/rstudio-461.sif`.
 
 ## Step 2: Make sure you have a local terminal on your own computer
 
@@ -145,7 +145,7 @@ scancel -f [jobid]
 Then close the tunnel in your local terminal with `Ctrl+C`.
 
 ::: {.greeting .message style="color: red;"}
-- In RStudio, run `R.version.string` and `sessionInfo()`. Then, on gomphus, run `module load Apptainer/1.5.1-GCCcore-14.3.0` and `apptainer exec --contain /mnt/clusters/hawker/data/classdata/RStudio/rstudio-461.sif R --version`. Why do they agree?
+- In RStudio, run `R.version.string` and `sessionInfo()`. Then, on gomphus, run `module load Apptainer/1.5.1-GCCcore-14.3.0` and `apptainer exec --contain /mnt/clusters/sponsa/data/classdata/RStudio/rstudio-461.sif R --version`. Why do they agree?
 - In the RStudio *Files* pane, which folders can you see? Compare them with the `--bind` list in the job script. What would you need to change to see your own folder in `/mnt/scratch/${USER}`? (Hint: look for `BIND_SCRATCH` in the script.)
 - Why does the job script create a new random password every time it starts?
 :::
