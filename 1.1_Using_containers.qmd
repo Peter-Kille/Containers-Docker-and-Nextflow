@@ -3,7 +3,7 @@ title-block-style: default
 title-block-banner: darkred
 title-block-banner-color: white
 title: "Using a container: FastQC"
-subtitle: "Running one prebuilt container with Docker and with Apptainer"
+subtitle: "Running a prebuilt container safely with Apptainer"
 author: "Prof. Peter Kille"
 date: today
 affiliation: "Cardiff University"
@@ -38,11 +38,11 @@ We start with the first step, **FastQC**, which reads the raw RNA-seq FASTQ file
 By the end of this session you should be able to:
 
 - find a trustworthy, versioned FastQC container image
-- pull the image and run FastQC with **Docker** on your own computer
-- run the same image, as a ready made `.sif` file, with **Apptainer** on the Biosciences HPC
-- give the container access to your data with a **bind mount**, and find the output afterwards
+- run that image, as a ready made `.sif` file, with **Apptainer** on the Biosciences HPC
+- give the container access to your data with a **bind mount**, safely, and find the output afterwards
+- run the container in a Slurm batch job
 
-How Docker images are pulled and converted in more detail, and how to judge images on Docker Hub, is covered in **2.0 Docker Hub**.
+How to find, judge and pull images yourself is covered in **2.0**. If you want to try the same exercise with Docker on your own computer, see **Going further: Docker on your own computer**.
 
 ## Where does a FastQC container come from?
 
@@ -111,11 +111,9 @@ cp /mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*.
 ls /mnt/scratch/${USER}/rnaseq_qc/data
 ```
 
-On your own computer, make a folder called `rnaseq_qc` with a `data` subfolder, and copy one sample's pair of files, `SRR12478185_1.fastq.gz` and `SRR12478185_2.fastq.gz`, into it from the HPC (with WinSCP, MobaXterm or `scp`, as in Part B step 5).
+# Running FastQC with Apptainer on the Biosciences HPC
 
-# Part A: Apptainer on the Biosciences HPC
-
-Docker needs administrator (root) rights, so it is not available on shared HPC systems. The Biosciences HPC provides **Apptainer** (formerly Singularity) instead. Apptainer runs containers as **you**, and it can use the same Docker images: when you pull a Docker image it converts it into a single read only `.sif` file.
+The Biosciences HPC provides **Apptainer** (formerly Singularity). Apptainer runs containers as **you**, and it can use Docker images: when you pull one it converts it into a single read only `.sif` file.
 
 The commands below follow the Biosciences HPC Apptainer guide: <https://hpc.bios.cf.ac.uk/docs/hpc-container-runtimes/apptainer/>.
 
@@ -149,14 +147,14 @@ SIF=/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/contai
 
 A `.sif` file is a single, read only file that holds the whole container. Because it is just a file, it can be shared from one folder and used by the whole class. The version is in the file name, so you always know which FastQC you ran.
 
-This image was made from the same BioContainers image you used with Docker in Part A, with one command:
+This image was made from the BioContainers image in the table above, with one command:
 
 ```{bash}
 # for reference only: you do not need to run this today
 apptainer pull fastqc_0.13.0.sif docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0
 ```
 
-The `docker://` prefix tells Apptainer to fetch a Docker image and convert it. How to pull and convert images yourself, and where to do it on the HPC, is covered in **2.0 Docker Hub**.
+The `docker://` prefix tells Apptainer to fetch a Docker image and convert it. How to pull and convert images yourself, and where to do it on the HPC, is covered in **2.0**.
 
 ## 3. Run a command inside the container
 
@@ -181,7 +179,7 @@ apptainer exec --contain $SIF cat /etc/os-release
 
 ## 4. Bind your data and run FastQC
 
-As with Docker, the container only sees folders you bind into it. In Apptainer the option is `-B` (or `--bind`). Using `-B $PWD` binds the current folder to the same path inside the container, and `--pwd $PWD` starts the command there.
+With `--contain`, the container only sees folders you bind into it. In Apptainer the option is `-B` (or `--bind`). Using `-B $PWD` binds the current folder to the same path inside the container, and `--pwd $PWD` starts the command there.
 
 ```{bash}
 cd /mnt/scratch/${USER}/rnaseq_qc
@@ -192,6 +190,29 @@ apptainer exec --contain -B $PWD --pwd $PWD $SIF \
 ```
 
 You can also bind to a different path inside the container, for example `-B /mnt/scratch/${USER}/rnaseq_qc:/work --pwd /work`.
+
+::: callout-warning
+## A bind mount is your real folder, not a copy
+
+Anything bound into the container is your actual folder, and Apptainer runs as you, so the container can change or delete everything in it. A mistake such as `rm -rf *` inside the container deletes your real files. See it for yourself, safely, with a throwaway file:
+
+```{bash}
+cd /mnt/scratch/${USER}/rnaseq_qc
+touch delete_me.txt
+apptainer exec --contain -B $PWD --pwd $PWD $SIF rm delete_me.txt
+ls delete_me.txt        # gone: deleted from inside the container
+```
+
+To protect input data, bind it **read only** with `:ro` and write results to a separate folder:
+
+```{bash}
+apptainer exec --contain \
+  -B $PWD/data:/data:ro -B $PWD/results:/results --pwd /results $SIF \
+  fastqc -t 4 -o /results /data/SRR12478185_1.fastq.gz
+```
+
+Now the container can read `data/` but cannot change it. Try `apptainer exec --contain -B $PWD/data:/data:ro $SIF touch /data/test.txt` to check.
+:::
 
 When you have finished, leave the interactive job:
 
@@ -213,6 +234,15 @@ The HPC has no web browser, so copy the HTML reports to your own computer, for e
 scp '<username>@gomphus-login.bios.cf.ac.uk:/mnt/scratch/<username>/rnaseq_qc/results/*.html' .
 ```
 
+## Reading FastQC output for RNA-seq
+
+FastQC was designed with genomic DNA in mind, so some "fail" flags are normal for bulk RNA-seq and do not mean the library is bad:
+
+- **Per base sequence content** often fails over the first 10 to 15 bases. Random hexamer priming during library preparation is not truly random, so the start of each read is biased.
+- **Sequence duplication levels** are usually high. A few very highly expressed genes produce many identical reads.
+- **Overrepresented sequences** may include adapter sequence or ribosomal RNA, and the **Adapter content** plot rising towards the 3' end of reads tells you adapters will need trimming.
+
+What you see here decides how you trim the reads in the next step of the pathway.
 ## 6. Running the container in a batch job
 
 For real data you would run FastQC as a Slurm batch job rather than interactively. A good container job script has four parts:
@@ -404,130 +434,16 @@ Remove the backslashes from `\${R1}` and `\${SAMPLE}`, submit the job again, and
 
 ::: {.greeting .message style="color: red;"}
 - Run `apptainer exec --contain $SIF ls $PWD` **without** `-B $PWD`. What do you see, and why?
-- Try `apptainer shell --contain -B $PWD --pwd $PWD $SIF`. Run `fastqc --version`, `whoami` and `touch /test.txt` inside the container. Compare `whoami` with what Docker gives you. Why does `touch /test.txt` fail?
+- Try `apptainer shell --contain -B $PWD --pwd $PWD $SIF`. Run `fastqc --version`, `whoami` and `touch /test.txt` inside the container. Who are you inside the container? Why does `touch /test.txt` fail?
 - Submit `fastqc.sh`, check the `.out` file and `fastqc_commands.sh` once it has finished, and copy the reports to your computer.
 - Compare the reports across all six samples. Do any samples stand out? Do the dose 0 and dose 20 samples look different, or do the replicates vary as much as the doses? Based on the adapter content and per base quality plots, what would you want the trimming step to do?
 :::
-
-:::: {.callout-note collapse="true"}
-# Part B: Docker on your own computer
-
-Docker is the container runtime you are most likely to have on a laptop or desktop. You need **Docker Desktop** (Windows or macOS) or Docker Engine (Linux) installed and running. On Windows, run these commands in PowerShell or a WSL terminal.
-
-## 1. Pull the image
-
-```{bash}
-docker pull quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0
-
-# list the images you now have
-docker images
-```
-
-`docker pull` downloads the image in **layers**. If you pull a second image that shares layers, those layers are reused rather than downloaded again.
-
-## 2. Run a command inside the container
-
-```{bash}
-docker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 fastqc --version
-# FastQC v0.13.0
-```
-
-Each part of that command does a job:
-
-- `docker run` starts a new container from the image
-- `--rm` deletes the container again when the command finishes (the image stays)
-- `quay.io/...` is the image to use
-- `fastqc --version` is the command to run **inside** the container
-
-Now check that the container really is a separate system from your computer:
-
-```{bash}
-docker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 cat /etc/os-release
-docker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls /
-```
-
-## 3. Give the container your data: bind mounts
-
-A container cannot see your files unless you say so. Try it:
-
-```{bash}
-cd rnaseq_qc
-docker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls /data
-# ls: /data: No such file or directory
-```
-
-The `-v host_folder:container_folder` option **binds** (mounts) a folder from your computer into the container. `-w` sets the working directory inside the container.
-
-```{bash}
-# macOS, Linux or WSL
-docker run --rm -v "$PWD":/data -w /data \
-  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls data
-```
-
-```{bash}
-# Windows PowerShell
-docker run --rm -v "${PWD}:/data" -w /data `
-  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls data
-```
-
-## 4. Run FastQC
-
-```{bash}
-mkdir -p results
-
-# macOS, Linux or WSL
-docker run --rm -v "$PWD":/data -w /data \
-  -u $(id -u):$(id -g) \
-  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 \
-  fastqc -t 2 -o results data/*.fastq.gz
-```
-
-`-u $(id -u):$(id -g)` runs FastQC as **you** rather than as root, so the files it writes belong to you. Leave this line out in Windows PowerShell.
-
-The `*` in `data/*.fastq.gz` is expanded by **your** shell before Docker starts. That works here because the relative path `data/...` is the same on your computer and inside the container's `/data` working directory. If FastQC reports that it cannot find the files, check them with `ls data` as in step 3.
-
-## 5. Look at the output
-
-```{bash}
-ls results
-# <sample>_fastqc.html   <sample>_fastqc.zip
-```
-
-Open the `.html` file in your web browser. The output is on your own disk because `results` is inside the folder you bound into the container. Anything written **outside** a bound folder is lost when the container is removed.
-
-::: {.greeting .message style="color: red;"}
-- Run FastQC again **without** the `-v` option. What happens, and why?
-- Change the image to `staphb/fastqc:0.13.0` and run `fastqc --version`. Do the two images give the same FastQC? Run `cat /etc/os-release` in each. Are they built on the same operating system?
-- Open the reports for `SRR12478185_1` and `SRR12478185_2` (sample L3_Cd_0_rep1). Which modules pass, warn or fail? Is read 2 worse than read 1, and if so where along the read?
-:::
-
-## Reading FastQC output for RNA-seq
-
-FastQC was designed with genomic DNA in mind, so some "fail" flags are normal for bulk RNA-seq and do not mean the library is bad:
-
-- **Per base sequence content** often fails over the first 10 to 15 bases. Random hexamer priming during library preparation is not truly random, so the start of each read is biased.
-- **Sequence duplication levels** are usually high. A few very highly expressed genes produce many identical reads.
-- **Overrepresented sequences** may include adapter sequence or ribosomal RNA, and the **Adapter content** plot rising towards the 3' end of reads tells you adapters will need trimming.
-
-What you see here decides how you trim the reads in the next step of the pathway.
-::::
-
-# Docker and Apptainer side by side
-
-| Step | Docker (your computer) | Apptainer (HPC) |
-|------------------------|------------------------|------------------------|
-| Get the image | `docker pull quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0` | `apptainer pull fastqc_0.13.0.sif docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0` |
-| Where the image lives | Docker's own image store (`docker images`) | a single `.sif` file you can see, copy and share |
-| Run one command | `docker run --rm IMAGE fastqc --version` | `apptainer exec --contain IMAGE.sif fastqc --version` |
-| Bind a folder | `-v "$PWD":/data -w /data` | `-B $PWD --pwd $PWD` |
-| Who you are inside | root, unless you add `-u` | always you |
-| Home folder mounted? | no | yes, unless you add `--contain` |
 
 ## Key points
 
 - You can run a tool from a prebuilt container without installing the tool itself.
 - Name images by a version tag, not `latest`, and record that tag in your notes and scripts.
-- A container sees only the folders you bind into it. Write output into a bound folder or it is lost.
-- Docker suits your own computer. Apptainer is what you use on the HPC, and it runs the same Docker images after converting them to `.sif` files.
+- With `--contain`, a container sees only the folders you bind into it. Write output into a bound folder or it is lost.
+- A bound folder is your real folder: the container can delete files in it. Bind inputs read only (`:ro`) and write results to a separate folder.
 - On the Biosciences HPC: use a compute node, `module load Apptainer/1.5.1-GCCcore-14.3.0`, keep the cache out of `$HOME`, and always use `--contain`.
 - QC is the first step of the bulk RNA-seq pathway. Next we containerise trimming and mapping, and in section 3 nf-core/rnaseq runs all of these containers for us.

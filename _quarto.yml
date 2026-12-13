@@ -7,20 +7,24 @@ website:
     style: "docked"
     search: true
     contents:
-      - section: "Introdcution to Containers"
+      - section: "1. Introduction to containers"
         contents:
           - 1.0_What_are_containers.qmd
           - 1.1_Using_containers.qmd
-          - 1.2_RStudio_container.qmd
-      - section: "Docker hub and galaxy singularity depot"
+      - section: "2. Using pre-built containers"
         contents:
           - 2.0_docker_hub.qmd
           - 2.2_galaxy_singularity_depot.qmd
-      - section: "Nextflow and nf-core"
+      - section: "3. Nextflow and nf-core"
         contents:
           - 3.1_nextflow_nf_core.qmd
-          - 3.2_extension_nextflow_developer.qmd
-     
+      - section: "Going further (optional)"
+        contents:
+          - E1_docker_on_your_computer.qmd
+          - E2_building_containers.qmd
+          - E3_nextflow_developer.qmd
+          - E4_RStudio_container.qmd
+
 format:
   html:
     theme: cosmo
@@ -28,4 +32,3 @@ format:
     toc: true
 
 editor: visual
-

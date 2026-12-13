@@ -1,0 +1,277 @@
+---
+title-block-style: default
+title-block-banner: darkred
+title-block-banner-color: white
+title: "Going further: Docker on your own computer"
+subtitle: "Optional extension: Docker, and how it differs from Apptainer"
+author: "Prof. Peter Kille"
+date: today
+affiliation: "Cardiff University"
+---
+
+<body style="background-color:gray99;">
+
+```{r include=FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+![](Images/logo.jpg){width="10%"}
+
+::: callout-note
+**This page is optional.** The core session uses Apptainer on the HPC. Read this page if you want to run containers on your own laptop or desktop, if you plan to build your own images (see **Going further: building your own containers**), or if you meet Docker instructions and need to translate them to Apptainer.
+:::
+
+# Docker and the other container runtimes
+
+## Container runtimes
+
+A **container runtime** (or engine) is the software that pulls images and starts containers. The ones computational biologists are most likely to meet are:
+
+| Runtime | Where you will meet it |
+|----|----|
+| **Docker** | laptops, desktops, cloud servers; the most widely used and the origin of most images |
+| **Podman** | a Docker-compatible alternative that runs without a central daemon and can run rootless; common on Red Hat-family Linux |
+| **Apptainer** | HPC clusters, including the Cardiff Biosciences HPC. Formerly called Singularity |
+| **SingularityCE** | a separately maintained fork of Singularity, by the company Sylabs; still found on some clusters |
+| **Charliecloud** | a lightweight, fully unprivileged runtime used on some HPC systems |
+
+You will also see lower-level components such as `containerd` and `runc`. These are the parts Docker and Kubernetes use internally to actually start containers, and you rarely use them directly.
+
+## How Docker stores images: layers
+
+Docker images are built in **layers**. Each instruction in a `Dockerfile` (install a package, copy a file) adds a read-only layer on top of the previous one. Layers are shared between images, so if ten images all start `FROM ubuntu:22.04`, the Ubuntu layer is downloaded and stored only once. When a container runs, Docker adds a thin writable layer on top. Anything written there disappears when the container is removed.
+
+Apptainer takes a different approach: it squashes all of these layers into **one single file**, the SIF image.
+
+## Docker vs Apptainer/Singularity
+
+Both tools run the same kinds of images. They differ in *how* they run them, because they were designed for different places: Docker for a machine you control, Apptainer for a machine shared with hundreds of other users.
+
+### 1. Architecture: daemon vs no daemon
+
+- **Docker** is a client/server system. The `docker` command you type is a client that sends requests to a background service, the **Docker daemon** (`dockerd`), which normally runs as **root**. The daemon pulls images, stores them, and starts containers on your behalf.
+- **Apptainer** is a single program with **no daemon**. When you type `apptainer run`, Apptainer itself starts the container as a normal child process of your shell, owned by you. This means it fits naturally inside a Slurm job: the scheduler can see, limit and kill it like any other process.
+
+### 2. Who you are inside the container
+
+- In **Docker**, you are **root** inside the container by default. Unless the system is set up with user-namespace remapping or rootless mode, that is the same root as on the host. Anyone allowed to use Docker can run something like `docker run -v /:/host ubuntu` and then read or change any file on the host. Docker's own documentation warns that membership of the `docker` group gives root-level privileges.
+- In **Apptainer**, **you are the same user inside the container as outside**, with the same user ID, groups and file permissions. If you cannot delete a file outside the container, you cannot delete it from inside either. Apptainer also mounts the image so that programs cannot gain extra privileges (for example, `sudo` inside the container will not work).
+
+Try it on the cluster: `whoami` inside an Apptainer container prints your own username.
+
+### 3. Security on a shared HPC system
+
+This difference is why HPC clusters almost never offer Docker. On a cluster with many users, giving everyone the ability to become root on a shared compute node is not acceptable. Apptainer was designed so that running a container gives you **no more privileges than you already have**.
+
+Modern Apptainer (version 1.1 onwards) runs by default without any setuid-root helper, using **unprivileged user namespaces**, a kernel feature that lets normal users create isolated environments safely. Sites can still choose to install an optional setuid mode.
+
+Docker does have a **rootless mode**, and Podman runs rootless by default, so the gap has narrowed. But these are still uncommon on HPC systems, and the HPC ecosystem (Nextflow profiles, nf-core, image depots, site documentation) has standardised on Apptainer/Singularity.
+
+### 4. Image format: layers vs a single SIF file
+
+- **Docker** stores images as a stack of **layers** inside its own storage area (normally `/var/lib/docker`), managed by the daemon. You do not usually handle the files directly. To move an image you push it to a registry or use `docker save`.
+- **Apptainer** uses the **Singularity Image Format (SIF)**: the whole filesystem is squashed into **one compressed, read-only file**, for example `samtools_1.19--h50ea8bc_0.sif`.
+
+A single file has real advantages on a cluster:
+
+- you can copy it with `cp`, `scp` or `rsync`, keep it next to your project data, and archive it with your results
+- it sits well on shared parallel filesystems, which handle one large file much better than thousands of small ones
+- it is **immutable**, so the environment cannot change under you between runs
+- it can be **cryptographically signed** and verified (`apptainer sign` / `apptainer verify`)
+
+### 5. Filesystems and mounting
+
+This is the difference that most often surprises people who move from one tool to the other.
+
+- **Docker isolates by default.** A container sees only its own image filesystem. To give it your data you must mount a host directory explicitly, with `-v /host/path:/container/path`.
+- **Apptainer integrates by default.** It automatically binds several host locations into the container, including **your home directory, your current working directory and `/tmp`**. Your scripts and data are therefore simply "there", which is convenient but means a container can read and change files in your home directory.
+
+You add further directories with `-B` (`--bind`), using the same `host:container` syntax as Docker's `-v`. For example, to make the course's *C. elegans* RNA-seq reads (the raw reads from Session 5) visible inside the container as `/data`, read-only:
+
+```bash
+READS=/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads
+apptainer exec --contain -B ${READS}:/data:ro ubuntu_latest.sif ls -lh /data
+apptainer exec --contain -B ${READS}:/data:ro ubuntu_latest.sif bash -c "zcat /data/SRR12478185_1.fastq.gz | head -4"
+```
+
+Adding `:ro` makes the bind read-only, which protects shared data from being changed by mistake.
+
+You can switch off the automatic mounts with `--contain` (or the stricter `--containall`, which also isolates the environment and process IDs). **The Biosciences HPC team regards `--contain` as essential**, especially for images you did not build yourself: a malicious or badly written runscript with access to your home directory could delete or overwrite your files.
+
+### 6. Writing to the container
+
+- A **Docker** container has a writable top layer. You can install extra packages inside a running container, but the changes are lost when the container is removed (unless you `docker commit` them into a new image).
+- An **Apptainer** SIF image is **read-only**. All output must go to a bound host directory. Writable sandboxes, overlays and `--writable-tmpfs` exist, but on the Biosciences HPC you cannot build or modify containers. Build them elsewhere (for example on your own Linux machine) and copy the `.sif` to the cluster.
+
+### 7. Environment, network and GPUs
+
+- **Environment variables**: Docker starts with a clean environment defined by the image. Apptainer passes most of your host environment into the container. Use `--cleanenv` (or `--containall`) if a host variable such as `PYTHONPATH` or `R_LIBS` interferes with the tool in the container.
+- **Network**: Docker gives each container its own network and you publish ports with `-p 8787:8787`. Apptainer normally shares the host's network, so a server started in the container is directly reachable on the host's ports.
+- **GPUs**: Docker uses `--gpus all`. Apptainer uses `--nv` for NVIDIA GPUs (`--rocm` for AMD).
+
+### Summary table
+
+| | Docker | Apptainer / Singularity |
+|----|----|----|
+| Designed for | laptops, servers, cloud, microservices | shared HPC clusters, scientific computing |
+| Architecture | client + root-owned background daemon | single program, no daemon |
+| User inside container | root by default | **you**, with your own UID and permissions |
+| Privilege needed to run | membership of `docker` group (root-equivalent) or rootless mode | none beyond a normal account |
+| Image format | layered OCI image, stored by the daemon | single read-only **SIF** file |
+| Moving an image | push/pull via a registry, or `docker save` | copy the `.sif` file |
+| Uses Docker Hub images? | yes, natively | yes, converted on `pull docker://...` |
+| Default filesystem access | none: mount with `-v` | `$HOME`, current directory, `/tmp` auto-mounted; add more with `-B`, restrict with `--contain` |
+| Writable? | writable top layer (temporary) | read-only image |
+| Environment | clean, defined by the image | inherits host environment (`--cleanenv` to stop) |
+| Network | own network namespace, `-p` to publish ports | host network |
+| GPU flag | `--gpus all` | `--nv` |
+| Works under Slurm? | rarely available | yes, the standard on HPC |
+| Nextflow profile | `-profile docker` | `-profile singularity` or `-profile apptainer` |
+
+### Side-by-side commands
+
+| Task | Docker | Apptainer |
+|----|----|----|
+| Download an image | `docker pull ubuntu:22.04` | `apptainer pull ubuntu22.sif docker://ubuntu:22.04` |
+| Run the default command | `docker run --rm ubuntu:22.04` | `apptainer run ubuntu22.sif` |
+| Run a specific command | `docker run --rm ubuntu:22.04 cat /etc/os-release` | `apptainer exec ubuntu22.sif cat /etc/os-release` |
+| Interactive shell | `docker run --rm -it ubuntu:22.04 bash` | `apptainer shell ubuntu22.sif` |
+| Mount a directory | `-v $PWD:/data` | `-B $PWD:/data` |
+| Inspect metadata | `docker image inspect ubuntu:22.04` | `apptainer inspect ubuntu22.sif` |
+| See the default command | `docker image inspect` (Entrypoint/Cmd) | `apptainer inspect -r ubuntu22.sif` |
+| List local images | `docker images` | `ls *.sif` (plus `apptainer cache list` for the cache) |
+
+## Which should I use?
+
+- **On your own laptop or desktop**: Docker (Docker Desktop on Windows or macOS) or Podman. This is also where you would *build* your own images.
+- **On the Cardiff Biosciences HPC**: Apptainer. Docker is not available.
+- **In Nextflow pipelines**: either. The pipeline names a container for each step and you choose the runtime with a profile, so the same pipeline runs with `-profile docker` on a laptop and `-profile apptainer` (or `singularity`) on the cluster.
+
+# Hands on: FastQC with Docker
+
+Docker is the container runtime you are most likely to have on a laptop or desktop. This repeats the FastQC exercise from **1.1**, with Docker instead of Apptainer. On Windows, run these commands in PowerShell or a WSL terminal.
+
+You need **Docker Desktop** (Windows or macOS) or Docker Engine (Linux) installed and running. Make a folder called `rnaseq_qc` with a `data` subfolder, and copy one sample's pair of files from the course data, `SRR12478185_1.fastq.gz` and `SRR12478185_2.fastq.gz`, into it from the HPC (with WinSCP, MobaXterm or `scp`):
+
+```{bash}
+# run this on YOUR computer; you need to be on the university network or VPN
+mkdir -p rnaseq_qc/data && cd rnaseq_qc
+scp '<username>@gomphus-login.bios.cf.ac.uk:/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_*.fastq.gz' data/
+```
+
+
+
+## 1. Pull the image
+
+```{bash}
+docker pull quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0
+
+# list the images you now have
+docker images
+```
+
+`docker pull` downloads the image in **layers**. If you pull a second image that shares layers, those layers are reused rather than downloaded again.
+
+## 2. Run a command inside the container
+
+```{bash}
+docker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 fastqc --version
+# FastQC v0.13.0
+```
+
+Each part of that command does a job:
+
+- `docker run` starts a new container from the image
+- `--rm` deletes the container again when the command finishes (the image stays)
+- `quay.io/...` is the image to use
+- `fastqc --version` is the command to run **inside** the container
+
+Now check that the container really is a separate system from your computer:
+
+```{bash}
+docker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 cat /etc/os-release
+docker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls /
+```
+
+## 3. Give the container your data: bind mounts
+
+A container cannot see your files unless you say so. Try it:
+
+```{bash}
+cd rnaseq_qc
+docker run --rm quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls /data
+# ls: /data: No such file or directory
+```
+
+The `-v host_folder:container_folder` option **binds** (mounts) a folder from your computer into the container. `-w` sets the working directory inside the container.
+
+```{bash}
+# macOS, Linux or WSL
+docker run --rm -v "$PWD":/data -w /data \
+  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls data
+```
+
+```{bash}
+# Windows PowerShell
+docker run --rm -v "${PWD}:/data" -w /data `
+  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 ls data
+```
+
+## 4. Run FastQC
+
+```{bash}
+mkdir -p results
+
+# macOS, Linux or WSL
+docker run --rm -v "$PWD":/data -w /data \
+  -u $(id -u):$(id -g) \
+  quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0 \
+  fastqc -t 2 -o results data/*.fastq.gz
+```
+
+`-u $(id -u):$(id -g)` runs FastQC as **you** rather than as root, so the files it writes belong to you. Leave this line out in Windows PowerShell.
+
+The `*` in `data/*.fastq.gz` is expanded by **your** shell before Docker starts. That works here because the relative path `data/...` is the same on your computer and inside the container's `/data` working directory. If FastQC reports that it cannot find the files, check them with `ls data` as in step 3.
+
+## 5. Look at the output
+
+```{bash}
+ls results
+# <sample>_fastqc.html   <sample>_fastqc.zip
+```
+
+Open the `.html` file in your web browser. The output is on your own disk because `results` is inside the folder you bound into the container. Anything written **outside** a bound folder is lost when the container is removed.
+
+::: {.greeting .message style="color: red;"}
+- Run FastQC again **without** the `-v` option. What happens, and why?
+- Change the image to `staphb/fastqc:0.13.0` and run `fastqc --version`. Do the two images give the same FastQC? Run `cat /etc/os-release` in each. Are they built on the same operating system?
+- Open the reports for `SRR12478185_1` and `SRR12478185_2` (sample L3_Cd_0_rep1). Which modules pass, warn or fail? Is read 2 worse than read 1, and if so where along the read?
+:::
+
+For how to read the reports, see **Reading FastQC output for RNA-seq** in 1.1.
+
+# Docker and Apptainer side by side
+
+| Step | Docker (your computer) | Apptainer (HPC) |
+|------------------------|------------------------|------------------------|
+| Get the image | `docker pull quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0` | `apptainer pull fastqc_0.13.0.sif docker://quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0` |
+| Where the image lives | Docker's own image store (`docker images`) | a single `.sif` file you can see, copy and share |
+| Run one command | `docker run --rm IMAGE fastqc --version` | `apptainer exec --contain IMAGE.sif fastqc --version` |
+| Bind a folder | `-v "$PWD":/data -w /data` | `-B $PWD --pwd $PWD` |
+| Who you are inside | root, unless you add `-u` | always you |
+| Home folder mounted? | no | yes, unless you add `--contain` |
+
+::: {.greeting .message style="color: red;"}
+**Exercise: Docker vs Apptainer**
+
+- Explain why the Biosciences HPC provides Apptainer but not Docker. Use the words *root*, *daemon* and *shared*.
+- A Docker user runs `docker run -v $PWD:/data ...`. What is the Apptainer equivalent, and which directories would Apptainer have mounted anyway without being asked?
+- You copy a 300 MB `.sif` file to a colleague on another cluster. What do they need in order to run it? What would they need if you had a Docker image instead?
+:::
+
+## Key points
+
+- Docker uses a root-owned background service, runs you as root inside the container by default, stores images as layers and isolates the filesystem unless you mount folders with `-v`.
+- Apptainer has no background service, runs you as yourself, stores each image as a single read-only `.sif` file, and mounts your home and working folders unless you use `--contain`.
+- Both run the same OCI images, so an image built and tested with Docker on your laptop can be pulled with Apptainer on the cluster.
+- On your own computer Docker is convenient, but remember that membership of the `docker` group is equivalent to administrator rights, and that bind-mounted folders are fully writable by the container.

@@ -9,7 +9,7 @@
 <meta name="author" content="Prof.&nbsp;Peter Kille">
 <meta name="dcterms.date" content="2026-12-13">
 
-<title>Finding, pulling and converting containers</title>
+<title>Finding and checking pre-built containers</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -142,7 +142,7 @@ background: darkred;
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">Docker hub and galaxy singularity depot</a></li><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">Finding, pulling and converting containers</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">2. Using pre-built containers</a></li><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">Finding and checking pre-built containers</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -154,9 +154,9 @@ background: darkred;
 <!-- content -->
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
-    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">Docker hub and galaxy singularity depot</a></li><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">Finding, pulling and converting containers</a></li></ol></nav>
-      <h1 class="title">Finding, pulling and converting containers</h1>
-            <p class="subtitle lead">Docker Hub, BioContainers and the Galaxy depot: getting RNA-seq tools onto the HPC</p>
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">2. Using pre-built containers</a></li><li class="breadcrumb-item"><a href="./2.0_docker_hub.html">Finding and checking pre-built containers</a></li></ol></nav>
+      <h1 class="title">Finding and checking pre-built containers</h1>
+            <p class="subtitle lead">Choosing, pulling and testing images safely with Apptainer</p>
                       </div>
   </div>
     
@@ -194,7 +194,7 @@ background: darkred;
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-1-label">Introdcution to Containers</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-1-label">1. Introduction to containers</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
@@ -209,24 +209,18 @@ background: darkred;
  <span class="menu-text">Using a container: FastQC</span></a>
   </div>
 </li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./1.2_RStudio_container.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">RStudio in a container</span></a>
-  </div>
-</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-2-label">Docker hub and galaxy singularity depot</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-2-label">2. Using pre-built containers</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./2.0_docker_hub.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Finding, pulling and converting containers</span></a>
+ <span class="menu-text">Finding and checking pre-built containers</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -240,7 +234,7 @@ background: darkred;
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-3-label">Nextflow and nf-core</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-3-label">3. Nextflow and nf-core</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
@@ -249,10 +243,36 @@ background: darkred;
  <span class="menu-text">Nextflow and nf-core: running nf-core/rnaseq</span></a>
   </div>
 </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Going further (optional)</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./3.2_extension_nextflow_developer.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Extension: becoming a Nextflow developer</span></a>
+  <a href="./E1_docker_on_your_computer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Going further: Docker on your own computer</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./E2_building_containers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Going further: building your own containers</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./E3_nextflow_developer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Going further: becoming a Nextflow developer</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./E4_RStudio_container.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Going further: RStudio in a container</span></a>
   </div>
 </li>
       </ul>
@@ -267,7 +287,7 @@ background: darkred;
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#finding-pulling-and-converting-containers" id="toc-finding-pulling-and-converting-containers" class="nav-link active" data-scroll-target="#finding-pulling-and-converting-containers">Finding, pulling and converting containers</a></li>
+  <li><a href="#finding-and-checking-pre-built-containers" id="toc-finding-and-checking-pre-built-containers" class="nav-link active" data-scroll-target="#finding-and-checking-pre-built-containers">Finding and checking pre-built containers</a></li>
   <li><a href="#where-containers-come-from" id="toc-where-containers-come-from" class="nav-link" data-scroll-target="#where-containers-come-from">Where containers come from</a>
   <ul class="collapse">
   <li><a href="#container-registries" id="toc-container-registries" class="nav-link" data-scroll-target="#container-registries">Container registries</a></li>
@@ -303,8 +323,8 @@ background: darkred;
 
 
 <p><img src="Images/logo.jpg" class="img-fluid" style="width:10.0%"></p>
-<section id="finding-pulling-and-converting-containers" class="level1">
-<h1>Finding, pulling and converting containers</h1>
+<section id="finding-and-checking-pre-built-containers" class="level1">
+<h1>Finding and checking pre-built containers</h1>
 <p>In <strong>1.1</strong> you ran one container, FastQC, that we chose for you. In a real RNA-seq project you have to choose the containers yourself. After quality control the next steps are <strong>trimming</strong> (removing adapters and poor quality bases), <strong>mapping</strong> (aligning reads to a reference genome), <strong>quantification</strong> (counting reads per gene) and <strong>alignment QC</strong> (checking the mapped reads). This page shows you how to find trustworthy containers for those tools, pull them, convert them to Apptainer <code>.sif</code> files on the HPC, and check them before you use them. In <strong>2.2</strong> you will use these containers to trim, map and quantify RNA-seq reads and check the alignments.</p>
 <p>By the end of this page you should be able to:</p>
 <ul>
@@ -499,7 +519,7 @@ background: darkred;
 </section>
 <section id="pulling-and-converting-a-container-on-the-hpc" class="level1">
 <h1>Pulling and converting a container on the HPC</h1>
-<p>Docker needs administrator rights, so it is not available on the HPC. Apptainer can pull the same Docker images and convert them into a single read only <code>.sif</code> file. These steps follow the Biosciences HPC Apptainer guide: <a href="https://hpc.bios.cf.ac.uk/docs/hpc-container-runtimes/apptainer/" class="uri">https://hpc.bios.cf.ac.uk/docs/hpc-container-runtimes/apptainer/</a>.</p>
+<p>Apptainer can pull images from any of these registries and convert them into a single read only <code>.sif</code> file. These steps follow the Biosciences HPC Apptainer guide: <a href="https://hpc.bios.cf.ac.uk/docs/hpc-container-runtimes/apptainer/" class="uri">https://hpc.bios.cf.ac.uk/docs/hpc-container-runtimes/apptainer/</a>.</p>
 <section id="start-an-interactive-job-and-set-up-apptainer" class="level2">
 <h2 class="anchored" data-anchor-id="start-an-interactive-job-and-set-up-apptainer">1. Start an interactive job and set up Apptainer</h2>
 <p>Students use the <strong>gomphus</strong> cluster (<code>gomphus-login.bios.cf.ac.uk</code>). Jobs run on the <code>epyc</code> partition, and you should always work in your own folder on scratch, <code>/mnt/scratch/${USER}</code>. Do not pull or run containers on the login node.</p>
@@ -709,16 +729,27 @@ background: darkred;
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="at">-B</span> <span class="va">$READS</span>:/reads:ro <span class="va">$FASTP</span> ls /reads</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Several folders can be bound at once, separated by commas: <code>-B /path/one,/path/two:/two</code>. Anything a container writes <strong>outside</strong> a bound folder is lost when it stops, and it cannot write into the image itself, because the <code>.sif</code> is read only.</p>
+<p>A good habit for every analysis: inputs and reference files bound read only, one results folder bound read-write, nothing else. Then a mistake, or a misbehaving image, can only damage the results folder, which you can regenerate.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$SCRATCH</span>/bind_test/results</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> exec <span class="at">--contain</span> <span class="dt">\</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-B</span> <span class="va">$READS</span>:/reads:ro <span class="dt">\</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-B</span> <span class="va">$SCRATCH</span>/bind_test/results:/results <span class="dt">\</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--pwd</span> /results <span class="va">$FASTP</span> <span class="dt">\</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  fastp <span class="at">-i</span> /reads/SRR12478185_1.fastq.gz <span class="at">-I</span> /reads/SRR12478185_2.fastq.gz <span class="dt">\</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--reads_to_process</span> 10000 <span class="at">-o</span> trimmed_1.fq.gz <span class="at">-O</span> trimmed_2.fq.gz <span class="at">-j</span> test.fastp.json <span class="at">-h</span> test.fastp.html</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="va">$SCRATCH</span>/bind_test/results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </section>
 <section id="record-what-you-used" class="level1">
 <h1>Record what you used</h1>
-<p>A container freezes a tool at one moment. That is what makes it reproducible, but it also means any bugs or security problems are frozen in with it. Keep a record of every image you use, so you or someone else can get exactly the same image again, or update it deliberately.</p>
+<p>A container freezes a tool at one moment. That is what makes it reproducible, but it also means any bugs or security problems are frozen in with it (see <strong>Limitations and risks</strong> in 1.0). Keep a record of every image you use, so you or someone else can get exactly the same image again, or update it deliberately.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/containers</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f <span class="kw">in</span> <span class="pp">*</span>.sif<span class="kw">;</span> <span class="cf">do</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"</span><span class="va">$f</span><span class="st">  </span><span class="va">$(</span><span class="fu">sha256sum</span> <span class="va">$f</span> <span class="kw">|</span> <span class="fu">cut</span> <span class="at">-d</span><span class="st">' '</span> <span class="at">-f1</span><span class="va">)</span><span class="st">"</span></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span> <span class="op">&gt;</span> containers_used.txt</span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> containers_used.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="va">$SCRATCH</span>/containers</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f <span class="kw">in</span> <span class="pp">*</span>.sif<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"</span><span class="va">$f</span><span class="st">  </span><span class="va">$(</span><span class="fu">sha256sum</span> <span class="va">$f</span> <span class="kw">|</span> <span class="fu">cut</span> <span class="at">-d</span><span class="st">' '</span> <span class="at">-f1</span><span class="va">)</span><span class="st">"</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span> <span class="op">&gt;</span> containers_used.txt</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> containers_used.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Add the full source tag of each image (for example <code>docker://quay.io/biocontainers/fastp:1.4.0--h43da1c4_0</code>) to your lab notebook, and put it in the methods section of your thesis or paper. In section 3 you will see that nf-core pipelines do this for you, by writing every container and tool version into their output.</p>
 <section id="key-points" class="level2">
@@ -728,9 +759,10 @@ background: darkred;
 <li>Always use a version tag, never <code>latest</code>, and record the full tag.</li>
 <li><code>apptainer pull name.sif docker://...</code> converts a Docker image to a <code>.sif</code>. Do it on a compute node, with the cache in <code>/tmp</code>, then copy the <code>.sif</code> somewhere permanent.</li>
 <li>The Galaxy depot already has <code>.sif</code> files. <code>search_singularity.sh</code> finds, downloads and checks them.</li>
-<li>Inspect and test an image before you trust it with data. Always use <code>--contain</code>, and bind only the folders you need.</li>
+<li>Inspect and test an image before you trust it with data. Always use <code>--contain</code>, bind only the folders you need, and bind inputs read only.</li>
+<li>A working image today is not a safe image forever: record what you used so you can update deliberately.</li>
 </ul>
-<!-- DRAFT: hidden from the rendered page until Peter adds his material. Remove the content-hidden div (this line, the ::: line below, and the closing ::: at the end of the file) to publish it. -->
+<p>How images are built, and how to build your own, is in <strong>Going further: building your own containers</strong>.</p>
 
 
 </section>

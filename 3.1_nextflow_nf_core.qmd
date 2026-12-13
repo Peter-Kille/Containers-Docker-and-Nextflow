@@ -75,7 +75,7 @@ The key point for this course: you no longer pull and run containers yourself. E
 nf-core/rnaseq is one of the most widely used. Its documentation for the version we use is at <https://nf-co.re/rnaseq/3.28.0/>.
 
 ::: callout-tip
-**Where do nf-core containers come from?** In 2.2 you met the Galaxy depot, which provides BioContainers as ready made Singularity/Apptainer images. nf-core/rnaseq 3.28.0 uses **Seqera Containers** instead. For example, its FastQC step uses `community.wave.seqera.io/library/fastqc:0.13.0--b342db7b694c9af4`, and when you run with the `apptainer` profile Nextflow downloads a ready made `.sif` of the same image. The idea is identical: a prebuilt, versioned image for each tool.
+**Where do nf-core containers come from?** In 2.0 you met the Galaxy depot, which provides BioContainers as ready made Singularity/Apptainer images. nf-core/rnaseq 3.28.0 uses **Seqera Containers** instead. For example, its FastQC step uses `community.wave.seqera.io/library/fastqc:0.13.0--b342db7b694c9af4`, and when you run with the `apptainer` profile Nextflow downloads a ready made `.sif` of the same image. The idea is identical: a prebuilt, versioned image for each tool.
 :::
 
 # What does nf-core/rnaseq do?
@@ -135,7 +135,7 @@ nextflow -version
 Module names are case sensitive. nf-core/rnaseq 3.28.0 needs **Nextflow 25.10.4 or newer**, so 26.10.7 is fine. If newer versions appear later, `module spider Nextflow` and `module spider Apptainer` list them.
 
 ::: callout-note
-You do **not** need nf-core tools (next step) to run a pipeline: Nextflow alone downloads and runs nf-core/rnaseq. nf-core tools is a helper for listing pipelines, downloading them for offline use, building parameter files and developing pipelines.
+You do **not** need nf-core tools to run a pipeline: Nextflow alone downloads and runs nf-core/rnaseq. nf-core tools is a helper for listing pipelines, downloading them for offline use, building parameter files and developing pipelines.
 :::
 
 ## 3. Set up working folders and caches
@@ -225,7 +225,7 @@ Options with **one dash** (`-r`, `-profile`, `-c`, `-resume`) are for Nextflow i
 The first run is slow because Nextflow downloads one container image per tool into `$NXF_APPTAINER_CACHEDIR`. Later runs reuse them.
 
 ::: callout-warning
-The test profile downloads data from GitHub, and Nextflow downloads containers from the internet. This needs network access from the node where Nextflow runs. [Peter: check that gomphus compute nodes can reach the internet.] If they cannot, download the pipeline and its containers in advance with nf-core tools (see **Optional: install nf-core tools and download the pipeline** below).
+The test profile downloads data from GitHub, and Nextflow downloads containers from the internet. This needs network access from the node where Nextflow runs. [Peter: check that gomphus compute nodes can reach the internet.] If they cannot, download the pipeline and its containers in advance with nf-core tools (see **Going further: becoming a Nextflow developer**).
 :::
 
 While it runs, Nextflow prints a live table of processes. In a second terminal on the login node you can watch the Slurm jobs it submits:
@@ -240,112 +240,6 @@ Run the test profile.
 - How many different processes ran? How many Slurm jobs did Nextflow submit in total?
 - Look in `$NXF_APPTAINER_CACHEDIR`. How many `.sif` images were downloaded? Find the one for FastQC. Is it the same FastQC version you used in 1.1?
 - Open `results_test/pipeline_info/` and find the file listing software versions. Why is this file important when you write the methods section of a thesis or paper?
-:::
-
-# Optional: install nf-core tools and download the pipeline
-
-[nf-core tools](https://nf-co.re/docs/nf-core-tools) is a Python package. The latest release when this page was written was **4.2.2** (November 2026). You need it if you want to:
-
-- list the available pipelines and their releases
-- **download** a pipeline together with all its container images, so it can run without internet access, or so a whole class can share one copy
-- build a parameters file interactively, or develop pipelines (see 3.2)
-
-Since version 3 the user commands are grouped under `nf-core pipelines`. Older guides use `nf-core list` and `nf-core download`, which no longer work.
-
-## Install nf-core tools once, in a Python virtual environment
-
-Install it in your own scratch folder. Do this on a compute node, not the login node.
-
-```{bash}
-srun -p epyc -c 4 --mem=8G --time=02:00:00 --pty bash
-
-mkdir -p /mnt/scratch/${USER}/nf-core
-cd /mnt/scratch/${USER}/nf-core
-
-# nf-core tools needs Python 3.10 or newer
-module load Python/3.14.2-GCCcore-15.2.0
-python3 --version
-
-# create and activate a virtual environment called nf-core_env
-python3 -m venv nf-core_env
-source nf-core_env/bin/activate
-
-pip install --upgrade pip
-pip install --no-cache-dir nf-core
-
-nf-core --version
-deactivate
-```
-
-Each time you want to use it:
-
-```{bash}
-source /mnt/scratch/${USER}/nf-core/nf-core_env/bin/activate
-nf-core pipelines list                # all nf-core pipelines and their latest release
-deactivate                            # when finished
-```
-
-To upgrade later, activate the environment and run `pip install --no-cache-dir --upgrade nf-core`.
-
-If you prefer conda, the nf-core documentation gives `conda create --name nf-core python=3.12 nf-core nextflow`.
-
-## Download nf-core/rnaseq 3.28.0 with its containers
-
-`nf-core pipelines download` fetches the pipeline code **and** every container image it needs as Apptainer `.sif` files. Run it on a compute node with Apptainer loaded:
-
-```{bash}
-srun -p epyc -c 4 --mem=8G --time=04:00:00 --pty bash
-module load Apptainer/1.5.1-GCCcore-14.3.0
-source /mnt/scratch/${USER}/nf-core/nf-core_env/bin/activate
-
-export NXF_APPTAINER_CACHEDIR=/mnt/scratch/${USER}/apptainer_cache
-export APPTAINER_TMPDIR=/tmp/${USER}/apptainer_tmp
-mkdir -p $NXF_APPTAINER_CACHEDIR $APPTAINER_TMPDIR
-
-cd /mnt/scratch/${USER}
-nf-core pipelines download nf-core/rnaseq \
-    --revision 3.28.0 \
-    --outdir nf-core-rnaseq_3.28.0 \
-    --container-system apptainer \
-    --container-cache-utilisation copy \
-    --download-configuration no \
-    --compress none \
-    --parallel-downloads 4
-
-deactivate
-```
-
-| Option | Meaning |
-|---|---|
-| `--revision 3.28.0` | the release to download |
-| `--container-system apptainer` | download every container image as an Apptainer `.sif` |
-| `--container-cache-utilisation copy` | fill your cache, then copy the images next to the pipeline, so the download is self contained |
-| `--download-configuration no` | skip nf-core institutional configs: we use our own `gomphus.config` |
-| `--compress none` | leave the download as a folder (compressing large images is slow) |
-
-If you leave any option out, the command asks you interactively. The result looks like this:
-
-```{bash}
-nf-core-rnaseq_3.28.0/
-├── 3_28_0/             # the pipeline code for release 3.28.0
-└── apptainer-images/   # one .sif file per tool
-```
-
-The download also adds a line to the pipeline's `nextflow.config` telling Nextflow to look for images in `apptainer-images/`. To run the downloaded copy, give `nextflow run` the folder instead of `nf-core/rnaseq`, and leave out `-r`:
-
-```{bash}
-export NXF_OFFLINE=true               # optional: stop Nextflow trying to reach the internet
-
-nextflow run /mnt/scratch/${USER}/nf-core-rnaseq_3.28.0/3_28_0/ \
-    -profile apptainer \
-    -c gomphus.config \
-    -params-file params.yaml
-```
-
-The test profile still needs to fetch its small test dataset from GitHub, so it is not fully offline.
-
-::: callout-tip
-**For instructors:** download the pipeline once into the class data area, for example `/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/nf-core-rnaseq_3.28.0`, and have students run it from there. Every student then uses identical containers, nobody waits for downloads during the session, and it works even if the compute nodes cannot reach the internet.
 :::
 
 # Running on the course data
@@ -590,4 +484,4 @@ After cleaning, `-resume` can no longer reuse those tasks. Scratch is working sp
 - **nf-core/rnaseq 3.28.0** automates everything you did by hand (FastQC, trimming, mapping) and adds quantification, extensive QC and a MultiQC report.
 - Always run **`-profile test`** first, pin the release with **`-r`**, and keep your **samplesheet** and **params file** as the record of your analysis.
 
-To see how pipelines like this are built, and to write your own, continue to the extension **3.2 Becoming a Nextflow developer**.
+To download pipelines for offline use, see how pipelines like this are built, or write your own, continue to the optional **Going further: becoming a Nextflow developer**.

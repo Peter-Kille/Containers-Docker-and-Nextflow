@@ -21,13 +21,23 @@ knitr::opts_chunk$set(eval = FALSE)
 
 Git lets you version your **code**. It does not capture the **software environment** your code runs in: the operating system, the libraries, the exact version of `samtools` or `R` you used, and every dependency those tools pulled in. Containers fill that gap. They package a piece of software together with everything it needs to run, so that the same analysis gives the same result on your laptop, on a colleague's machine and on the HPC cluster.
 
+Containers are not free, though. They have real costs and risks, and part of using them well is knowing when those matter. This page covers both sides.
+
 By the end of this session you should be able to:
 
 - explain what a container is, and how it differs from a virtual machine
-- use the terms **image**, **container**, **layer**, **tag**, **digest** and **registry** correctly
+- use the terms **image**, **container**, **tag**, **digest** and **registry** correctly
 - say what containers do, and do not, guarantee for reproducibility
-- explain the key differences between **Docker** and **Apptainer/Singularity**, and why HPC clusters such as the Cardiff Biosciences HPC use Apptainer
-- pull a Docker image and run it with Apptainer on the cluster
+- describe the main **limitations and risks** of containers, and how to reduce them
+- explain why the Cardiff Biosciences HPC uses **Apptainer**, and run a pre-built image with it safely
+
+::: callout-note
+## How this course is organised
+
+The **core session** uses one tool, **Apptainer**, to run containers that other people have already built, and then **Nextflow** to run a whole RNA-seq pipeline made of such containers. That is what most of you will need for your projects.
+
+Docker on your own computer, building your own images, and writing your own pipelines are in the **Going further** pages at the end of the sidebar. They are optional.
+:::
 
 ## The problem: "it works on my machine"
 
@@ -57,7 +67,6 @@ The kernel features that make this possible are:
 | **namespaces** | give a process its own view of the system (mount points, process IDs, users, network, hostname) |
 | **cgroups** (control groups) | limit and account for CPU, memory and I/O |
 | **chroot / pivot_root** | change which directory a process treats as `/` |
-| **union / overlay filesystems** | stack read-only image layers with a thin writable layer on top (used by Docker) |
 
 Container software (Docker, Apptainer, Podman and others) does not add any magic. It is a convenient front end that sets up these kernel features for you.
 
@@ -74,36 +83,25 @@ A good analogy is a recipe and a cake: one recipe (image) can be used to make ma
 
 Any introduction to containers compares them with virtual machines (VMs), because both let you run software in an environment that differs from your host.
 
-- A **virtual machine** emulates a whole computer. It runs its own complete operating system, including its own kernel, on virtualised hardware provided by a *hypervisor*.
-- A **container** shares the host's kernel. It only brings its own user-space files (libraries, tools, configuration).
+- A **virtual machine** emulates a whole computer. A *hypervisor* sits on the hardware, and each VM boots its own complete guest operating system, including its own kernel.
+- A **container** shares the host's operating system kernel. The container runtime starts it as an isolated process, and it brings only its own user-space files (libraries, tools, configuration).
 
-```
-        Virtual machines                           Containers
- +-------------+-------------+          +-------------+-------------+
- |   App A     |   App B     |          |   App A     |   App B     |
- | Libs/bins   | Libs/bins   |          | Libs/bins   | Libs/bins   |
- | Guest OS +  | Guest OS +  |          +-------------+-------------+
- |  kernel     |  kernel     |          |   Container runtime       |
- +-------------+-------------+          |   (Docker / Apptainer)    |
- |        Hypervisor         |          +---------------------------+
- +---------------------------+          |  Host OS + shared kernel  |
- |  Host OS / hardware       |          +---------------------------+
- +---------------------------+          |        Hardware           |
-                                        +---------------------------+
-```
+Read each stack in the figure from the bottom up.
+
+![Containers share one host kernel through a container runtime. Each virtual machine runs its own guest operating system on a hypervisor.](Images/containers_vs_vms.svg){width="100%" fig-alt="Two stacked diagrams. Containers: physical hardware, then the host operating system and shared Linux kernel, then a container runtime, then three containers each holding an app and its libraries. Virtual machines: physical hardware, then a hypervisor, then three VMs each holding an app, its libraries and its own guest operating system and kernel."}
 
 | | Virtual machine | Container |
 |----|----|----|
 | Kernel | its own guest kernel | shares the host kernel |
 | Typical size | gigabytes | megabytes to a few gigabytes |
 | Start-up time | tens of seconds to minutes | under a second to a few seconds |
-| Performance | some overhead from virtualised hardware | close to native |
+| Performance | some overhead from virtualised hardware | close to native for most work, with exceptions (see **Limitations and risks**) |
 | Can run a different OS family? | yes (e.g. Windows on Linux) | no: Linux containers need a Linux kernel |
-| Isolation | strong (separate kernel) | weaker (shared kernel), but adequate for most uses |
+| Isolation | strong (separate kernel) | weaker (shared kernel) |
 
-One practical consequence: **Docker Desktop on Windows and macOS runs a small Linux virtual machine behind the scenes**, because Linux containers need a Linux kernel. On Windows this is usually provided through WSL 2. On the HPC cluster, which runs Linux, containers run directly on the host kernel.
+One practical consequence: Docker Desktop on Windows and macOS runs a small Linux virtual machine behind the scenes, because Linux containers need a Linux kernel. On the HPC cluster, which runs Linux, containers run directly on the host kernel.
 
-## Images, layers, tags and registries
+## Images, tags and registries
 
 ### Registries
 
@@ -133,15 +131,9 @@ quay.io/biocontainers/samtools:1.19--h50ea8bc_0
 - If you leave out the tag, you get `:latest`. **Avoid `:latest` in analyses.** It is only a label, and the image it points to changes whenever the maintainer pushes a new version.
 - A **digest** (for example `ubuntu@sha256:3f85b7ca...`) is a checksum of the image content. Unlike a tag, a digest can never be moved to point at different content, so it is the strongest way to pin an image.
 
-### Layers
+### One image format, many runtimes
 
-Docker images are built in **layers**. Each instruction in a `Dockerfile` (install a package, copy a file) adds a read-only layer on top of the previous one. Layers are shared between images, so if ten images all start `FROM ubuntu:22.04`, the Ubuntu layer is downloaded and stored only once. When a container runs, Docker adds a thin writable layer on top. Anything written there disappears when the container is removed.
-
-Apptainer takes a different approach, which we come to below: it squashes all of these layers into **one single file**.
-
-### OCI: the common standard
-
-Docker's image format was standardised by the [Open Container Initiative (OCI)](https://opencontainers.org/). Because Docker, Podman, Apptainer and Nextflow all understand OCI images, an image built with Docker can be run by Apptainer. This is why we can use Docker Hub and Quay.io images on the HPC cluster even though Docker itself is not installed there.
+Most images are built with Docker, in a format standardised by the [Open Container Initiative (OCI)](https://opencontainers.org/). Apptainer, Podman and Nextflow all understand that format. This is why we can use Docker Hub and Quay.io images on the HPC cluster even though Docker itself is not installed there: Apptainer converts them into its own single-file format, **SIF**, when it pulls them.
 
 ## What containers do (and don't) give you for reproducibility
 
@@ -161,19 +153,74 @@ Containers do **not** capture:
 
 A good rule for your methods section: name the image, the full tag and the registry it came from, for example *"FastQC v0.12.1 (quay.io/biocontainers/fastqc:0.12.1--hdfd78af_0) run with Apptainer 1.5.1"*.
 
-## Container runtimes
+## Limitations and risks
 
-A **container runtime** (or engine) is the software that pulls images and starts containers. The ones computational biologists are most likely to meet are:
+Containers solve real problems, but they are not a free win. Before you rely on one, know what it costs and what can go wrong.
 
-| Runtime | Where you will meet it |
+### Performance is close to bare metal, but not always the same
+
+For a typical single-node bioinformatics tool (FastQC, STAR, samtools) the container itself adds almost no overhead: the tool runs as a normal process on the host kernel. The differences come from what is *inside* the image and how it meets the hardware:
+
+- **Generic builds.** Images from BioContainers and Docker Hub are compiled to run on any `x86_64` CPU. Software built specifically for the cluster's processors (for example an HPC module compiled for AMD EPYC) can use newer CPU instructions and may run faster. For performance-critical tools, time both.
+- **MPI and multi-node jobs.** A program that spreads over several nodes needs the MPI library inside the image to match the host's MPI and network drivers. If they do not match it runs slowly or not at all. This is the main reason HPC centres still provide native builds of large simulation codes.
+- **GPUs.** The image needs the host's GPU drivers passed in (`--nv` in Apptainer), and the CUDA version inside the image must be supported by the host driver.
+- **Start-up and I/O.** Pulling and converting an image takes time and disk space. Starting a container for each of thousands of very short tasks adds up. On a laptop, Docker Desktop's hidden VM makes reading and writing files in shared folders noticeably slower than native.
+
+### Images are frozen in time, security holes included
+
+Freezing the software is what makes a container reproducible. It also means that **nothing inside the image is ever patched**. If a library in the image (OpenSSL, for example) had a security flaw when the image was built, the flaw is still there years later, even though the cluster's own copy of that library was fixed long ago. Old images can also stop working as hosts move on, for example when a newer kernel or a newer Apptainer no longer supports something the image expects.
+
+What to do:
+
+- for new work, start from a **recent** build of a maintained image, and only use old images when you need to reproduce an old result
+- do not use old images to run services that face the network (web servers, databases)
+- record exact tags, so you can deliberately update later (vulnerability scanners such as [Trivy](https://trivy.dev/) can list known problems in an image: see **Going further: building your own containers**)
+
+### A container does not protect your files
+
+It is easy to think of a container as a sealed box. With Apptainer it is not. **Apptainer runs as you, with all of your permissions**, and by default it mounts your home folder, your current folder and `/tmp` into the container. Any folder you bind in is fully writable unless you say otherwise. So `rm -rf *` typed inside a container deletes your real files, exactly as it would outside, and a buggy or malicious script in an image can do the same.
+
+What to do:
+
+- always use **`--contain`**, so your home folder is not mounted automatically
+- bind **only** the folders a tool needs, and bind input data **read-only** with `:ro`
+- write outputs to a separate results folder, and keep a copy of anything precious somewhere else
+- check what an image does by default (`apptainer inspect -r`) before you `run` it
+
+Container isolation is also weaker than a virtual machine's, because every container shares the host kernel. It is good enough for running trusted tools, but it is not a security boundary for running software you do not trust.
+
+### You are trusting whoever built the image
+
+Pulling an image means running someone else's software, plus every library they chose to include. Anyone can upload to Docker Hub, and security researchers have repeatedly found images there that contained cryptocurrency miners or back doors, some downloaded millions of times. Look-alike names (`fastqc` vs `fast-qc`) are a known trick.
+
+What to do:
+
+- prefer images from the tool's developers, from **BioContainers** (built automatically from public Bioconda recipes), from the **Galaxy depot**, or from nf-core's **Seqera Containers**
+- use images whose build recipe you can see
+- pin an exact version tag, or better a digest, so the image cannot change under you
+- test an image on a copy of your data before you trust it with the real thing (section 2 shows how)
+
+### Other practical costs
+
+- **Disk space and quotas.** Images are hundreds of MB to several GB. By default Apptainer caches downloads in your home folder, which can quickly fill your quota. The course pages show how to move the cache.
+- **Harder debugging.** A tool in a container sees only the folders you bind in, so "file not found" errors are common at first, and you cannot simply install a missing package into a read-only image.
+- **Not the whole story.** A container records the software, not your parameters or input files. You still need to keep those, which is one job a workflow manager such as Nextflow does for you.
+
+## Apptainer: containers on a shared HPC cluster
+
+The most widely known container tool is **Docker**. It is ideal on a computer you control, but it is almost never available on HPC clusters, because using Docker effectively gives you administrator (root) rights on the machine. On a cluster shared by hundreds of people that is not acceptable.
+
+HPC clusters, including the Cardiff Biosciences HPC, use **Apptainer** instead. The differences that matter to you as a user are:
+
+| | What it means for you |
 |----|----|
-| **Docker** | laptops, desktops, cloud servers; the most widely used and the origin of most images |
-| **Podman** | a Docker-compatible alternative that runs without a central daemon and can run rootless; common on Red Hat-family Linux |
-| **Apptainer** | HPC clusters, including the Cardiff Biosciences HPC. Formerly called Singularity |
-| **SingularityCE** | a separately maintained fork of Singularity, by the company Sylabs; still found on some clusters |
-| **Charliecloud** | a lightweight, fully unprivileged runtime used on some HPC systems |
+| **No root, no background service** | Apptainer runs a container as an ordinary process, owned by you, so it works inside a Slurm job like any other program. |
+| **You are you inside the container** | Same username, same permissions. You cannot do anything inside the container that you could not do outside it. |
+| **One file per image** | Each image is a single read-only **`.sif`** file that you can see, copy, share and archive with your results. |
+| **Same images as Docker** | `apptainer pull docker://...` downloads a Docker image and converts it to a `.sif`, so Docker Hub, Quay.io and the Galaxy depot are all available to you. |
+| **Your folders are mounted by default** | Convenient, but risky (see above). Use `--contain` and bind only what you need. |
 
-You will also see lower-level components such as `containerd` and `runc`. These are the parts Docker and Kubernetes use internally to actually start containers, and you rarely use them directly.
+A full comparison of Docker and Apptainer, and how to use Docker on your own computer, is in **Going further: Docker on your own computer**.
 
 ::: callout-note
 ## Singularity or Apptainer?
@@ -182,110 +229,6 @@ Singularity was created in 2015 at Lawrence Berkeley National Laboratory specifi
 
 For this course you can treat them as the same tool. Apptainer installs a `singularity` command as an alias, so older instructions and scripts that type `singularity pull ...` still work, and it still reads the old `SINGULARITY_*` environment variables (with a warning). New work should use the `apptainer` command and `APPTAINER_*` variables. Nextflow and nf-core provide both a `singularity` and an `apptainer` profile.
 :::
-
-## Docker vs Apptainer/Singularity
-
-Both tools run the same kinds of images. They differ in *how* they run them, because they were designed for different places: Docker for a machine you control, Apptainer for a machine shared with hundreds of other users.
-
-### 1. Architecture: daemon vs no daemon
-
-- **Docker** is a client/server system. The `docker` command you type is a client that sends requests to a background service, the **Docker daemon** (`dockerd`), which normally runs as **root**. The daemon pulls images, stores them, and starts containers on your behalf.
-- **Apptainer** is a single program with **no daemon**. When you type `apptainer run`, Apptainer itself starts the container as a normal child process of your shell, owned by you. This means it fits naturally inside a Slurm job: the scheduler can see, limit and kill it like any other process.
-
-### 2. Who you are inside the container
-
-- In **Docker**, you are **root** inside the container by default. Unless the system is set up with user-namespace remapping or rootless mode, that is the same root as on the host. Anyone allowed to use Docker can run something like `docker run -v /:/host ubuntu` and then read or change any file on the host. Docker's own documentation warns that membership of the `docker` group gives root-level privileges.
-- In **Apptainer**, **you are the same user inside the container as outside**, with the same user ID, groups and file permissions. If you cannot delete a file outside the container, you cannot delete it from inside either. Apptainer also mounts the image so that programs cannot gain extra privileges (for example, `sudo` inside the container will not work).
-
-Try it on the cluster: `whoami` inside an Apptainer container prints your own username.
-
-### 3. Security on a shared HPC system
-
-This difference is why HPC clusters almost never offer Docker. On a cluster with many users, giving everyone the ability to become root on a shared compute node is not acceptable. Apptainer was designed so that running a container gives you **no more privileges than you already have**.
-
-Modern Apptainer (version 1.1 onwards) runs by default without any setuid-root helper, using **unprivileged user namespaces**, a kernel feature that lets normal users create isolated environments safely. Sites can still choose to install an optional setuid mode.
-
-Docker does have a **rootless mode**, and Podman runs rootless by default, so the gap has narrowed. But these are still uncommon on HPC systems, and the HPC ecosystem (Nextflow profiles, nf-core, image depots, site documentation) has standardised on Apptainer/Singularity.
-
-### 4. Image format: layers vs a single SIF file
-
-- **Docker** stores images as a stack of **layers** inside its own storage area (normally `/var/lib/docker`), managed by the daemon. You do not usually handle the files directly. To move an image you push it to a registry or use `docker save`.
-- **Apptainer** uses the **Singularity Image Format (SIF)**: the whole filesystem is squashed into **one compressed, read-only file**, for example `samtools_1.19--h50ea8bc_0.sif`.
-
-A single file has real advantages on a cluster:
-
-- you can copy it with `cp`, `scp` or `rsync`, keep it next to your project data, and archive it with your results
-- it sits well on shared parallel filesystems, which handle one large file much better than thousands of small ones
-- it is **immutable**, so the environment cannot change under you between runs
-- it can be **cryptographically signed** and verified (`apptainer sign` / `apptainer verify`)
-
-### 5. Filesystems and mounting
-
-This is the difference that most often surprises people who move from one tool to the other.
-
-- **Docker isolates by default.** A container sees only its own image filesystem. To give it your data you must mount a host directory explicitly, with `-v /host/path:/container/path`.
-- **Apptainer integrates by default.** It automatically binds several host locations into the container, including **your home directory, your current working directory and `/tmp`**. Your scripts and data are therefore simply "there", which is convenient but means a container can read and change files in your home directory.
-
-You add further directories with `-B` (`--bind`), using the same `host:container` syntax as Docker's `-v`. For example, to make the course's *C. elegans* RNA-seq reads (the raw reads from Session 5) visible inside the container as `/data`, read-only:
-
-```bash
-READS=/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads
-apptainer exec --contain -B ${READS}:/data:ro ubuntu_latest.sif ls -lh /data
-apptainer exec --contain -B ${READS}:/data:ro ubuntu_latest.sif bash -c "zcat /data/SRR12478185_1.fastq.gz | head -4"
-```
-
-Adding `:ro` makes the bind read-only, which protects shared data from being changed by mistake.
-
-You can switch off the automatic mounts with `--contain` (or the stricter `--containall`, which also isolates the environment and process IDs). **The Biosciences HPC team regards `--contain` as essential**, especially for images you did not build yourself: a malicious or badly written runscript with access to your home directory could delete or overwrite your files.
-
-### 6. Writing to the container
-
-- A **Docker** container has a writable top layer. You can install extra packages inside a running container, but the changes are lost when the container is removed (unless you `docker commit` them into a new image).
-- An **Apptainer** SIF image is **read-only**. All output must go to a bound host directory. Writable sandboxes, overlays and `--writable-tmpfs` exist, but on the Biosciences HPC you cannot build or modify containers. Build them elsewhere (for example on your own Linux machine) and copy the `.sif` to the cluster.
-
-### 7. Environment, network and GPUs
-
-- **Environment variables**: Docker starts with a clean environment defined by the image. Apptainer passes most of your host environment into the container. Use `--cleanenv` (or `--containall`) if a host variable such as `PYTHONPATH` or `R_LIBS` interferes with the tool in the container.
-- **Network**: Docker gives each container its own network and you publish ports with `-p 8787:8787`. Apptainer normally shares the host's network, so a server started in the container is directly reachable on the host's ports.
-- **GPUs**: Docker uses `--gpus all`. Apptainer uses `--nv` for NVIDIA GPUs (`--rocm` for AMD).
-
-### Summary table
-
-| | Docker | Apptainer / Singularity |
-|----|----|----|
-| Designed for | laptops, servers, cloud, microservices | shared HPC clusters, scientific computing |
-| Architecture | client + root-owned background daemon | single program, no daemon |
-| User inside container | root by default | **you**, with your own UID and permissions |
-| Privilege needed to run | membership of `docker` group (root-equivalent) or rootless mode | none beyond a normal account |
-| Image format | layered OCI image, stored by the daemon | single read-only **SIF** file |
-| Moving an image | push/pull via a registry, or `docker save` | copy the `.sif` file |
-| Uses Docker Hub images? | yes, natively | yes, converted on `pull docker://...` |
-| Default filesystem access | none: mount with `-v` | `$HOME`, current directory, `/tmp` auto-mounted; add more with `-B`, restrict with `--contain` |
-| Writable? | writable top layer (temporary) | read-only image |
-| Environment | clean, defined by the image | inherits host environment (`--cleanenv` to stop) |
-| Network | own network namespace, `-p` to publish ports | host network |
-| GPU flag | `--gpus all` | `--nv` |
-| Works under Slurm? | rarely available | yes, the standard on HPC |
-| Nextflow profile | `-profile docker` | `-profile singularity` or `-profile apptainer` |
-
-### Side-by-side commands
-
-| Task | Docker | Apptainer |
-|----|----|----|
-| Download an image | `docker pull ubuntu:22.04` | `apptainer pull ubuntu22.sif docker://ubuntu:22.04` |
-| Run the default command | `docker run --rm ubuntu:22.04` | `apptainer run ubuntu22.sif` |
-| Run a specific command | `docker run --rm ubuntu:22.04 cat /etc/os-release` | `apptainer exec ubuntu22.sif cat /etc/os-release` |
-| Interactive shell | `docker run --rm -it ubuntu:22.04 bash` | `apptainer shell ubuntu22.sif` |
-| Mount a directory | `-v $PWD:/data` | `-B $PWD:/data` |
-| Inspect metadata | `docker image inspect ubuntu:22.04` | `apptainer inspect ubuntu22.sif` |
-| See the default command | `docker image inspect` (Entrypoint/Cmd) | `apptainer inspect -r ubuntu22.sif` |
-| List local images | `docker images` | `ls *.sif` (plus `apptainer cache list` for the cache) |
-
-## Which should I use?
-
-- **On your own laptop or desktop**: Docker (Docker Desktop on Windows or macOS) or Podman. This is also where you would *build* your own images.
-- **On the Cardiff Biosciences HPC**: Apptainer. Docker is not available.
-- **In Nextflow pipelines**: either. The pipeline names a container for each step and you choose the runtime with a profile, so the same pipeline runs with `-profile docker` on a laptop and `-profile apptainer` (or `singularity`) on the cluster.
 
 ## A first look on the Cardiff Biosciences HPC
 
@@ -330,7 +273,7 @@ whoami                  # still you
 exit
 ```
 
-Your `.sif` file is saved in `/mnt/scratch/${USER}/containers`, so it is still there after your job ends. The cache in `/tmp` is deleted when the job finishes, which is fine because it is only needed during the pull. Using `:latest` is fine for a quick demonstration like this, but remember from earlier that for a real analysis you should pull a specific tag. You will look at finding and pulling images in more detail in section 2.
+Your `.sif` file is saved in `/mnt/scratch/${USER}/containers`, so it is still there after your job ends. The cache in `/tmp` is deleted when the job finishes, which is fine because it is only needed during the pull. Using `:latest` is fine for a quick demonstration like this, but remember from earlier that for a real analysis you should pull a specific tag. You will look at finding, checking and pulling images in more detail in section 2.
 
 ::: {.greeting .message style="color: red;"}
 **Exercise 1: concepts**
@@ -342,11 +285,12 @@ Your `.sif` file is saved in `/mnt/scratch/${USER}/containers`, so it is still t
 :::
 
 ::: {.greeting .message style="color: red;"}
-**Exercise 2: Docker vs Apptainer**
+**Exercise 2: limitations and risks**
 
-- Explain why the Biosciences HPC provides Apptainer but not Docker. Use the words *root*, *daemon* and *shared*.
-- A Docker user runs `docker run -v $PWD:/data ...`. What is the Apptainer equivalent, and which directories would Apptainer have mounted anyway without being asked?
-- You copy a 300 MB `.sif` file to a colleague on another cluster. What do they need in order to run it? What would they need if you had a Docker image instead?
+- Why does the Biosciences HPC provide Apptainer but not Docker? Use the words *root* and *shared*.
+- A colleague says "it runs in a container, so it can't damage my files". Explain why that is wrong for Apptainer, and list three things you would do to protect your data.
+- You find an image of a tool from 2018 that does exactly what you need. What risks come with using it, and when would it still be the right choice?
+- Give one kind of analysis where a container might run noticeably slower than software installed natively on the cluster, and explain why.
 :::
 
 ::: {.greeting .message style="color: red;"}
@@ -367,15 +311,15 @@ Following the "first look" steps above:
 - A container is an isolated Linux process with its own filesystem, built from kernel features (namespaces, cgroups). It shares the host kernel, which makes it far lighter than a virtual machine.
 - An **image** is the read-only template; a **container** is a running instance of it. Images live in **registries** and are identified by **tags** and, more reliably, **digests**.
 - Containers capture the software environment but not the kernel, CPU architecture, data or parameters. Always record exact image tags.
-- **Docker** uses a root-owned daemon, runs you as root inside the container, stores layered images and isolates the filesystem by default. It is ideal on a machine you control.
-- **Apptainer/Singularity** has no daemon, runs you as yourself, stores each image as a single read-only **SIF** file, and mounts your home and working directories by default. It is the standard on shared HPC systems, including the Cardiff Biosciences HPC.
-- Apptainer can run Docker images directly with `apptainer pull docker://...`, so Docker Hub, Quay.io/BioContainers and the Galaxy depot are all available to you on the cluster. Section 2 covers finding and pulling images in detail.
+- Containers have costs: some loss of performance in specialised cases (MPI, GPUs, CPU-optimised code), unpatched vulnerabilities frozen into old images, and trust in whoever built the image.
+- **A container does not protect your files.** Apptainer runs as you: use `--contain`, bind only what you need, and bind inputs read-only.
+- **Apptainer** is the standard on shared HPC systems, including the Cardiff Biosciences HPC. It runs Docker images after converting them to single `.sif` files. Section 2 covers finding, checking and pulling images.
 
 ## Further reading
 
 - [Cardiff Biosciences HPC: Apptainer](https://hpc.bios.cf.ac.uk/docs/hpc-container-runtimes/apptainer/)
 - [Apptainer user guide](https://apptainer.org/docs/user/latest/) and its pages on [security](https://apptainer.org/docs/user/latest/security.html) and [bind paths and mounts](https://apptainer.org/docs/user/latest/bind_paths_and_mounts.html)
-- [Docker: Engine security](https://docs.docker.com/engine/security/) and [rootless mode](https://docs.docker.com/engine/security/rootless/)
+- [Trivy vulnerability scanner](https://trivy.dev/)
 - [BioContainers](https://biocontainers.pro/) and the [Galaxy Singularity depot](https://depot.galaxyproject.org/singularity/)
 - [galaxy_singularity_depot search script](https://github.com/Peter-Kille/galaxy_singularity_depot)
 - Kurtzer GM, Sochat V, Bauer MW (2017) Singularity: Scientific containers for mobility of compute. *PLoS ONE* 12(5): e0177459. <https://doi.org/10.1371/journal.pone.0177459>

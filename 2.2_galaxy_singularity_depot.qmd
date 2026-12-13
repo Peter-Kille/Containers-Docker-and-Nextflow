@@ -43,6 +43,12 @@ By the end of this practical you should be able to:
 
 You will also see why this quickly becomes tedious, which is the reason for the workflow managers in section 3.
 
+::: callout-tip
+## Pacing
+
+In the session, aim to work through Steps 1 to 4 on one sample, so you have used containers for trimming, mapping and quantification. Steps 5 to 7 and the batch job repeat the same pattern for more tools and samples: finish them after the session if you run out of time. Section 3 then runs all of it for you.
+:::
+
 ## The containers
 
 You should already have these in `$SCRATCH/containers` from 2.0. If not, download them now with `search_singularity.sh` (see 2.0) or with `curl`.
