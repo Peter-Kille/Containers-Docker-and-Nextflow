@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Prof.&nbsp;Peter Kille">
-<meta name="dcterms.date" content="2026-12-13">
+<meta name="dcterms.date" content="2026-12-22">
 
-<title>Going further: becoming a Nextflow developer</title>
+<title>Going further: installing nf-core pipelines and becoming a Nextflow developer</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -142,7 +142,7 @@ background: darkred;
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./E1_docker_on_your_computer.html">Going further (optional)</a></li><li class="breadcrumb-item"><a href="./E3_nextflow_developer.html">Going further: becoming a Nextflow developer</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./E1_docker_on_your_computer.html">Going further (optional)</a></li><li class="breadcrumb-item"><a href="./E3_nextflow_developer.html">Going further: installing nf-core pipelines and becoming a Nextflow developer</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -154,9 +154,9 @@ background: darkred;
 <!-- content -->
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
-    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./E1_docker_on_your_computer.html">Going further (optional)</a></li><li class="breadcrumb-item"><a href="./E3_nextflow_developer.html">Going further: becoming a Nextflow developer</a></li></ol></nav>
-      <h1 class="title">Going further: becoming a Nextflow developer</h1>
-            <p class="subtitle lead">Optional extension: from running pipelines to writing your own</p>
+    <div class="quarto-title column-body"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./E1_docker_on_your_computer.html">Going further (optional)</a></li><li class="breadcrumb-item"><a href="./E3_nextflow_developer.html">Going further: installing nf-core pipelines and becoming a Nextflow developer</a></li></ol></nav>
+      <h1 class="title">Going further: installing nf-core pipelines and becoming a Nextflow developer</h1>
+            <p class="subtitle lead">Optional extension: installing pipelines, then writing your own</p>
                       </div>
   </div>
     
@@ -173,7 +173,7 @@ background: darkred;
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">December 13, 2026</p>
+        <p class="date">December 22, 2026</p>
       </div>
     </div>
     
@@ -266,7 +266,7 @@ background: darkred;
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./E3_nextflow_developer.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Going further: becoming a Nextflow developer</span></a>
+ <span class="menu-text">Going further: installing nf-core pipelines and becoming a Nextflow developer</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -288,10 +288,16 @@ background: darkred;
    
   <ul>
   <li><a href="#why-write-your-own-pipeline" id="toc-why-write-your-own-pipeline" class="nav-link active" data-scroll-target="#why-write-your-own-pipeline">Why write your own pipeline?</a></li>
-  <li><a href="#install-nf-core-tools-and-download-a-pipeline" id="toc-install-nf-core-tools-and-download-a-pipeline" class="nav-link" data-scroll-target="#install-nf-core-tools-and-download-a-pipeline">1. Install nf-core tools and download a pipeline</a>
+  <li><a href="#choose-an-nf-core-pipeline-and-install-it-with-its-containers" id="toc-choose-an-nf-core-pipeline-and-install-it-with-its-containers" class="nav-link" data-scroll-target="#choose-an-nf-core-pipeline-and-install-it-with-its-containers">1. Choose an nf-core pipeline and install it with its containers</a>
   <ul class="collapse">
-  <li><a href="#install-nf-core-tools-once-in-a-python-virtual-environment" id="toc-install-nf-core-tools-once-in-a-python-virtual-environment" class="nav-link" data-scroll-target="#install-nf-core-tools-once-in-a-python-virtual-environment">Install nf-core tools once, in a Python virtual environment</a></li>
-  <li><a href="#download-nf-corernaseq-3.28.0-with-its-containers" id="toc-download-nf-corernaseq-3.28.0-with-its-containers" class="nav-link" data-scroll-target="#download-nf-corernaseq-3.28.0-with-its-containers">Download nf-core/rnaseq 3.28.0 with its containers</a></li>
+  <li><a href="#step-a-create-the-nf-core-environment" id="toc-step-a-create-the-nf-core-environment" class="nav-link" data-scroll-target="#step-a-create-the-nf-core-environment">Step A: create the nf-core environment</a></li>
+  <li><a href="#step-b-choose-a-pipeline-and-download-it" id="toc-step-b-choose-a-pipeline-and-download-it" class="nav-link" data-scroll-target="#step-b-choose-a-pipeline-and-download-it">Step B: choose a pipeline and download it</a>
+  <ul class="collapse">
+  <li><a href="#load-everything-the-download-needs" id="toc-load-everything-the-download-needs" class="nav-link" data-scroll-target="#load-everything-the-download-needs">Load everything the download needs</a></li>
+  <li><a href="#choose-a-pipeline" id="toc-choose-a-pipeline" class="nav-link" data-scroll-target="#choose-a-pipeline">Choose a pipeline</a></li>
+  <li><a href="#download-it" id="toc-download-it" class="nav-link" data-scroll-target="#download-it">Download it</a></li>
+  </ul></li>
+  <li><a href="#step-c-run-your-downloaded-pipeline" id="toc-step-c-run-your-downloaded-pipeline" class="nav-link" data-scroll-target="#step-c-run-your-downloaded-pipeline">Step C: run your downloaded pipeline</a></li>
   </ul></li>
   <li><a href="#learn-from-a-simple-module-collection-mrc-climbmodules" id="toc-learn-from-a-simple-module-collection-mrc-climbmodules" class="nav-link" data-scroll-target="#learn-from-a-simple-module-collection-mrc-climbmodules">2. Learn from a simple module collection: MRC-CLIMB/modules</a>
   <ul class="collapse">
@@ -321,76 +327,148 @@ background: darkred;
 <p>In 3.1 you <strong>ran</strong> a pipeline that other people wrote. nf-core/rnaseq covers standard bulk RNA-seq very well, but sooner or later you will want to chain together tools that no community pipeline joins up, or add a step of your own. This extension gives you a short route from user to developer. It is optional and self paced.</p>
 <p>You will:</p>
 <ol type="1">
-<li>install <strong>nf-core tools</strong> and use it to download a pipeline, with all its containers, for offline use</li>
+<li>create an <strong>nf-core environment</strong>, choose a pipeline and install it with all its containers</li>
 <li>look at how a Nextflow <strong>module</strong> is written, using the small, readable <a href="https://github.com/MRC-CLIMB/modules">MRC-CLIMB/modules</a> collection</li>
 <li>write a three step pipeline of your own (FastQC → fastp → MultiQC), with every step in a container</li>
 <li>see the tools the nf-core community uses to build pipelines at scale: <strong>nf-core tools</strong> and <strong>nf-test</strong></li>
 </ol>
 </section>
-<section id="install-nf-core-tools-and-download-a-pipeline" class="level1">
-<h1>1. Install nf-core tools and download a pipeline</h1>
-<p><a href="https://nf-co.re/docs/nf-core-tools">nf-core tools</a> is a Python package. The latest release when this page was written was <strong>4.2.2</strong> (November 2026). You need it if you want to:</p>
+<section id="choose-an-nf-core-pipeline-and-install-it-with-its-containers" class="level1">
+<h1>1. Choose an nf-core pipeline and install it with its containers</h1>
+<p>In 3.1, Nextflow fetched nf-core/rnaseq and its containers for you while the pipeline ran. You can also <strong>install</strong> a pipeline first: choose it, download the code and every container it needs into one folder, and run it from there. This is useful when:</p>
 <ul>
-<li>list the available pipelines and their releases</li>
-<li><strong>download</strong> a pipeline together with all its container images, so it can run without internet access, or so a whole class can share one copy</li>
-<li>build a parameters file interactively, or develop pipelines (section 4 below)</li>
+<li>the compute nodes cannot reach the internet</li>
+<li>several people should share one copy, with identical containers</li>
+<li>you want to keep the exact pipeline and containers used for a project</li>
 </ul>
-<p>Since version 3 the user commands are grouped under <code>nf-core pipelines</code>. Older guides use <code>nf-core list</code> and <code>nf-core download</code>, which no longer work.</p>
-<section id="install-nf-core-tools-once-in-a-python-virtual-environment" class="level2">
-<h2 class="anchored" data-anchor-id="install-nf-core-tools-once-in-a-python-virtual-environment">Install nf-core tools once, in a Python virtual environment</h2>
-<p>Install it in your own scratch folder. Do this on a compute node, not the login node.</p>
+<p>The installer is <a href="https://nf-co.re/docs/nf-core-tools">nf-core tools</a>, a Python package. This page uses version <strong>4.2.2</strong>. There are three steps:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>How often</th>
+<th>What you do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>A</strong></td>
+<td>once</td>
+<td>create a Python environment that contains nf-core tools</td>
+</tr>
+<tr class="even">
+<td><strong>B</strong></td>
+<td>once per pipeline</td>
+<td>choose a pipeline and download it with its containers</td>
+</tr>
+<tr class="odd">
+<td><strong>C</strong></td>
+<td>every analysis</td>
+<td>run your downloaded copy with Nextflow</td>
+</tr>
+</tbody>
+</table>
+<section id="step-a-create-the-nf-core-environment" class="level2">
+<h2 class="anchored" data-anchor-id="step-a-create-the-nf-core-environment">Step A: create the nf-core environment</h2>
+<p>A Python <strong>virtual environment</strong> is a folder holding its own set of Python packages, so nf-core tools cannot clash with other software. Work on a compute node, not the login node.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-p</span> epyc <span class="at">-c</span> 4 <span class="at">--mem</span><span class="op">=</span>8G <span class="at">--time</span><span class="op">=</span>02:00:00 <span class="at">--pty</span> bash</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> /mnt/scratch/<span class="va">${USER}</span>/nf-core</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span>/nf-core</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># nf-core tools needs Python 3.10 or newer</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># create a virtual environment called nf-core_env (nf-core tools needs Python 3.10 or newer)</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Python/3.14.2-GCCcore-15.2.0</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">--version</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv nf-core_env</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># create and activate a virtual environment called nf-core_env</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv nf-core_env</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> nf-core_env/bin/activate</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">--upgrade</span> pip</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">--no-cache-dir</span> nf-core</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># activate it and install nf-core tools</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> nf-core_env/bin/activate</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">--upgrade</span> pip</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">--no-cache-dir</span> nf-core</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> <span class="at">--version</span></span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> <span class="at">--version</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="ex">deactivate</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co"># leave the environment, then the compute node</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="ex">deactivate</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Each time you want to use it:</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> /mnt/scratch/<span class="va">${USER}</span>/nf-core/nf-core_env/bin/activate</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines list                <span class="co"># all nf-core pipelines and their latest release</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">deactivate</span>                            <span class="co"># when finished</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>To upgrade later, activate the environment and run <code>pip install --no-cache-dir --upgrade nf-core</code>.</p>
-<p>If you prefer conda, the nf-core documentation gives <code>conda create --name nf-core python=3.12 nf-core nextflow</code>.</p>
+<p>To upgrade nf-core tools later, activate the environment and run <code>pip install --no-cache-dir --upgrade nf-core</code>.</p>
 </section>
-<section id="download-nf-corernaseq-3.28.0-with-its-containers" class="level2">
-<h2 class="anchored" data-anchor-id="download-nf-corernaseq-3.28.0-with-its-containers">Download nf-core/rnaseq 3.28.0 with its containers</h2>
-<p><code>nf-core pipelines download</code> fetches the pipeline code <strong>and</strong> every container image it needs as Apptainer <code>.sif</code> files. Run it on a compute node with Apptainer loaded:</p>
+<section id="step-b-choose-a-pipeline-and-download-it" class="level2">
+<h2 class="anchored" data-anchor-id="step-b-choose-a-pipeline-and-download-it">Step B: choose a pipeline and download it</h2>
+<section id="load-everything-the-download-needs" class="level3">
+<h3 class="anchored" data-anchor-id="load-everything-the-download-needs">Load everything the download needs</h3>
+<p>Start a new session. The download needs <strong>three</strong> things: the nf-core environment, <strong>Nextflow</strong> (nf-core tools asks it which containers the pipeline uses) and <strong>Apptainer</strong> (to fetch and convert images).</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-p</span> epyc <span class="at">-c</span> 4 <span class="at">--mem</span><span class="op">=</span>8G <span class="at">--time</span><span class="op">=</span>04:00:00 <span class="at">--pty</span> bash</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> /mnt/scratch/<span class="va">${USER}</span>/nf-core/nf-core_env/bin/activate</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_APPTAINER_CACHEDIR</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/apptainer_cache</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">APPTAINER_TMPDIR</span><span class="op">=</span>/tmp/<span class="va">${USER}</span>/apptainer_tmp</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$NXF_APPTAINER_CACHEDIR</span> <span class="va">$APPTAINER_TMPDIR</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines download nf-core/rnaseq <span class="dt">\</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">--revision</span> 3.28.0 <span class="dt">\</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">--outdir</span> nf-core-rnaseq_3.28.0 <span class="dt">\</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">--container-system</span> apptainer <span class="dt">\</span></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">--container-cache-utilisation</span> copy <span class="dt">\</span></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">--download-configuration</span> no <span class="dt">\</span></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">--compress</span> none <span class="dt">\</span></span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">--parallel-downloads</span> 4</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="ex">deactivate</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-p</span> epyc <span class="at">-c</span> 4 <span class="at">--mem</span><span class="op">=</span>16G <span class="at">--time</span><span class="op">=</span>08:00:00 <span class="at">--pty</span> bash</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Nextflow/26.10.7</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> /mnt/scratch/<span class="va">${USER}</span>/nf-core/nf-core_env/bin/activate</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># where downloaded images are kept, and Apptainer's temporary space</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_APPTAINER_CACHEDIR</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/apptainer_cache</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">APPTAINER_TMPDIR</span><span class="op">=</span>/tmp/<span class="va">${USER}</span>/apptainer_tmp</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$NXF_APPTAINER_CACHEDIR</span> <span class="va">$APPTAINER_TMPDIR</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># check that all three work before going on</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> <span class="at">--version</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> <span class="at">-version</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="ex">apptainer</span> <span class="at">--version</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If <code>nf-core</code> stops with an error about <code>libpython</code>, the environment cannot find the Python it was built with. Run <code>module load Python/3.14.2-GCCcore-15.2.0</code> and repeat the three checks.</p>
+</div>
+</div>
+</section>
+<section id="choose-a-pipeline" class="level3">
+<h3 class="anchored" data-anchor-id="choose-a-pipeline">Choose a pipeline</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines list                  <span class="co"># every nf-core pipeline and its latest release</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines list rna              <span class="co"># only pipelines matching a keyword</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines list <span class="at">--sort</span> stars     <span class="co"># most popular first</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Read about a pipeline at <code>https://nf-co.re/&lt;pipeline&gt;</code> before you download it. Check what input it needs, and which version of Nextflow.</p>
+</section>
+<section id="download-it" class="level3">
+<h3 class="anchored" data-anchor-id="download-it">Download it</h3>
+<p>To choose from menus, leave out the pipeline name and release. The command asks you for both:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines download <span class="dt">\</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">--container-system</span> apptainer <span class="dt">\</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">--container-cache-utilisation</span> copy <span class="dt">\</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">--download-configuration</span> yes <span class="dt">\</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">--compress</span> none</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>If you already know what you want, name it. This is the version to record in your notes, because it always downloads the same thing. For the pipeline used in 3.1:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines download nf-core/rnaseq <span class="dt">\</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">--revision</span> 3.28.0 <span class="dt">\</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">--outdir</span> nf-core-rnaseq_3.28.0 <span class="dt">\</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">--container-system</span> apptainer <span class="dt">\</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">--container-cache-utilisation</span> copy <span class="dt">\</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">--download-configuration</span> yes <span class="dt">\</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">--compress</span> none</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="ex">deactivate</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <table class="caption-top table">
 <colgroup>
@@ -409,51 +487,93 @@ background: darkred;
 <td>the release to download</td>
 </tr>
 <tr class="even">
-<td><code>--container-system apptainer</code></td>
-<td>download every container image as an Apptainer <code>.sif</code></td>
+<td><code>--outdir</code></td>
+<td>the folder to create. If you leave it out, it is named after the pipeline and release</td>
 </tr>
 <tr class="odd">
-<td><code>--container-cache-utilisation copy</code></td>
-<td>fill your cache, then copy the images next to the pipeline, so the download is self contained</td>
+<td><code>--container-system apptainer</code></td>
+<td>download every container as an Apptainer image</td>
 </tr>
 <tr class="even">
-<td><code>--download-configuration no</code></td>
-<td>skip nf-core institutional configs: we use our own <code>gomphus.config</code> from 3.1</td>
+<td><code>--container-cache-utilisation copy</code></td>
+<td>keep the images in your cache, and put a copy next to the pipeline</td>
 </tr>
 <tr class="odd">
+<td><code>--download-configuration yes</code></td>
+<td>include the nf-core configuration files. <strong>Do not leave this out</strong>: with <code>copy</code>, it also makes the pipeline use the downloaded images</td>
+</tr>
+<tr class="even">
 <td><code>--compress none</code></td>
-<td>leave the download as a folder (compressing large images is slow)</td>
+<td>leave the result as a folder, ready to run</td>
 </tr>
 </tbody>
 </table>
-<p>If you leave any option out, the command asks you interactively. The result looks like this:</p>
+<p>Downloading dozens of images can take a long time. If it is interrupted, run the same command again with <code>--force</code> added. This replaces the unfinished output folder, but images already in your cache are reused.</p>
+<p>The result looks like this:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core-rnaseq_3.28.0/</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> 3_28_0/             <span class="co"># the pipeline code for release 3.28.0</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">└──</span> apptainer-images/   <span class="co"># one .sif file per tool</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core-rnaseq_3.28.0/</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> 3_28_0/             <span class="co"># the pipeline code for release 3.28.0</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> apptainer-images/   <span class="co"># the container images (.img files, plus links to them)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">└──</span> configs/            <span class="co"># nf-core configuration files</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The download also adds a line to the pipeline’s <code>nextflow.config</code> telling Nextflow to look for images in <code>apptainer-images/</code>. To run the downloaded copy, give <code>nextflow run</code> the folder instead of <code>nf-core/rnaseq</code>, and leave out <code>-r</code>:</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_OFFLINE</span><span class="op">=</span>true               <span class="co"># optional: stop Nextflow trying to reach the internet</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run /mnt/scratch/<span class="va">${USER}</span>/nf-core-rnaseq_3.28.0/3_28_0/ <span class="dt">\</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">-profile</span> apptainer <span class="dt">\</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">-c</span> gomphus.config <span class="dt">\</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">-params-file</span> params.yaml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>The test profile still needs to fetch its small test dataset from GitHub, so it is not fully offline.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
+<p>Many image files have long names made of letters and numbers rather than a tool name. That is a fingerprint (checksum) of the image, and Nextflow uses it to find the right file.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Tip
+Warning
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>For instructors:</strong> download the pipeline once into the class data area, for example <code>/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/nf-core-rnaseq_3.28.0</code>, and have students run it from there. Every student then uses identical containers, nobody waits for downloads during the session, and it works even if the compute nodes cannot reach the internet.</p>
+<p><strong>Choose a recent release.</strong> Since version 26.04, Nextflow checks pipelines against stricter language rules. Older releases may stop with an error such as <code>Invalid process directive</code>. Use a newer release of the pipeline if there is one.</p>
 </div>
+</div>
+</section>
+</section>
+<section id="step-c-run-your-downloaded-pipeline" class="level2">
+<h2 class="anchored" data-anchor-id="step-c-run-your-downloaded-pipeline">Step C: run your downloaded pipeline</h2>
+<p>You no longer need the nf-core environment, only Nextflow and Apptainer. Use the <code>run_rnaseq.sh</code> job script, <code>gomphus.config</code> and <code>params.yaml</code> from 3.1, and change only the <code>nextflow run</code> command. Give it your downloaded folder instead of <code>nf-core/rnaseq</code>, and leave out <code>-r</code>, because the folder holds only one release:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_OFFLINE</span><span class="op">=</span>true               <span class="co"># do not look for updates on the internet</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run /mnt/scratch/<span class="va">${USER}</span>/nf-core-rnaseq_3.28.0/3_28_0 <span class="dt">\</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">-profile</span> apptainer <span class="dt">\</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">-c</span> gomphus.config <span class="dt">\</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">-params-file</span> params.yaml <span class="dt">\</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">-resume</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The <code>test</code> profile still fetches its small dataset from GitHub, so it needs internet access.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>For instructors: one shared copy for the class
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Download the pipeline once into the class data area, for example <code>/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/nf-core-rnaseq_3.28.0</code>. Students give that path to <code>nextflow run</code>, so nobody waits for downloads and everyone uses the same containers.</p>
+<p>Nextflow <strong>plugins</strong> are not part of the download. Nextflow fetches them the first time each person runs the pipeline, and stores them in <code>~/.nextflow/plugins</code>. If the compute nodes have no internet access, copy the contents of your own <code>~/.nextflow/plugins</code> to the class area as well, and ask students to copy it before they set <code>NXF_OFFLINE</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/.nextflow/plugins</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-r</span> /mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/nextflow_plugins/<span class="pp">*</span> ~/.nextflow/plugins/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+<div class="greeting message" style="color: red;">
+<p>Choose and inspect an nf-core pipeline.</p>
+<ul>
+<li>Use <code>nf-core pipelines list</code> with a keyword from your own research area. Which pipelines match, and when was each last released?</li>
+<li>After downloading nf-core/rnaseq, look at the last few lines of <code>3_28_0/nextflow.config</code>. What did nf-core tools add, and why does the pipeline need it?</li>
+<li>Open <code>3_28_0/modules/nf-core/fastqc/main.nf</code> and find the <code>container</code> line. Can you find the matching image in <code>apptainer-images/</code>?</li>
+<li>How much space do the images take (<code>du -sh apptainer-images</code>)? What are the advantages and disadvantages of keeping them with the pipeline?</li>
+</ul>
 </div>
 </section>
 </section>
@@ -538,33 +658,33 @@ Tip
 <section id="try-it-on-the-hpc" class="level2">
 <h2 class="anchored" data-anchor-id="try-it-on-the-hpc">Try it on the HPC</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-p</span> epyc <span class="at">-c</span> 2 <span class="at">--mem</span><span class="op">=</span>8G <span class="at">--time</span><span class="op">=</span>02:00:00 <span class="at">--pty</span> bash</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Nextflow/26.10.7</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/MRC-CLIMB/modules.git climb_modules</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> climb_modules</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">srun</span> <span class="at">-p</span> epyc <span class="at">-c</span> 2 <span class="at">--mem</span><span class="op">=</span>8G <span class="at">--time</span><span class="op">=</span>02:00:00 <span class="at">--pty</span> bash</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Apptainer/1.5.1-GCCcore-14.3.0</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">module</span> load Nextflow/26.10.7</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /mnt/scratch/<span class="va">${USER}</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/MRC-CLIMB/modules.git climb_modules</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> climb_modules</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The repository’s own tests download bacterial (<em>Mycobacterium tuberculosis</em>) reads. Instead, we will reuse its fastp module on our <em>C. elegans</em> cadmium data. This is exactly what modules are for: someone else’s process, your data. Save this as <code>ce_fastp.nf</code> inside <code>climb_modules</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">//</span> ce_fastp.nf: run the MRC-CLIMB fastp module on one C. elegans sample</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">include</span> { fastp } from <span class="st">'./modules/fastp.nf'</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="ex">params.reads</span>      = <span class="st">'/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_{1,2}.fastq.gz'</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="ex">params.output_dir</span> = <span class="st">'results_fastp'</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="ex">workflow</span> {</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> fromFilePairs gives [ id, [read1, read2] ]<span class="kw">;</span> <span class="ex">the</span> module wants [ id, read1, read2 ]</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="ex">reads_ch</span> = channel.fromFilePairs<span class="er">(</span><span class="ex">params.reads,</span> checkIfExists: true<span class="kw">)</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        <span class="ex">.map</span> { id, reads <span class="at">-</span><span class="op">&gt;</span> tuple<span class="er">(</span><span class="fu">id</span>, reads<span class="pp">[</span><span class="ss">0</span><span class="pp">]</span>, reads<span class="pp">[</span><span class="ss">1</span><span class="pp">]</span><span class="kw">)</span> <span class="er">}</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="ex">fastp</span><span class="er">(</span><span class="ex">reads_ch</span><span class="kw">)</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">//</span> ce_fastp.nf: run the MRC-CLIMB fastp module on one C. elegans sample</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">include</span> { fastp } from <span class="st">'./modules/fastp.nf'</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="ex">params.reads</span>      = <span class="st">'/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_{1,2}.fastq.gz'</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="ex">params.output_dir</span> = <span class="st">'results_fastp'</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="ex">workflow</span> {</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> fromFilePairs gives [ id, [read1, read2] ]<span class="kw">;</span> <span class="ex">the</span> module wants [ id, read1, read2 ]</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="ex">reads_ch</span> = channel.fromFilePairs<span class="er">(</span><span class="ex">params.reads,</span> checkIfExists: true<span class="kw">)</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        <span class="ex">.map</span> { id, reads <span class="at">-</span><span class="op">&gt;</span> tuple<span class="er">(</span><span class="fu">id</span>, reads<span class="pp">[</span><span class="ss">0</span><span class="pp">]</span>, reads<span class="pp">[</span><span class="ss">1</span><span class="pp">]</span><span class="kw">)</span> <span class="er">}</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="ex">fastp</span><span class="er">(</span><span class="ex">reads_ch</span><span class="kw">)</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run ce_fastp.nf <span class="at">-with-apptainer</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> results_fastp/<span class="pp">*</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run ce_fastp.nf <span class="at">-with-apptainer</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> results_fastp/<span class="pp">*</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>SRR12478185</code> is sample <code>L3_Cd_0_rep1</code> (see the metadata table in 3.1). To trim all six samples, change the pattern to <code>'/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*_{1,2}.fastq.gz'</code>.</p>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -579,7 +699,7 @@ Note
 <div class="callout-body-container callout-body">
 <p>This collection was written for an older version of Nextflow. Since version 26.04, Nextflow checks scripts against a stricter version of the language (“strict syntax”) by default. Old style code, such as script variables created without <code>def</code>, may then stop with an error. If that happens, tell Nextflow to use the old rules for this run:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="va">NXF_SYNTAX_PARSER</span><span class="op">=</span>v1 <span class="ex">nextflow</span> run ce_fastp.nf <span class="at">-with-apptainer</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="va">NXF_SYNTAX_PARSER</span><span class="op">=</span>v1 <span class="ex">nextflow</span> run ce_fastp.nf <span class="at">-with-apptainer</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>nextflow lint modules/fastp.nf</code> lists exactly what the strict syntax objects to. The line <code>nextflow.enable.dsl = 2</code> is also no longer needed, because DSL2 is now the only syntax. Spotting what has changed is a useful exercise, and the current style is described in the <a href="https://docs.seqera.io/nextflow/strict-syntax">Nextflow documentation</a>. [Not yet tested on gomphus.]</p>
 </div>
@@ -598,95 +718,95 @@ Note
 <h1>3. Write your own mini RNA-seq QC pipeline</h1>
 <p>Now write a pipeline that does the first steps of section 2 for every sample at once: FastQC on raw reads, trimming with fastp, then one MultiQC report. Make a new folder and save the following as <code>main.nf</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">//</span> main.nf: FastQC <span class="at">-</span><span class="op">&gt;</span> fastp <span class="at">-</span><span class="op">&gt;</span> MultiQC for paired-end reads</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">params.reads</span>  = <span class="st">"/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*_{1,2}.fastq.gz"</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="ex">params.outdir</span> = <span class="st">"results"</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="ex">process</span> FASTQC {</span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="ex">tag</span> <span class="st">"</span><span class="va">$sample</span><span class="st">"</span></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="ex">cpus</span> 2</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="ex">memory</span> <span class="st">'4 GB'</span></span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="ex">container</span> <span class="st">'quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0'</span></span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="ex">publishDir</span> <span class="st">"</span><span class="va">${params</span><span class="er">.outdir</span><span class="va">}</span><span class="st">/fastqc"</span>, mode: <span class="st">'copy'</span></span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="ex">input:</span></span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="ex">tuple</span> val<span class="er">(</span><span class="ex">sample</span><span class="kw">)</span><span class="ex">,</span> path<span class="er">(</span><span class="ex">reads</span><span class="kw">)</span></span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="ex">output:</span></span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="ex">path</span> <span class="st">"*_fastqc.{zip,html}"</span></span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    <span class="ex">script:</span></span>
-<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"""</span></span>
-<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="st">    fastqc --threads </span><span class="va">${task</span><span class="er">.cpus</span><span class="va">}</span><span class="st"> </span><span class="va">${reads}</span></span>
-<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a><span class="st">    """</span></span>
-<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span>
-<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a><span class="ex">process</span> FASTP {</span>
-<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>    <span class="ex">tag</span> <span class="st">"</span><span class="va">$sample</span><span class="st">"</span></span>
-<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>    <span class="ex">cpus</span> 4</span>
-<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>    <span class="ex">memory</span> <span class="st">'8 GB'</span></span>
-<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>    <span class="ex">container</span> <span class="st">'community.wave.seqera.io/library/fastp:1.4.0--df415eab5e33cb11'</span></span>
-<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>    <span class="ex">publishDir</span> <span class="st">"</span><span class="va">${params</span><span class="er">.outdir</span><span class="va">}</span><span class="st">/fastp"</span>, mode: <span class="st">'copy'</span>, pattern: <span class="st">'*.{json,html}'</span></span>
-<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>    <span class="ex">input:</span></span>
-<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>    <span class="ex">tuple</span> val<span class="er">(</span><span class="ex">sample</span><span class="kw">)</span><span class="ex">,</span> path<span class="er">(</span><span class="ex">reads</span><span class="kw">)</span></span>
-<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>    <span class="ex">output:</span></span>
-<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>    <span class="ex">tuple</span> val<span class="er">(</span><span class="ex">sample</span><span class="kw">)</span><span class="ex">,</span> path<span class="er">(</span><span class="st">"</span><span class="va">${sample}</span><span class="st">_R{1,2}.trimmed.fastq.gz"</span><span class="kw">)</span><span class="ex">,</span> emit: reads</span>
-<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>    <span class="ex">path</span> <span class="st">"</span><span class="va">${sample}</span><span class="st">.fastp.json"</span>, emit: json</span>
-<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>    <span class="ex">path</span> <span class="st">"</span><span class="va">${sample}</span><span class="st">.fastp.html"</span></span>
-<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a>    <span class="ex">script:</span></span>
-<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>    <span class="st">"""</span></span>
-<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a><span class="st">    fastp </span><span class="dt">\\</span></span>
-<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a><span class="st">        --in1 </span><span class="va">${reads</span><span class="op">[</span><span class="dv">0</span><span class="op">]</span><span class="va">}</span><span class="st"> --in2 </span><span class="va">${reads</span><span class="op">[</span><span class="dv">1</span><span class="op">]</span><span class="va">}</span><span class="st"> </span><span class="dt">\\</span></span>
-<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a><span class="st">        --out1 </span><span class="va">${sample}</span><span class="st">_R1.trimmed.fastq.gz --out2 </span><span class="va">${sample}</span><span class="st">_R2.trimmed.fastq.gz </span><span class="dt">\\</span></span>
-<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a><span class="st">        --detect_adapter_for_pe </span><span class="dt">\\</span></span>
-<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a><span class="st">        --thread </span><span class="va">${task</span><span class="er">.cpus</span><span class="va">}</span><span class="st"> </span><span class="dt">\\</span></span>
-<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a><span class="st">        --json </span><span class="va">${sample}</span><span class="st">.fastp.json --html </span><span class="va">${sample}</span><span class="st">.fastp.html</span></span>
-<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a><span class="st">    """</span></span>
-<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span>
-<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a><span class="ex">process</span> MULTIQC {</span>
-<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a>    <span class="ex">container</span> <span class="st">'community.wave.seqera.io/library/multiqc:1.35--c17fb751507e9dfc'</span></span>
-<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a>    <span class="ex">publishDir</span> <span class="st">"</span><span class="va">${params</span><span class="er">.outdir</span><span class="va">}</span><span class="st">/multiqc"</span>, mode: <span class="st">'copy'</span></span>
-<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a>    <span class="ex">input:</span></span>
-<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a>    <span class="ex">path</span> qc_files</span>
-<span id="cb10-57"><a href="#cb10-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-58"><a href="#cb10-58" aria-hidden="true" tabindex="-1"></a>    <span class="ex">output:</span></span>
-<span id="cb10-59"><a href="#cb10-59" aria-hidden="true" tabindex="-1"></a>    <span class="ex">path</span> <span class="st">"multiqc_report.html"</span></span>
-<span id="cb10-60"><a href="#cb10-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-61"><a href="#cb10-61" aria-hidden="true" tabindex="-1"></a>    <span class="ex">script:</span></span>
-<span id="cb10-62"><a href="#cb10-62" aria-hidden="true" tabindex="-1"></a>    <span class="st">"""</span></span>
-<span id="cb10-63"><a href="#cb10-63" aria-hidden="true" tabindex="-1"></a><span class="st">    multiqc .</span></span>
-<span id="cb10-64"><a href="#cb10-64" aria-hidden="true" tabindex="-1"></a><span class="st">    """</span></span>
-<span id="cb10-65"><a href="#cb10-65" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span>
-<span id="cb10-66"><a href="#cb10-66" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-67"><a href="#cb10-67" aria-hidden="true" tabindex="-1"></a><span class="ex">workflow</span> {</span>
-<span id="cb10-68"><a href="#cb10-68" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> pairs of files, e.g. [ <span class="st">"SRR12478185"</span>, [SRR12478185_1.fastq.gz, SRR12478185_2.fastq.gz] ]</span>
-<span id="cb10-69"><a href="#cb10-69" aria-hidden="true" tabindex="-1"></a>    <span class="ex">reads_ch</span> = channel.fromFilePairs<span class="er">(</span><span class="ex">params.reads,</span> checkIfExists: true<span class="kw">)</span></span>
-<span id="cb10-70"><a href="#cb10-70" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-71"><a href="#cb10-71" aria-hidden="true" tabindex="-1"></a>    <span class="ex">FASTQC</span><span class="er">(</span><span class="ex">reads_ch</span><span class="kw">)</span></span>
-<span id="cb10-72"><a href="#cb10-72" aria-hidden="true" tabindex="-1"></a>    <span class="ex">FASTP</span><span class="er">(</span><span class="ex">reads_ch</span><span class="kw">)</span></span>
-<span id="cb10-73"><a href="#cb10-73" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-74"><a href="#cb10-74" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> gather every QC file from every sample into one MultiQC run</span>
-<span id="cb10-75"><a href="#cb10-75" aria-hidden="true" tabindex="-1"></a>    <span class="ex">MULTIQC</span><span class="er">(</span> <span class="ex">FASTQC.out.mix</span><span class="er">(</span><span class="ex">FASTP.out.json</span><span class="kw">)</span><span class="fu">.collect()</span> <span class="kw">)</span></span>
-<span id="cb10-76"><a href="#cb10-76" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">//</span> main.nf: FastQC <span class="at">-</span><span class="op">&gt;</span> fastp <span class="at">-</span><span class="op">&gt;</span> MultiQC for paired-end reads</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">params.reads</span>  = <span class="st">"/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/*_{1,2}.fastq.gz"</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="ex">params.outdir</span> = <span class="st">"results"</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="ex">process</span> FASTQC {</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="ex">tag</span> <span class="st">"</span><span class="va">$sample</span><span class="st">"</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="ex">cpus</span> 2</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="ex">memory</span> <span class="st">'4 GB'</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="ex">container</span> <span class="st">'quay.io/biocontainers/fastqc:0.13.0--hdfd78af_0'</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="ex">publishDir</span> <span class="st">"</span><span class="va">${params</span><span class="er">.outdir</span><span class="va">}</span><span class="st">/fastqc"</span>, mode: <span class="st">'copy'</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="ex">input:</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="ex">tuple</span> val<span class="er">(</span><span class="ex">sample</span><span class="kw">)</span><span class="ex">,</span> path<span class="er">(</span><span class="ex">reads</span><span class="kw">)</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    <span class="ex">output:</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>    <span class="ex">path</span> <span class="st">"*_fastqc.{zip,html}"</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    <span class="ex">script:</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"""</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="st">    fastqc --threads </span><span class="va">${task</span><span class="er">.cpus</span><span class="va">}</span><span class="st"> </span><span class="va">${reads}</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a><span class="st">    """</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a><span class="ex">process</span> FASTP {</span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>    <span class="ex">tag</span> <span class="st">"</span><span class="va">$sample</span><span class="st">"</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>    <span class="ex">cpus</span> 4</span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>    <span class="ex">memory</span> <span class="st">'8 GB'</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>    <span class="ex">container</span> <span class="st">'community.wave.seqera.io/library/fastp:1.4.0--df415eab5e33cb11'</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>    <span class="ex">publishDir</span> <span class="st">"</span><span class="va">${params</span><span class="er">.outdir</span><span class="va">}</span><span class="st">/fastp"</span>, mode: <span class="st">'copy'</span>, pattern: <span class="st">'*.{json,html}'</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>    <span class="ex">input:</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>    <span class="ex">tuple</span> val<span class="er">(</span><span class="ex">sample</span><span class="kw">)</span><span class="ex">,</span> path<span class="er">(</span><span class="ex">reads</span><span class="kw">)</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>    <span class="ex">output:</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>    <span class="ex">tuple</span> val<span class="er">(</span><span class="ex">sample</span><span class="kw">)</span><span class="ex">,</span> path<span class="er">(</span><span class="st">"</span><span class="va">${sample}</span><span class="st">_R{1,2}.trimmed.fastq.gz"</span><span class="kw">)</span><span class="ex">,</span> emit: reads</span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>    <span class="ex">path</span> <span class="st">"</span><span class="va">${sample}</span><span class="st">.fastp.json"</span>, emit: json</span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>    <span class="ex">path</span> <span class="st">"</span><span class="va">${sample}</span><span class="st">.fastp.html"</span></span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a>    <span class="ex">script:</span></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a>    <span class="st">"""</span></span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a><span class="st">    fastp </span><span class="dt">\\</span></span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a><span class="st">        --in1 </span><span class="va">${reads</span><span class="op">[</span><span class="dv">0</span><span class="op">]</span><span class="va">}</span><span class="st"> --in2 </span><span class="va">${reads</span><span class="op">[</span><span class="dv">1</span><span class="op">]</span><span class="va">}</span><span class="st"> </span><span class="dt">\\</span></span>
+<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a><span class="st">        --out1 </span><span class="va">${sample}</span><span class="st">_R1.trimmed.fastq.gz --out2 </span><span class="va">${sample}</span><span class="st">_R2.trimmed.fastq.gz </span><span class="dt">\\</span></span>
+<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a><span class="st">        --detect_adapter_for_pe </span><span class="dt">\\</span></span>
+<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a><span class="st">        --thread </span><span class="va">${task</span><span class="er">.cpus</span><span class="va">}</span><span class="st"> </span><span class="dt">\\</span></span>
+<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a><span class="st">        --json </span><span class="va">${sample}</span><span class="st">.fastp.json --html </span><span class="va">${sample}</span><span class="st">.fastp.html</span></span>
+<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a><span class="st">    """</span></span>
+<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span>
+<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-51"><a href="#cb13-51" aria-hidden="true" tabindex="-1"></a><span class="ex">process</span> MULTIQC {</span>
+<span id="cb13-52"><a href="#cb13-52" aria-hidden="true" tabindex="-1"></a>    <span class="ex">container</span> <span class="st">'community.wave.seqera.io/library/multiqc:1.35--c17fb751507e9dfc'</span></span>
+<span id="cb13-53"><a href="#cb13-53" aria-hidden="true" tabindex="-1"></a>    <span class="ex">publishDir</span> <span class="st">"</span><span class="va">${params</span><span class="er">.outdir</span><span class="va">}</span><span class="st">/multiqc"</span>, mode: <span class="st">'copy'</span></span>
+<span id="cb13-54"><a href="#cb13-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-55"><a href="#cb13-55" aria-hidden="true" tabindex="-1"></a>    <span class="ex">input:</span></span>
+<span id="cb13-56"><a href="#cb13-56" aria-hidden="true" tabindex="-1"></a>    <span class="ex">path</span> qc_files</span>
+<span id="cb13-57"><a href="#cb13-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-58"><a href="#cb13-58" aria-hidden="true" tabindex="-1"></a>    <span class="ex">output:</span></span>
+<span id="cb13-59"><a href="#cb13-59" aria-hidden="true" tabindex="-1"></a>    <span class="ex">path</span> <span class="st">"multiqc_report.html"</span></span>
+<span id="cb13-60"><a href="#cb13-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-61"><a href="#cb13-61" aria-hidden="true" tabindex="-1"></a>    <span class="ex">script:</span></span>
+<span id="cb13-62"><a href="#cb13-62" aria-hidden="true" tabindex="-1"></a>    <span class="st">"""</span></span>
+<span id="cb13-63"><a href="#cb13-63" aria-hidden="true" tabindex="-1"></a><span class="st">    multiqc .</span></span>
+<span id="cb13-64"><a href="#cb13-64" aria-hidden="true" tabindex="-1"></a><span class="st">    """</span></span>
+<span id="cb13-65"><a href="#cb13-65" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span>
+<span id="cb13-66"><a href="#cb13-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-67"><a href="#cb13-67" aria-hidden="true" tabindex="-1"></a><span class="ex">workflow</span> {</span>
+<span id="cb13-68"><a href="#cb13-68" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> pairs of files, e.g. [ <span class="st">"SRR12478185"</span>, [SRR12478185_1.fastq.gz, SRR12478185_2.fastq.gz] ]</span>
+<span id="cb13-69"><a href="#cb13-69" aria-hidden="true" tabindex="-1"></a>    <span class="ex">reads_ch</span> = channel.fromFilePairs<span class="er">(</span><span class="ex">params.reads,</span> checkIfExists: true<span class="kw">)</span></span>
+<span id="cb13-70"><a href="#cb13-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-71"><a href="#cb13-71" aria-hidden="true" tabindex="-1"></a>    <span class="ex">FASTQC</span><span class="er">(</span><span class="ex">reads_ch</span><span class="kw">)</span></span>
+<span id="cb13-72"><a href="#cb13-72" aria-hidden="true" tabindex="-1"></a>    <span class="ex">FASTP</span><span class="er">(</span><span class="ex">reads_ch</span><span class="kw">)</span></span>
+<span id="cb13-73"><a href="#cb13-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-74"><a href="#cb13-74" aria-hidden="true" tabindex="-1"></a>    <span class="ex">//</span> gather every QC file from every sample into one MultiQC run</span>
+<span id="cb13-75"><a href="#cb13-75" aria-hidden="true" tabindex="-1"></a>    <span class="ex">MULTIQC</span><span class="er">(</span> <span class="ex">FASTQC.out.mix</span><span class="er">(</span><span class="ex">FASTP.out.json</span><span class="kw">)</span><span class="fu">.collect()</span> <span class="kw">)</span></span>
+<span id="cb13-76"><a href="#cb13-76" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The FastQC image is the one you used by hand in 1.1. The fastp and MultiQC images are the same ones nf-core/rnaseq 3.28.0 uses.</p>
 <p>A <code>container</code> can also be a <code>.sif</code> file that is already on disk. The class data area holds ready made images, so you could write:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>    <span class="ex">container</span> <span class="st">'/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/fastqc_0.13.0.sif'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>    <span class="ex">container</span> <span class="st">'/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/containers/fastqc_0.13.0.sif'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Nextflow then uses that file directly instead of downloading anything. This is quicker and works without internet access, but the pipeline now only runs where that path exists. A registry name works anywhere.</p>
 <p>Run it on the course data, using the Slurm settings from 3.1:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run main.nf <span class="dt">\</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">-with-apptainer</span> <span class="dt">\</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">-c</span> ../rnaseq_nf/gomphus.config <span class="dt">\</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">--outdir</span> results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nextflow</span> run main.nf <span class="dt">\</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">-with-apptainer</span> <span class="dt">\</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">-c</span> ../rnaseq_nf/gomphus.config <span class="dt">\</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">--outdir</span> results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>By default <code>params.reads</code> points at the six <em>C. elegans</em> cadmium samples from 3.1, so you do not need <code>--reads</code>. To try the pipeline quickly on a single sample first, add <code>--reads '/mnt/clusters/sponsa/data/classdata/Session5/RNAseq-Processing/Ce_rawreads/SRR12478185_{1,2}.fastq.gz'</code>. Keep the single quotes, so that Nextflow, not the shell, expands the wildcard.</p>
 <p>Then try <code>-resume</code>: run the same command again with <code>-resume</code> added and watch every task report as cached.</p>
@@ -707,16 +827,16 @@ Note
 <h2 class="anchored" data-anchor-id="nf-core-tools">nf-core tools</h2>
 <p><a href="https://nf-co.re/docs/nf-core-tools">nf-core tools</a> is a command line helper for working with nf-core pipelines and modules. Install it in a Python virtual environment as described in section 1, then activate it:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> /mnt/scratch/<span class="va">${USER}</span>/nf-core/nf-core_env/bin/activate</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines list                  <span class="co"># all nf-core pipelines and their latest releases</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines create                <span class="co"># start a new pipeline from the nf-core template</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> modules list remote             <span class="co"># browse the 1000+ shared nf-core modules</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> modules install fastp           <span class="co"># add the nf-core fastp module to your pipeline</span></span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> modules create                  <span class="co"># write a new module in the standard layout</span></span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines lint                  <span class="co"># check your pipeline against nf-core guidelines</span></span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines download nf-core/rnaseq   <span class="co"># fetch a pipeline and its containers for offline HPC use (see section 1)</span></span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines create-params-file nf-core/rnaseq <span class="at">-r</span> 3.28.0   <span class="co"># a commented params file to fill in</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> /mnt/scratch/<span class="va">${USER}</span>/nf-core/nf-core_env/bin/activate</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines list                  <span class="co"># all nf-core pipelines and their latest releases</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines create                <span class="co"># start a new pipeline from the nf-core template</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> modules list remote             <span class="co"># browse the 1000+ shared nf-core modules</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> modules install fastp           <span class="co"># add the nf-core fastp module to your pipeline</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> modules create                  <span class="co"># write a new module in the standard layout</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines lint                  <span class="co"># check your pipeline against nf-core guidelines</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines download nf-core/rnaseq   <span class="co"># fetch a pipeline and its containers for offline HPC use (see section 1)</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="ex">nf-core</span> pipelines create-params-file nf-core/rnaseq <span class="at">-r</span> 3.28.0   <span class="co"># a commented params file to fill in</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Compare an nf-core module, for example <a href="https://github.com/nf-core/modules/tree/master/modules/nf-core/fastp">nf-core/modules: fastp</a>, with the MRC-CLIMB one. Notice how the nf-core version passes sample information as a <code>meta</code> map, lets users add options through <code>ext.args</code> instead of hard coding them, records the software version, and ships with its own tests and documentation.</p>
 </section>
@@ -724,9 +844,9 @@ Note
 <h2 class="anchored" data-anchor-id="nf-test">nf-test</h2>
 <p><a href="https://www.nf-test.com/">nf-test</a> is the testing framework nf-core uses. Each module and pipeline has small tests that run it on tiny data and check that the outputs have not changed. This is how a community can update hundreds of modules without breaking pipelines like nf-core/rnaseq.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://get.nf-test.com <span class="kw">|</span> <span class="fu">bash</span>     <span class="co"># installs the nf-test launcher</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./nf-test</span> init                                 <span class="co"># set up nf-test in your pipeline folder</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./nf-test</span> test tests/                          <span class="co"># run the tests</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://get.nf-test.com <span class="kw">|</span> <span class="fu">bash</span>     <span class="co"># installs the nf-test launcher</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./nf-test</span> init                                 <span class="co"># set up nf-test in your pipeline folder</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./nf-test</span> test tests/                          <span class="co"># run the tests</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>In MRC-CLIMB/modules the same idea is done more simply: each file in <code>tests/</code> runs one module, and GitHub Actions runs it on every change.</p>
 </section>

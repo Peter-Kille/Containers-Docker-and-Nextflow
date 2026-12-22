@@ -146,7 +146,7 @@ Nextflow writes a lot of intermediate files. Keep them on **scratch**, not in yo
 export RNASEQ=/mnt/scratch/${USER}/rnaseq_nf
 mkdir -p $RNASEQ && cd $RNASEQ
 
-# Where Nextflow keeps the downloaded container images (.sif files).
+# Where Nextflow keeps the downloaded container images (.img files).
 # This must be on shared storage, because the tasks run on different compute nodes.
 export NXF_APPTAINER_CACHEDIR=/mnt/scratch/${USER}/apptainer_cache
 mkdir -p $NXF_APPTAINER_CACHEDIR
@@ -225,7 +225,7 @@ Options with **one dash** (`-r`, `-profile`, `-c`, `-resume`) are for Nextflow i
 The first run is slow because Nextflow downloads one container image per tool into `$NXF_APPTAINER_CACHEDIR`. Later runs reuse them.
 
 ::: callout-warning
-The test profile downloads data from GitHub, and Nextflow downloads containers from the internet. This needs network access from the node where Nextflow runs. [Peter: check that gomphus compute nodes can reach the internet.] If they cannot, download the pipeline and its containers in advance with nf-core tools (see **Going further: becoming a Nextflow developer**).
+The test profile downloads data from GitHub, and Nextflow downloads containers from the internet. This needs network access from the node where Nextflow runs. [Peter: check that gomphus compute nodes can reach the internet.] If they cannot, download the pipeline and its containers in advance with nf-core tools (see [Going further: installing nf-core pipelines and becoming a Nextflow developer](E3_nextflow_developer.qmd)).
 :::
 
 While it runs, Nextflow prints a live table of processes. In a second terminal on the login node you can watch the Slurm jobs it submits:
@@ -238,8 +238,9 @@ squeue -u $USER
 Run the test profile.
 
 - How many different processes ran? How many Slurm jobs did Nextflow submit in total?
-- Look in `$NXF_APPTAINER_CACHEDIR`. How many `.sif` images were downloaded? Find the one for FastQC. Is it the same FastQC version you used in 1.1?
-- Open `results_test/pipeline_info/` and find the file listing software versions. Why is this file important when you write the methods section of a thesis or paper?
+- Look in `$NXF_APPTAINER_CACHEDIR`. How many `.img` files (container images) were downloaded? Most are named by a long checksum rather than by tool, so you cannot spot FastQC by name. Run `nextflow log last -f process,container | grep FASTQC` in `$RNASEQ` to see which image file the FastQC step used.
+- Find the FastQC version in the software versions file in `results_test/pipeline_info/`. Is it the same version you used in 1.1?
+- Why is the software versions file important when you write the methods section of a thesis or paper?
 :::
 
 # Running on the course data
@@ -484,4 +485,4 @@ After cleaning, `-resume` can no longer reuse those tasks. Scratch is working sp
 - **nf-core/rnaseq 3.28.0** automates everything you did by hand (FastQC, trimming, mapping) and adds quantification, extensive QC and a MultiQC report.
 - Always run **`-profile test`** first, pin the release with **`-r`**, and keep your **samplesheet** and **params file** as the record of your analysis.
 
-To download pipelines for offline use, see how pipelines like this are built, or write your own, continue to the optional **Going further: becoming a Nextflow developer**.
+To download pipelines for offline use, see how pipelines like this are built, or write your own, continue to the optional [Going further: installing nf-core pipelines and becoming a Nextflow developer](E3_nextflow_developer.qmd).

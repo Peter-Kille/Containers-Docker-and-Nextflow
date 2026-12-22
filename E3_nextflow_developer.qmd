@@ -2,8 +2,8 @@
 title-block-style: default
 title-block-banner: darkred
 title-block-banner-color: white
-title: "Going further: becoming a Nextflow developer"
-subtitle: "Optional extension: from running pipelines to writing your own"
+title: "Going further: installing nf-core pipelines and becoming a Nextflow developer"
+subtitle: "Optional extension: installing pipelines, then writing your own"
 author: "Prof. Peter Kille"
 date: today
 affiliation: "Cardiff University"
@@ -23,24 +23,30 @@ In 3.1 you **ran** a pipeline that other people wrote. nf-core/rnaseq covers sta
 
 You will:
 
-1. install **nf-core tools** and use it to download a pipeline, with all its containers, for offline use
+1. create an **nf-core environment**, choose a pipeline and install it with all its containers
 2. look at how a Nextflow **module** is written, using the small, readable [MRC-CLIMB/modules](https://github.com/MRC-CLIMB/modules) collection
 3. write a three step pipeline of your own (FastQC → fastp → MultiQC), with every step in a container
 4. see the tools the nf-core community uses to build pipelines at scale: **nf-core tools** and **nf-test**
 
-# 1. Install nf-core tools and download a pipeline
+# 1. Choose an nf-core pipeline and install it with its containers
 
-[nf-core tools](https://nf-co.re/docs/nf-core-tools) is a Python package. The latest release when this page was written was **4.2.2** (November 2026). You need it if you want to:
+In 3.1, Nextflow fetched nf-core/rnaseq and its containers for you while the pipeline ran. You can also **install** a pipeline first: choose it, download the code and every container it needs into one folder, and run it from there. This is useful when:
 
-- list the available pipelines and their releases
-- **download** a pipeline together with all its container images, so it can run without internet access, or so a whole class can share one copy
-- build a parameters file interactively, or develop pipelines (section 4 below)
+- the compute nodes cannot reach the internet
+- several people should share one copy, with identical containers
+- you want to keep the exact pipeline and containers used for a project
 
-Since version 3 the user commands are grouped under `nf-core pipelines`. Older guides use `nf-core list` and `nf-core download`, which no longer work.
+The installer is [nf-core tools](https://nf-co.re/docs/nf-core-tools), a Python package. This page uses version **4.2.2**. There are three steps:
 
-## Install nf-core tools once, in a Python virtual environment
+| Step | How often | What you do |
+|---|---|---|
+| **A** | once | create a Python environment that contains nf-core tools |
+| **B** | once per pipeline | choose a pipeline and download it with its containers |
+| **C** | every analysis | run your downloaded copy with Nextflow |
 
-Install it in your own scratch folder. Do this on a compute node, not the login node.
+## Step A: create the nf-core environment
+
+A Python **virtual environment** is a folder holding its own set of Python packages, so nf-core tools cannot clash with other software. Work on a compute node, not the login node.
 
 ```{bash}
 srun -p epyc -c 4 --mem=8G --time=02:00:00 --pty bash
@@ -48,55 +54,88 @@ srun -p epyc -c 4 --mem=8G --time=02:00:00 --pty bash
 mkdir -p /mnt/scratch/${USER}/nf-core
 cd /mnt/scratch/${USER}/nf-core
 
-# nf-core tools needs Python 3.10 or newer
+# create a virtual environment called nf-core_env (nf-core tools needs Python 3.10 or newer)
 module load Python/3.14.2-GCCcore-15.2.0
-python3 --version
-
-# create and activate a virtual environment called nf-core_env
 python3 -m venv nf-core_env
-source nf-core_env/bin/activate
 
+# activate it and install nf-core tools
+source nf-core_env/bin/activate
 pip install --upgrade pip
 pip install --no-cache-dir nf-core
 
 nf-core --version
+
+# leave the environment, then the compute node
 deactivate
+exit
 ```
 
-Each time you want to use it:
+To upgrade nf-core tools later, activate the environment and run `pip install --no-cache-dir --upgrade nf-core`.
+
+## Step B: choose a pipeline and download it
+
+### Load everything the download needs
+
+Start a new session. The download needs **three** things: the nf-core environment, **Nextflow** (nf-core tools asks it which containers the pipeline uses) and **Apptainer** (to fetch and convert images).
 
 ```{bash}
-source /mnt/scratch/${USER}/nf-core/nf-core_env/bin/activate
-nf-core pipelines list                # all nf-core pipelines and their latest release
-deactivate                            # when finished
-```
+srun -p epyc -c 4 --mem=16G --time=08:00:00 --pty bash
 
-To upgrade later, activate the environment and run `pip install --no-cache-dir --upgrade nf-core`.
-
-If you prefer conda, the nf-core documentation gives `conda create --name nf-core python=3.12 nf-core nextflow`.
-
-## Download nf-core/rnaseq 3.28.0 with its containers
-
-`nf-core pipelines download` fetches the pipeline code **and** every container image it needs as Apptainer `.sif` files. Run it on a compute node with Apptainer loaded:
-
-```{bash}
-srun -p epyc -c 4 --mem=8G --time=04:00:00 --pty bash
 module load Apptainer/1.5.1-GCCcore-14.3.0
+module load Nextflow/26.10.7
 source /mnt/scratch/${USER}/nf-core/nf-core_env/bin/activate
 
+# where downloaded images are kept, and Apptainer's temporary space
 export NXF_APPTAINER_CACHEDIR=/mnt/scratch/${USER}/apptainer_cache
 export APPTAINER_TMPDIR=/tmp/${USER}/apptainer_tmp
 mkdir -p $NXF_APPTAINER_CACHEDIR $APPTAINER_TMPDIR
 
+# check that all three work before going on
+nf-core --version
+nextflow -version
+apptainer --version
+```
+
+::: callout-note
+If `nf-core` stops with an error about `libpython`, the environment cannot find the Python it was built with. Run `module load Python/3.14.2-GCCcore-15.2.0` and repeat the three checks.
+:::
+
+### Choose a pipeline
+
+```{bash}
+nf-core pipelines list                  # every nf-core pipeline and its latest release
+nf-core pipelines list rna              # only pipelines matching a keyword
+nf-core pipelines list --sort stars     # most popular first
+```
+
+Read about a pipeline at `https://nf-co.re/<pipeline>` before you download it. Check what input it needs, and which version of Nextflow.
+
+### Download it
+
+To choose from menus, leave out the pipeline name and release. The command asks you for both:
+
+```{bash}
 cd /mnt/scratch/${USER}
+
+nf-core pipelines download \
+    --container-system apptainer \
+    --container-cache-utilisation copy \
+    --download-configuration yes \
+    --compress none
+```
+
+If you already know what you want, name it. This is the version to record in your notes, because it always downloads the same thing. For the pipeline used in 3.1:
+
+```{bash}
+cd /mnt/scratch/${USER}
+
 nf-core pipelines download nf-core/rnaseq \
     --revision 3.28.0 \
     --outdir nf-core-rnaseq_3.28.0 \
     --container-system apptainer \
     --container-cache-utilisation copy \
-    --download-configuration no \
-    --compress none \
-    --parallel-downloads 4
+    --download-configuration yes \
+    --compress none
 
 deactivate
 ```
@@ -104,34 +143,65 @@ deactivate
 | Option | Meaning |
 |---|---|
 | `--revision 3.28.0` | the release to download |
-| `--container-system apptainer` | download every container image as an Apptainer `.sif` |
-| `--container-cache-utilisation copy` | fill your cache, then copy the images next to the pipeline, so the download is self contained |
-| `--download-configuration no` | skip nf-core institutional configs: we use our own `gomphus.config` from 3.1 |
-| `--compress none` | leave the download as a folder (compressing large images is slow) |
+| `--outdir` | the folder to create. If you leave it out, it is named after the pipeline and release |
+| `--container-system apptainer` | download every container as an Apptainer image |
+| `--container-cache-utilisation copy` | keep the images in your cache, and put a copy next to the pipeline |
+| `--download-configuration yes` | include the nf-core configuration files. **Do not leave this out**: with `copy`, it also makes the pipeline use the downloaded images |
+| `--compress none` | leave the result as a folder, ready to run |
 
-If you leave any option out, the command asks you interactively. The result looks like this:
+Downloading dozens of images can take a long time. If it is interrupted, run the same command again with `--force` added. This replaces the unfinished output folder, but images already in your cache are reused.
+
+The result looks like this:
 
 ```{bash}
 nf-core-rnaseq_3.28.0/
 ├── 3_28_0/             # the pipeline code for release 3.28.0
-└── apptainer-images/   # one .sif file per tool
+├── apptainer-images/   # the container images (.img files, plus links to them)
+└── configs/            # nf-core configuration files
 ```
 
-The download also adds a line to the pipeline's `nextflow.config` telling Nextflow to look for images in `apptainer-images/`. To run the downloaded copy, give `nextflow run` the folder instead of `nf-core/rnaseq`, and leave out `-r`:
+Many image files have long names made of letters and numbers rather than a tool name. That is a fingerprint (checksum) of the image, and Nextflow uses it to find the right file.
+
+::: callout-warning
+**Choose a recent release.** Since version 26.04, Nextflow checks pipelines against stricter language rules. Older releases may stop with an error such as `Invalid process directive`. Use a newer release of the pipeline if there is one.
+:::
+
+## Step C: run your downloaded pipeline
+
+You no longer need the nf-core environment, only Nextflow and Apptainer. Use the `run_rnaseq.sh` job script, `gomphus.config` and `params.yaml` from 3.1, and change only the `nextflow run` command. Give it your downloaded folder instead of `nf-core/rnaseq`, and leave out `-r`, because the folder holds only one release:
 
 ```{bash}
-export NXF_OFFLINE=true               # optional: stop Nextflow trying to reach the internet
+export NXF_OFFLINE=true               # do not look for updates on the internet
 
-nextflow run /mnt/scratch/${USER}/nf-core-rnaseq_3.28.0/3_28_0/ \
+nextflow run /mnt/scratch/${USER}/nf-core-rnaseq_3.28.0/3_28_0 \
     -profile apptainer \
     -c gomphus.config \
-    -params-file params.yaml
+    -params-file params.yaml \
+    -resume
 ```
 
-The test profile still needs to fetch its small test dataset from GitHub, so it is not fully offline.
+The `test` profile still fetches its small dataset from GitHub, so it needs internet access.
 
-::: callout-tip
-**For instructors:** download the pipeline once into the class data area, for example `/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/nf-core-rnaseq_3.28.0`, and have students run it from there. Every student then uses identical containers, nobody waits for downloads during the session, and it works even if the compute nodes cannot reach the internet.
+::: {.callout-tip collapse="true"}
+## For instructors: one shared copy for the class
+
+Download the pipeline once into the class data area, for example `/mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/nf-core-rnaseq_3.28.0`. Students give that path to `nextflow run`, so nobody waits for downloads and everyone uses the same containers.
+
+Nextflow **plugins** are not part of the download. Nextflow fetches them the first time each person runs the pipeline, and stores them in `~/.nextflow/plugins`. If the compute nodes have no internet access, copy the contents of your own `~/.nextflow/plugins` to the class area as well, and ask students to copy it before they set `NXF_OFFLINE`:
+
+```{bash}
+mkdir -p ~/.nextflow/plugins
+cp -r /mnt/clusters/sponsa/data/classdata/BIT163/containers_docker_nextflow/nextflow_plugins/* ~/.nextflow/plugins/
+```
+:::
+
+::: {.greeting .message style="color: red;"}
+Choose and inspect an nf-core pipeline.
+
+- Use `nf-core pipelines list` with a keyword from your own research area. Which pipelines match, and when was each last released?
+- After downloading nf-core/rnaseq, look at the last few lines of `3_28_0/nextflow.config`. What did nf-core tools add, and why does the pipeline need it?
+- Open `3_28_0/modules/nf-core/fastqc/main.nf` and find the `container` line. Can you find the matching image in `apptainer-images/`?
+- How much space do the images take (`du -sh apptainer-images`)? What are the advantages and disadvantages of keeping them with the pipeline?
 :::
 
 # 2. Learn from a simple module collection: MRC-CLIMB/modules

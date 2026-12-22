@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Prof.&nbsp;Peter Kille">
-<meta name="dcterms.date" content="2026-12-13">
+<meta name="dcterms.date" content="2026-12-22">
 
 <title>Nextflow and nf-core: running nf-core/rnaseq</title>
 <style>
@@ -173,7 +173,7 @@ background: darkred;
       <div>
       <div class="quarto-title-meta-heading">Published</div>
       <div class="quarto-title-meta-contents">
-        <p class="date">December 13, 2026</p>
+        <p class="date">December 22, 2026</p>
       </div>
     </div>
     
@@ -266,7 +266,7 @@ background: darkred;
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./E3_nextflow_developer.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Going further: becoming a Nextflow developer</span></a>
+ <span class="menu-text">Going further: installing nf-core pipelines and becoming a Nextflow developer</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -574,7 +574,7 @@ Note
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">RNASEQ</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/rnaseq_nf</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$RNASEQ</span> <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> <span class="va">$RNASEQ</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Where Nextflow keeps the downloaded container images (.sif files).</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Where Nextflow keeps the downloaded container images (.img files).</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># This must be on shared storage, because the tasks run on different compute nodes.</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">NXF_APPTAINER_CACHEDIR</span><span class="op">=</span>/mnt/scratch/<span class="va">${USER}</span>/apptainer_cache</span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="va">$NXF_APPTAINER_CACHEDIR</span></span>
@@ -687,7 +687,7 @@ Warning
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The test profile downloads data from GitHub, and Nextflow downloads containers from the internet. This needs network access from the node where Nextflow runs. [Peter: check that gomphus compute nodes can reach the internet.] If they cannot, download the pipeline and its containers in advance with nf-core tools (see <strong>Going further: becoming a Nextflow developer</strong>).</p>
+<p>The test profile downloads data from GitHub, and Nextflow downloads containers from the internet. This needs network access from the node where Nextflow runs. [Peter: check that gomphus compute nodes can reach the internet.] If they cannot, download the pipeline and its containers in advance with nf-core tools (see <a href="./E3_nextflow_developer.html">Going further: installing nf-core pipelines and becoming a Nextflow developer</a>).</p>
 </div>
 </div>
 <p>While it runs, Nextflow prints a live table of processes. In a second terminal on the login node you can watch the Slurm jobs it submits:</p>
@@ -698,8 +698,9 @@ Warning
 <p>Run the test profile.</p>
 <ul>
 <li>How many different processes ran? How many Slurm jobs did Nextflow submit in total?</li>
-<li>Look in <code>$NXF_APPTAINER_CACHEDIR</code>. How many <code>.sif</code> images were downloaded? Find the one for FastQC. Is it the same FastQC version you used in 1.1?</li>
-<li>Open <code>results_test/pipeline_info/</code> and find the file listing software versions. Why is this file important when you write the methods section of a thesis or paper?</li>
+<li>Look in <code>$NXF_APPTAINER_CACHEDIR</code>. How many <code>.img</code> files (container images) were downloaded? Most are named by a long checksum rather than by tool, so you cannot spot FastQC by name. Run <code>nextflow log last -f process,container | grep FASTQC</code> in <code>$RNASEQ</code> to see which image file the FastQC step used.</li>
+<li>Find the FastQC version in the software versions file in <code>results_test/pipeline_info/</code>. Is it the same version you used in 1.1?</li>
+<li>Why is the software versions file important when you write the methods section of a thesis or paper?</li>
 </ul>
 </div>
 </section>
@@ -1086,7 +1087,7 @@ Note
 <li><strong>nf-core/rnaseq 3.28.0</strong> automates everything you did by hand (FastQC, trimming, mapping) and adds quantification, extensive QC and a MultiQC report.</li>
 <li>Always run <strong><code>-profile test</code></strong> first, pin the release with <strong><code>-r</code></strong>, and keep your <strong>samplesheet</strong> and <strong>params file</strong> as the record of your analysis.</li>
 </ul>
-<p>To download pipelines for offline use, see how pipelines like this are built, or write your own, continue to the optional <strong>Going further: becoming a Nextflow developer</strong>.</p>
+<p>To download pipelines for offline use, see how pipelines like this are built, or write your own, continue to the optional <a href="./E3_nextflow_developer.html">Going further: installing nf-core pipelines and becoming a Nextflow developer</a>.</p>
 
 
 </section>
